@@ -1,0 +1,10 @@
+[project]
+name = "terrasmells"
+version = "0.1.0"
+description = "Security-smell detection for Terraform (TerraDS) - replication of the Ansible/Chef smell study"
+requires-python = ">=3.10"
+dependencies = ["python-hcl2==8.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
