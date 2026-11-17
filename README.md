@@ -3,16 +3,42 @@
 Security-smell detection for Terraform, replicating *Security Smells in Ansible and
 Chef Scripts* (Rahman et al.) on the TerraDS dataset (CISC-834).
 
-**Status:** parser layer only (step 2 of the plan). The rules, inventory and
+**Status:** parser layer plus the pilot-sample extractor. The rules, inventory and
 aggregation stages come next.
 
 ## Layout
 
 ```
-terrasmells/hclparse.py   HCL file -> flat Attribute / Block / Comment records
-tests/test_hclparse.py    27 tests
-requirements.txt          pinned dependencies
+terrasmells/hclparse.py        HCL file -> flat Attribute / Block / Comment records
+scripts/make_pilot_sample.py   TerraDS.tar.gz -> sampled .tf files + manifests (stdlib only)
+tests/                         parser tests and extractor tests
+requirements.txt               pinned dependencies
+
+repo-terrads/<repoId>/...      sampled .tf files (committed pilot sample only)
+repoList/pilot.csv             one row per sampled repo, with TerraDS.sqlite metadata
+tfPaths/pilot.txt              repo-root-relative path of every sampled .tf file
+pilot-info.json                seed, caps and counts for the write-up
 ```
+
+## Data
+
+The full TerraDS v2 files (Zenodo record 20339474, CC BY 4.0) are too large for git
+(`TerraDS.sqlite` 613 MB, `TerraDS.tar.gz` 524 MB; GitHub blocks files over 100 MiB) and are
+not committed. Only a small pilot sample is.
+
+```
+python scripts/make_pilot_sample.py --archive TerraDS.tar.gz --sqlite TerraDS.sqlite --out . --dry-run
+python scripts/make_pilot_sample.py --archive TerraDS.tar.gz --sqlite TerraDS.sqlite --out . --n 500 --seed 834
+```
+
+The first command only reports what is in the archive. The second writes the sample into the
+current directory. Repositories larger than `--max-repo-kb` (default 1024, measured in the archive)
+are excluded from the pilot so that a few huge repos cannot dominate it. This biases the pilot
+towards smaller repos, so do not report pilot numbers as results for the whole dataset.
+Pass `--max-repo-kb 0` to remove the cap.
+
+Known limits of the source data: only `.tf` files were kept (no `.tfvars`, no `.tf.json`),
+no git history (shallow clone), and only repos with a license were downloaded.
 
 ## Setup
 
