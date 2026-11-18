@@ -1,0 +1,23 @@
+{
+  "dataset": "TerraDS v2 (Terraform HCL programs, cutoff January 2026)",
+  "record": "https://zenodo.org/records/20339474",
+  "license": "CC-BY-4.0",
+  "attribution": "Cite the Zenodo record above; see its page for the preferred citation.",
+  "notes": "md5 values were read from the Zenodo record page. fetch_data.py refuses any file whose md5 does not match, so a wrong value here fails loudly instead of passing silently. To add a mirror (for example a GitHub release asset), append its URL to a file's 'urls' list; they are tried in order.",
+  "files": [
+    {
+      "name": "TerraDS.sqlite",
+      "approx_mb": 613.3,
+      "md5": "faa52a357eefb8729d042f09bd236881",
+      "description": "Metadata only: Repositories, Modules, Resources tables",
+      "urls": ["https://zenodo.org/records/20339474/files/TerraDS.sqlite?download=1"]
+    },
+    {
+      "name": "TerraDS.tar.gz",
+      "approx_mb": 523.7,
+      "md5": "f3cc4d3e1c3b6328111ff6284711dc6b",
+      "description": "Source code: the .tf files of 82,749 repositories",
+      "urls": ["https://zenodo.org/records/20339474/files/TerraDS.tar.gz?download=1"]
+    }
+  ]
+}

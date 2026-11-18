@@ -3,5 +3,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 *.sqlite
-*.csv
+*.tar.gz
 data/
