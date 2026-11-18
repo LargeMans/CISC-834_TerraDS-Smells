@@ -52,15 +52,18 @@ python scripts/fetch_data.py --verify-only    # check files you already download
 
 If you downloaded the files yourself, copy them into `data/` and run `--verify-only`.
 
-**Publishing the files as a release** (done once, from the machine that has them):
+**Publishing the files as a release** (done once, from the machine that has them). `gh` is the
+GitHub CLI: on Windows, `winget install --id GitHub.cli`, then open a new terminal and run
+`gh auth login`. The command is one line so it pastes into cmd, PowerShell and bash alike.
 
 ```
 python scripts/fetch_data.py --verify-only
-gh release create data-terrads-v2 data/TerraDS.tar.gz data/TerraDS.sqlite \
-    --repo LargeMans/CISC-834_TerraDS-Smells --target main --latest=false \
-    --title "TerraDS v2 raw data (unmodified copy of Zenodo 20339474)" \
-    --notes "TerraDS v2 by Buhler et al., CC BY 4.0, https://doi.org/10.5281/zenodo.20339474. MD5 in data-sources.json."
+gh release create data-terrads-v2 data/TerraDS.tar.gz data/TerraDS.sqlite --repo LargeMans/CISC-834_TerraDS-Smells --target main --latest=false --title "TerraDS v2 raw data (unmodified copy of Zenodo 20339474)" --notes "TerraDS v2 by Buhler et al., CC BY 4.0, https://doi.org/10.5281/zenodo.20339474. MD5 in data-sources.json."
 ```
+
+Without `gh`: on the repository page choose Releases, Draft a new release, type `data-terrads-v2`
+as the tag (create it on publish, target `main`), untick "Set as the latest release", drag in both
+files and publish.
 
 If the upload is interrupted, re-run just the upload with
 `gh release upload data-terrads-v2 data/TerraDS.tar.gz data/TerraDS.sqlite --clobber --repo LargeMans/CISC-834_TerraDS-Smells`.
