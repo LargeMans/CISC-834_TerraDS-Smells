@@ -3,8 +3,8 @@
 Security-smell detection for Terraform, replicating *Security Smells in Ansible and
 Chef Scripts* (Rahman et al.) on the TerraDS dataset (CISC-834).
 
-**Status:** parser layer plus the pilot-sample extractor. The rules, inventory and
-aggregation stages come next.
+**Status:** parser, pilot-sample extractor and the five shared smell rules. Rule validation on a
+hand-labelled sample and the full-dataset run come next.
 
 ## Layout
 
@@ -13,7 +13,10 @@ terrasmells/hclparse.py        HCL file -> flat Attribute / Block / Comment reco
 scripts/fetch_data.py          download and checksum-verify the raw TerraDS files (stdlib only)
 scripts/make_pilot_sample.py   TerraDS.tar.gz -> sampled .tf files + manifests (stdlib only)
 data-sources.json              where the raw data comes from: URLs, md5, license
-docs/RULES.md                  smell rule specification (shared Ansible/Chef smells), not yet implemented
+docs/RULES.md                  smell rule specification (shared Ansible/Chef smells)
+terrasmells/detector.py        the five smell rules, two profiles (paper, adapted)
+scripts/detect_smells.py       per-file smell counts -> smellsList/*.csv (like AnsibleSmellDetector.py)
+scripts/smell_statistics.py    occurrences, density, proportion (like GetSmellStatistics.py)
 tests/                         parser tests and extractor tests
 requirements.txt               pinned dependencies
 
