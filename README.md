@@ -54,6 +54,9 @@ are excluded from the pilot so that a few huge repos cannot dominate it. This bi
 towards smaller repos, so do not report pilot numbers as results for the whole dataset.
 Pass `--max-repo-kb 0` to remove the cap.
 
+Each repository's inner archive carries a redundant top-level `<id>/` folder; the sampler drops it,
+so files land at `repo-terrads/<id>/<path inside repo>`.
+
 Known limits of the source data: only `.tf` files were kept (no `.tfvars`, no `.tf.json`),
 no git history (shallow clone), and only repos with a license were downloaded.
 
