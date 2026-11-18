@@ -3,8 +3,8 @@
 Security-smell detection for Terraform, replicating *Security Smells in Ansible and
 Chef Scripts* (Rahman et al.) on the TerraDS dataset (CISC-834).
 
-**Status:** parser, pilot-sample extractor and the five shared smell rules. Rule validation on a
-hand-labelled sample and the full-dataset run come next.
+**Status:** parser, pilot-sample extractor, the five shared smell rules, and the tooling for a
+hand-labelled validation sample. The labelling itself, and then the full-dataset run, come next.
 
 ## Layout
 
@@ -17,6 +17,10 @@ docs/RULES.md                  smell rule specification (shared Ansible/Chef sme
 terrasmells/detector.py        the five smell rules, two profiles (paper, adapted)
 scripts/detect_smells.py       per-file smell counts -> smellsList/*.csv (like AnsibleSmellDetector.py)
 scripts/smell_statistics.py    occurrences, density, proportion (like GetSmellStatistics.py)
+terrasmells/cues.py            loose near-miss candidates, for measuring what the rules miss
+scripts/make_oracle.py         stratified sample for hand labelling -> oracle/ (items, strata, label.html)
+scripts/score_oracle.py        precision / recall / corrected counts from the hand labels, kappa for two raters
+docs/ORACLE.md                 codebook, labelling steps, estimator, limits
 tests/                         parser tests and extractor tests
 requirements.txt               pinned dependencies
 
@@ -88,6 +92,18 @@ for attr in parsed.attributes:
 `Scalar.dynamic` is the Terraform equivalent of the Ansible detector's `'{{' not in value`
 test: it is True for references (`var.x`), function calls, other expressions, and
 strings containing `${...}`.
+
+## Validating the rules
+
+The rule counts are detections until a person has judged a sample of them. `make_oracle.py` draws
+one (about 170 items, with near-misses the rules did not flag), `label.html` is the page to judge
+them in, and `score_oracle.py` turns the labels into precision, recall within the candidate pool and
+corrected counts per rule set. See `docs/ORACLE.md`.
+
+```
+python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle
+python scripts/score_oracle.py --oracle-dir oracle --labels labels_<name>.csv
+```
 
 ## What changed relative to the Ansible detector (SLIC-Ansible)
 
