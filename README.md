@@ -10,7 +10,9 @@ aggregation stages come next.
 
 ```
 terrasmells/hclparse.py        HCL file -> flat Attribute / Block / Comment records
+scripts/fetch_data.py          download and checksum-verify the raw TerraDS files (stdlib only)
 scripts/make_pilot_sample.py   TerraDS.tar.gz -> sampled .tf files + manifests (stdlib only)
+data-sources.json              where the raw data comes from: URLs, md5, license
 tests/                         parser tests and extractor tests
 requirements.txt               pinned dependencies
 
@@ -22,13 +24,28 @@ pilot-info.json                seed, caps and counts for the write-up
 
 ## Data
 
-The full TerraDS v2 files (Zenodo record 20339474, CC BY 4.0) are too large for git
-(`TerraDS.sqlite` 613 MB, `TerraDS.tar.gz` 524 MB; GitHub blocks files over 100 MiB) and are
-not committed. Only a small pilot sample is.
+The raw TerraDS v2 files (Zenodo record 20339474, CC BY 4.0) are **not stored in this repo**.
+They are too large for git (`TerraDS.sqlite` 613 MB, `TerraDS.tar.gz` 524 MB; GitHub blocks
+files over 100 MiB), and Zenodo already hosts them under a stable record. This repo records where
+they come from and how to check them:
+
+- `data-sources.json` lists each file, its Zenodo URL and its MD5 checksum.
+- `scripts/fetch_data.py` downloads whatever is missing into `data/` (git-ignored) and refuses
+  any file whose checksum does not match.
 
 ```
-python scripts/make_pilot_sample.py --archive TerraDS.tar.gz --sqlite TerraDS.sqlite --out . --dry-run
-python scripts/make_pilot_sample.py --archive TerraDS.tar.gz --sqlite TerraDS.sqlite --out . --n 500 --seed 834
+python scripts/fetch_data.py                 # download and verify both files into data/
+python scripts/fetch_data.py --verify-only   # check files you already downloaded by hand
+```
+
+If you downloaded the files yourself, copy them into `data/` and run `--verify-only`.
+
+What **is** committed: the scripts, a small pilot sample of `.tf` files, and the manifests and
+results built from them.
+
+```
+python scripts/make_pilot_sample.py --archive data/TerraDS.tar.gz --sqlite data/TerraDS.sqlite --out . --dry-run
+python scripts/make_pilot_sample.py --archive data/TerraDS.tar.gz --sqlite data/TerraDS.sqlite --out . --n 500 --seed 834
 ```
 
 The first command only reports what is in the archive. The second writes the sample into the
