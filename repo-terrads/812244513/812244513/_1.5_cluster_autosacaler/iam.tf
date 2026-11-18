@@ -1,0 +1,65 @@
+
+resource "aws_iam_policy" "irsa_ca_policy" {
+  name        = "${local.name}-ca-policy"
+  description = "To provide access to EKS to use AWS ca services "
+
+  policy = jsonencode({
+    "Version" : "2012-10-17",
+    "Statement" : [
+      {
+        "Effect" : "Allow",
+        "Action" : [
+          "autoscaling:DescribeAutoScalingGroups",
+          "autoscaling:DescribeAutoScalingInstances",
+          "autoscaling:DescribeLaunchConfigurations",
+          "autoscaling:DescribeScalingActivities",
+          "autoscaling:DescribeTags",
+          "ec2:DescribeImages",
+          "ec2:DescribeInstanceTypes",
+          "ec2:DescribeLaunchTemplateVersions",
+          "ec2:GetInstanceTypesFromInstanceRequirements",
+          "eks:DescribeNodegroup"
+        ],
+        "Resource" : ["*"]
+      },
+      {
+        "Effect" : "Allow",
+        "Action" : [
+          "autoscaling:SetDesiredCapacity",
+          "autoscaling:TerminateInstanceInAutoScalingGroup"
+        ],
+        "Resource" : ["*"]
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role" "irsa_ca_role" {
+  name = "${local.name}-ca-role-test"
+
+  assume_role_policy = <<POLICY
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "${data.terraform_remote_state.eks.outputs.oidc_provider_arn}"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "${data.terraform_remote_state.eks.outputs.oidc_provider}:sub": "system:serviceaccount:${var.namespace}:${var.service_account_name}"
+        }
+      }
+    }
+  ]
+}
+POLICY
+}
+
+
+resource "aws_iam_role_policy_attachment" "EKSAmazoncaRole" {
+  policy_arn = aws_iam_policy.irsa_ca_policy.arn
+  role       = aws_iam_role.irsa_ca_role.name
+}
