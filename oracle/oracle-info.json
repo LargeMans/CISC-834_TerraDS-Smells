@@ -1,0 +1,21 @@
+{
+  "set_id": "c05d4369",
+  "seed": 834,
+  "profiles": [
+    "paper",
+    "adapted",
+    "adapted_tf"
+  ],
+  "items": 172,
+  "pool_sites": 3496,
+  "files": {
+    "parsed": 7536,
+    "missing_file": 4,
+    "parse_failed": 39
+  },
+  "n_small": 8,
+  "n_large": 14,
+  "large_at": 200,
+  "n_cue": 12,
+  "context_lines": 60
+}

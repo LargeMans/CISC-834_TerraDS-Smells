@@ -3,8 +3,8 @@
 Security-smell detection for Terraform, replicating *Security Smells in Ansible and
 Chef Scripts* (Rahman et al.) on the TerraDS dataset (CISC-834).
 
-**Status:** parser layer plus the pilot-sample extractor. The rules, inventory and
-aggregation stages come next.
+**Status:** parser, pilot-sample extractor, the five shared smell rules, and the tooling for a
+hand-labelled validation sample. The labelling itself, and then the full-dataset run, come next.
 
 ## Layout
 
@@ -13,7 +13,14 @@ terrasmells/hclparse.py        HCL file -> flat Attribute / Block / Comment reco
 scripts/fetch_data.py          download and checksum-verify the raw TerraDS files (stdlib only)
 scripts/make_pilot_sample.py   TerraDS.tar.gz -> sampled .tf files + manifests (stdlib only)
 data-sources.json              where the raw data comes from: URLs, md5, license
-docs/RULES.md                  smell rule specification (shared Ansible/Chef smells), not yet implemented
+docs/RULES.md                  smell rule specification (shared Ansible/Chef smells)
+terrasmells/detector.py        the five smell rules, two profiles (paper, adapted)
+scripts/detect_smells.py       per-file smell counts -> smellsList/*.csv (like AnsibleSmellDetector.py)
+scripts/smell_statistics.py    occurrences, density, proportion (like GetSmellStatistics.py)
+terrasmells/cues.py            loose near-miss candidates, for measuring what the rules miss
+scripts/make_oracle.py         stratified sample for hand labelling -> oracle/ (items, strata, label.html)
+scripts/score_oracle.py        precision / recall / corrected counts from the hand labels, kappa for two raters
+docs/ORACLE.md                 codebook, labelling steps, estimator, limits
 tests/                         parser tests and extractor tests
 requirements.txt               pinned dependencies
 
@@ -25,21 +32,42 @@ pilot-info.json                seed, caps and counts for the write-up
 
 ## Data
 
-The raw TerraDS v2 files (Zenodo record 20339474, CC BY 4.0) are **not stored in this repo**.
-They are too large for git (`TerraDS.sqlite` 613 MB, `TerraDS.tar.gz` 524 MB; GitHub blocks
-files over 100 MiB), and Zenodo already hosts them under a stable record. This repo records where
-they come from and how to check them:
+The raw TerraDS v2 files (Zenodo record 20339474, CC BY 4.0) are **not stored in git**. They are
+too large for it (`TerraDS.sqlite` 613 MB, `TerraDS.tar.gz` 524 MB; GitHub blocks files over
+100 MiB), and unpacked the source is an estimated 1.25 million loose `.tf` files (extrapolated from the pilot), which no normal
+repository can hold. Instead:
 
 - `data-sources.json` lists each file, its Zenodo URL and its MD5 checksum.
-- `scripts/fetch_data.py` downloads whatever is missing into `data/` (git-ignored) and refuses
-  any file whose checksum does not match.
+- Both files are also attached, unmodified, to the GitHub release `data-terrads-v2` of this
+  repository (`github_release` in the manifest). Release assets have no storage quota and take
+  files up to 2 GiB each.
+- `scripts/fetch_data.py` downloads whatever is missing into `data/` (git-ignored), from Zenodo
+  first and then the release, and refuses any file whose checksum does not match.
 
 ```
-python scripts/fetch_data.py                 # download and verify both files into data/
-python scripts/fetch_data.py --verify-only   # check files you already downloaded by hand
+python scripts/fetch_data.py                  # download and verify both files into data/
+python scripts/fetch_data.py --source github  # use the release copy only (needs gh, logged in)
+python scripts/fetch_data.py --verify-only    # check files you already downloaded by hand
 ```
 
 If you downloaded the files yourself, copy them into `data/` and run `--verify-only`.
+
+**Publishing the files as a release** (done once, from the machine that has them). `gh` is the
+GitHub CLI: on Windows, `winget install --id GitHub.cli`, then open a new terminal and run
+`gh auth login`. The command is one line so it pastes into cmd, PowerShell and bash alike.
+
+```
+python scripts/fetch_data.py --verify-only
+gh release create data-terrads-v2 data/TerraDS.tar.gz data/TerraDS.sqlite --repo LargeMans/CISC-834_TerraDS-Smells --target main --latest=false --title "TerraDS v2 raw data (unmodified copy of Zenodo 20339474)" --notes "TerraDS v2 by Buhler et al., CC BY 4.0, https://doi.org/10.5281/zenodo.20339474. MD5 in data-sources.json."
+```
+
+Without `gh`: on the repository page choose Releases, Draft a new release, type `data-terrads-v2`
+as the tag (create it on publish, target `main`), untick "Set as the latest release", drag in both
+files and publish.
+
+If the upload is interrupted, re-run just the upload with
+`gh release upload data-terrads-v2 data/TerraDS.tar.gz data/TerraDS.sqlite --clobber --repo LargeMans/CISC-834_TerraDS-Smells`.
+The repository is private, so only people with access to it can download the release.
 
 What **is** committed: the scripts, a small pilot sample of `.tf` files, and the manifests and
 results built from them.
@@ -85,6 +113,18 @@ for attr in parsed.attributes:
 `Scalar.dynamic` is the Terraform equivalent of the Ansible detector's `'{{' not in value`
 test: it is True for references (`var.x`), function calls, other expressions, and
 strings containing `${...}`.
+
+## Validating the rules
+
+The rule counts are detections until a person has judged a sample of them. `make_oracle.py` draws
+one (about 170 items, with near-misses the rules did not flag), `label.html` is the page to judge
+them in, and `score_oracle.py` turns the labels into precision, recall within the candidate pool and
+corrected counts per rule set. See `docs/ORACLE.md`.
+
+```
+python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle
+python scripts/score_oracle.py --oracle-dir oracle --labels labels_<name>.csv
+```
 
 ## What changed relative to the Ansible detector (SLIC-Ansible)
 

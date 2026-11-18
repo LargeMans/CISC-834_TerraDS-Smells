@@ -1,7 +1,9 @@
 # Smell rules (scope: smells shared by Ansible and Chef)
 
-Status: **specification, not yet implemented.** Written 2026-11-18 from the paper's catalogue
-and from running the original SLIC-Ansible detector (`src/AnsibleSmellDetector.py`, Aug 2019 HEAD).
+Status: **implemented** in `terrasmells/detector.py`, run with `scripts/detect_smells.py`. Written
+2026-11-18 from the paper's catalogue and from running the original SLIC-Ansible detector
+(`src/AnsibleSmellDetector.py`, Aug 2019 HEAD). Rules are unvalidated until the hand-labelled
+sample has been scored.
 
 ## Scope
 
@@ -27,7 +29,8 @@ later step. Shared-smell scope answers RQ1 and the "smells in both" half of RQ2.
 - **`adapted`**: the SLIC-Ansible code's lists as the base, with its defects removed and Terraform
   semantics (references are not literals). This is the proposed primary result.
 
-Running both on the same files shows how much the definitions matter. *Pending confirmation.*
+Running both on the same files shows how much the definitions matter. Both are implemented; choose
+with `--profile`. *Which is the primary result is still to be confirmed.*
 
 ## Shared conventions
 
@@ -57,11 +60,15 @@ Running both on the same files shows how much the definitions matter. *Pending c
   `path`, `directory`, `src`, `dest` or `file`; keys ending in `key`, `id` or `cert`; and a nested
   mapping under a keyword key makes its `name` child count.
 - **`paper` profile:** the paper's keyword set, matched as key tokens, literal non-empty strings only.
-- **`adapted` profile:** the code's list **without** the bare `key`/`id`/`cert` suffix rule; the
-  keyword must be the last token of the name (`db_password` yes, `password_length` and
-  `password_file` no); tokens split on `_`, `-` and camelCase. Terraform names to be confirmed on
-  the oracle sample before they are added: `access_key`, `secret_key`, `client_secret`,
-  `api_key`, `private_key`.
+- **`adapted` profile:** the code's 46 keywords **without** the bare `key`/`id`/`cert` suffix rule.
+  The name must *end* with the keyword (`db_password` yes, `password_length` and `password_file`
+  no). Names are normalized first (`dbPassword`, `db-password` -> `db_password`). Keywords of five
+  characters or fewer must start at a token boundary (`db_pass` yes, `bypass` no); longer ones may
+  be glued to a prefix (`adminpassword` yes). Terraform names the original list lacks (`access_key`,
+  `secret_key`, `api_key`, `private_key`) are off by default; `--terraform-keywords` turns them on
+  until they have been checked on the oracle sample.
+- **Not ported:** the original's `checkSubTree` rule (a nested `name` under a `user:` key), which
+  exists for YAML nesting.
 - **Value:** literal string or heredoc, non-empty. Empty strings are not counted here (empty
   password is out of scope). Numbers and booleans are not counted.
 - **Open:** placeholders such as `changeme` are counted (the original does); the value class is
@@ -79,8 +86,10 @@ Running both on the same files shows how much the definitions matter. *Pending c
   strings count. `paper` uses the plain substring `http:`; `adapted` uses the boundary regex.
 - **Not copied:** `https` elsewhere in the value hiding an `http://` URL; bare `www.example.com`
   counting as HTTP.
-- **Open:** heredoc and inline-script bodies are included and tagged `where=script`, so results can
-  be reported with and without them. Loopback URLs count (the paper's own example is
+- **Scripts:** heredoc bodies are scanned line by line and every matching line is one instance, so
+  a long script can contribute several. Values of `inline`, `command`, `user_data` and similar
+  keys are tagged `where=script` too. `--exclude-script` drops them from the counts.
+- **Open:** whether script text should count at all; both views can be produced from one run. Loopback URLs count (the paper's own example is
   `http://127.0.0.1:5000/v3`); the host class is recorded for later splitting.
 
 ## Rule 3: Unrestricted IP address
@@ -103,10 +112,10 @@ Running both on the same files shows how much the definitions matter. *Pending c
   `solve`, `hack`, `ticket`, `later`, `incorrect`, `fixme`) as substrings of a whole-line `#`
   comment; at most one instance per line.
 - **Terraform:** comments from `scan_comments` (`#`, `//`, `/* */`, trailing comments, files that do
-  not parse). One instance per comment per line.
+  not parse). One instance per comment.
 - **`paper` profile:** the paper's keywords and patterns, case-insensitive substring.
-- **`adapted` profile:** the code's 14 words matched as whole words, so `prefix` does not match
-  `fix`.
+- **`adapted` profile:** the code's 14 words matched as whole words with common endings (`fixed`,
+  `bugs`, `debugging`, `incorrectly`), so `prefix`, `issuer_uri` and `todoapp` do not match.
 - **Note:** commented-out code such as `# password = "x"` is a comment, not a smell under this rule.
 
 ## Rule 5: No integrity check
@@ -126,6 +135,26 @@ Running both on the same files shows how much the definitions matter. *Pending c
 - **`adapted` only, to be validated first:** inside heredocs and inline command lists
   (`user_data`, `remote-exec`), a download command for a listed extension with no
   `sha256sum`, `sha1sum`, `md5sum`, `gpg` or `checksum` in the same string. Tagged `where=script`.
+
+## Implementation notes
+
+- One instance per attribute for rule 1; one per matching value (or matching heredoc line) for rules
+  2, 3 and 5; one per comment for rule 4.
+- List elements share the line of the attribute they are in, because the parser does not record a
+  line per element.
+- `where` is `attr`, `script` or `comment`; `context` is the enclosing block (`ingress`, `egress`,
+  `resource:<type>`, `variable`, ...), so results can be split afterwards without re-running.
+- Secret instances carry `value_class` (`literal` or `placeholder`).
+
+```
+python scripts/detect_smells.py --paths tfPaths/pilot.txt --root . --profile adapted
+python scripts/smell_statistics.py smellsList/pilot_adapted.csv
+```
+
+`detect_smells.py` writes `<out>.csv` (one row per file, columns as in the original `smellsList`,
+minus `EMPT_PASS`) and `<out>.instances.csv` (one row per instance, for hand-checking).
+`smell_statistics.py` prints occurrences, density per 1,000 lines (non-blank and all lines) and the
+share of files with at least one instance, leaving out files that failed to parse.
 
 ## Defects in the Ansible code that these rules avoid
 

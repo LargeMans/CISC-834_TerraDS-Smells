@@ -6,11 +6,17 @@ Standard library only. Files go to <repo>/data/ by default, which is git-ignored
     python scripts/fetch_data.py                 # download whatever is missing, verify everything
     python scripts/fetch_data.py --only sqlite   # only files whose name contains "sqlite"
     python scripts/fetch_data.py --verify-only   # check files already in data/, download nothing
+    python scripts/fetch_data.py --source github # skip Zenodo, use the GitHub release mirror (needs gh)
 
 A file that is already present with the right checksum is left alone, so if you downloaded the
 files by hand, put them in data/ and run this to confirm they are intact. A download is written
 to <name>.part, checked, and only then renamed; a checksum mismatch deletes the .part file and
 fails, so a truncated or corrupted download never ends up under the real name.
+
+Sources, tried in this order: the URLs listed for the file (Zenodo, the canonical copy), then the
+GitHub release named by "github_release" in the manifest, fetched with the `gh` CLI so that a
+private repository works with your own login. Both are checked against the same Zenodo MD5, so the
+mirror cannot differ from the original without failing.
 """
 from __future__ import annotations
 
@@ -18,6 +24,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -25,6 +34,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CHUNK = 1 << 20
+_REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$")
+_TAG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
 
 def md5_of(path: Path) -> str:
@@ -48,7 +59,25 @@ def download(url: str, part: Path) -> None:
     print(" " * 40, file=sys.stderr, end="\r")
 
 
-def fetch_one(entry: dict, dest_dir: Path, verify_only: bool) -> bool:
+def download_release(release: dict, name: str, part: Path) -> None:
+    """Fetch one asset of a GitHub release with the gh CLI (works for private repositories)."""
+    repo, tag = str(release.get("repo", "")), str(release.get("tag", ""))
+    if not _REPO.match(repo) or not _TAG.match(tag):
+        raise OSError(f"github_release needs a plain 'owner/repo' and tag, got {repo!r} / {tag!r}")
+    gh = shutil.which("gh")
+    if gh is None:
+        raise OSError("the gh CLI is not installed; install it (https://cli.github.com) and run `gh auth login`, "
+                      f"or download {name} from the release page into data/ and use --verify-only")
+    cmd = [gh, "release", "download", tag, "-R", repo, "-p", name, "-O", str(part), "--clobber"]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
+    except subprocess.TimeoutExpired as exc:
+        raise OSError("gh release download timed out") from exc
+    if proc.returncode != 0:
+        raise OSError(f"gh release download failed: {(proc.stderr or proc.stdout).strip()[:300]}")
+
+
+def fetch_one(entry: dict, dest_dir: Path, verify_only: bool, release: dict | None = None, source: str = "auto") -> bool:
     name = entry["name"]
     if Path(name).name != name or name in ("", ".", ".."):
         print(f"{name!r}: refusing a name that is not a plain file name")
@@ -72,17 +101,26 @@ def fetch_one(entry: dict, dest_dir: Path, verify_only: bool) -> bool:
     dest_dir.mkdir(parents=True, exist_ok=True)
     part = target.with_name(name + ".part")
     errors = []
-    for url in entry["urls"]:
-        print(f"{name}: downloading {url}")
+    attempts = []
+    if source in ("auto", "zenodo"):
+        attempts += [(url, lambda url=url: download(url, part)) for url in entry["urls"]]
+    if source in ("auto", "github"):
+        if release:
+            label = f"github release {release.get('repo')} {release.get('tag')}"
+            attempts.append((label, lambda: download_release(release, name, part)))
+        elif source == "github":
+            errors.append("no github_release in the manifest")
+    for label, run in attempts:
+        print(f"{name}: downloading {label}")
         try:
-            download(url, part)
+            run()
         except (urllib.error.URLError, OSError, TimeoutError) as exc:
-            errors.append(f"{url}: {exc}")
+            errors.append(f"{label}: {exc}")
             part.unlink(missing_ok=True)
             continue
         actual = md5_of(part)
         if actual != expected:
-            errors.append(f"{url}: md5 {actual} != expected {expected}")
+            errors.append(f"{label}: md5 {actual} != expected {expected}")
             part.unlink(missing_ok=True)
             continue
         os.replace(part, target)
@@ -101,6 +139,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dest", type=Path, default=REPO_ROOT / "data")
     ap.add_argument("--only", help="only files whose name contains this text")
     ap.add_argument("--verify-only", action="store_true", help="check existing files; download nothing")
+    ap.add_argument("--source", choices=["auto", "zenodo", "github"], default="auto",
+                    help="where to download from: the listed URLs, the GitHub release, or both in that order")
     args = ap.parse_args(argv)
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
@@ -109,7 +149,8 @@ def main(argv=None) -> int:
         print("no files match --only")
         return 1
 
-    results = [fetch_one(entry, args.dest, args.verify_only) for entry in entries]
+    release = manifest.get("github_release")
+    results = [fetch_one(entry, args.dest, args.verify_only, release, args.source) for entry in entries]
     return 0 if all(results) else 1
 
 
