@@ -59,8 +59,24 @@ def download(url: str, part: Path) -> None:
     print(" " * 40, file=sys.stderr, end="\r")
 
 
+def _gh_api(gh: str, args: list, stdout=None):
+    try:
+        proc = subprocess.run([gh, "api", *args], stdout=stdout if stdout is not None else subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=stdout is None, timeout=7200)
+    except subprocess.TimeoutExpired as exc:
+        raise OSError("gh api timed out") from exc
+    if proc.returncode != 0:
+        err = proc.stderr if isinstance(proc.stderr, str) else proc.stderr.decode("utf-8", "replace")
+        raise OSError(f"gh api failed: {err.strip()[:300]}")
+    return proc
+
+
 def download_release(release: dict, name: str, part: Path) -> None:
-    """Fetch one asset of a GitHub release with the gh CLI (works for private repositories)."""
+    """Fetch one asset of a GitHub release with the gh CLI (works for private repositories).
+
+    Uses the REST API (find the asset id by name, then stream the asset) rather than
+    `gh release download`, which needs GraphQL and is refused in some environments.
+    """
     repo, tag = str(release.get("repo", "")), str(release.get("tag", ""))
     if not _REPO.match(repo) or not _TAG.match(tag):
         raise OSError(f"github_release needs a plain 'owner/repo' and tag, got {repo!r} / {tag!r}")
@@ -68,13 +84,12 @@ def download_release(release: dict, name: str, part: Path) -> None:
     if gh is None:
         raise OSError("the gh CLI is not installed; install it (https://cli.github.com) and run `gh auth login`, "
                       f"or download {name} from the release page into data/ and use --verify-only")
-    cmd = [gh, "release", "download", tag, "-R", repo, "-p", name, "-O", str(part), "--clobber"]
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
-    except subprocess.TimeoutExpired as exc:
-        raise OSError("gh release download timed out") from exc
-    if proc.returncode != 0:
-        raise OSError(f"gh release download failed: {(proc.stderr or proc.stdout).strip()[:300]}")
+    listing = _gh_api(gh, [f"repos/{repo}/releases/tags/{tag}", "--jq", r'.assets[] | "\(.id)\t\(.name)"'])
+    ids = [i for i, _, n in (ln.partition("\t") for ln in listing.stdout.splitlines()) if n == name and i.isdigit()]
+    if not ids:
+        raise OSError(f"release {tag} has no asset named {name} (is it still a draft?)")
+    with open(part, "wb") as out:
+        _gh_api(gh, ["-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{ids[0]}"], stdout=out)
 
 
 def fetch_one(entry: dict, dest_dir: Path, verify_only: bool, release: dict | None = None, source: str = "auto") -> bool:
