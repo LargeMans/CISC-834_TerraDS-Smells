@@ -4,4 +4,4 @@ __pycache__/
 .venv/
 *.sqlite
 *.tar.gz
-data/
+/data/

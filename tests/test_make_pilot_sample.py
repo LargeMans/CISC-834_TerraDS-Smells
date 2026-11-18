@@ -225,3 +225,68 @@ def test_unrecognised_archive_fails_cleanly(tmp_path, capsys):
 
 def test_missing_archive(tmp_path):
     assert mps.main(["--archive", str(tmp_path / "nope.tar.gz"), "--out", str(tmp_path / "o")]) == 2
+
+
+# --- redundant top-level <id>/ folder inside inner archives (as in the real TerraDS v2) ----
+
+
+def make_nested_prefixed(path, repos=REPOS, only_some=False):
+    """Inner archives whose members all live under '<id>/', like the real data."""
+    with tarfile.open(path, "w:gz") as outer:
+        for rid, files in repos.items():
+            if only_some and rid == 2:
+                prefixed = dict(files)  # no prefix at all for repo 2
+            else:
+                prefixed = {f"{rid}/{name}": data for name, data in files.items()}
+            _add(outer, f"{rid}.tar.gz", inner_targz(prefixed))
+
+
+def test_redundant_id_folder_is_stripped(tmp_path):
+    archive = tmp_path / "t.tar.gz"
+    make_nested_prefixed(archive)
+    code, out = run(tmp_path, archive, "--n", "10", "--max-repo-kb", "0")
+    assert code == 0
+    paths = (out / "tfPaths" / "pilot.txt").read_text().splitlines()
+    assert "repo-terrads/1/main.tf" in paths and "repo-terrads/1/modules/net/main.tf" in paths
+    assert "repo-terrads/2/.terraform/modules/m/main.tf" in paths
+    assert not any(p.split("/")[1] == p.split("/")[2] for p in paths)  # no repo-terrads/<id>/<id>/
+
+
+def test_id_folder_kept_when_not_every_file_has_it(tmp_path):
+    archive = tmp_path / "t.tar.gz"
+    with tarfile.open(archive, "w:gz") as outer:
+        mixed = {"7/main.tf": b"a = 1\n", "other.tf": b"b = 2\n"}
+        _add(outer, "7.tar.gz", inner_targz(mixed))
+    code, out = run(tmp_path, archive, "--n", "10", "--max-repo-kb", "0")
+    assert code == 0
+    paths = (out / "tfPaths" / "pilot.txt").read_text().splitlines()
+    assert paths == ["repo-terrads/7/7/main.tf", "repo-terrads/7/other.tf"]
+
+
+def test_repos_without_the_prefix_are_untouched(tmp_path):
+    archive = tmp_path / "t.tar.gz"
+    make_nested_prefixed(archive, only_some=True)
+    _, out = run(tmp_path, archive, "--n", "10", "--max-repo-kb", "0")
+    paths = (out / "tfPaths" / "pilot.txt").read_text().splitlines()
+    assert "repo-terrads/2/main.tf" in paths and "repo-terrads/1/main.tf" in paths
+
+
+# --- .gitignore must not swallow sampled files -------------------------------------------
+
+
+def test_gitignore_does_not_ignore_sampled_data_folders():
+    import shutil
+    import subprocess
+
+    if shutil.which("git") is None:
+        pytest.skip("git not available")
+    root = SCRIPT.parent.parent
+
+    def ignored(path):
+        return subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=root).returncode == 0
+
+    # a repo's own folder named 'data' (this dropped 4 files from the first pilot sample)
+    assert not ignored("repo-terrads/1103983654/modules/data/s3/main.tf")
+    # the download folder and big raw files stay ignored
+    assert ignored("data/TerraDS.tar.gz")
+    assert ignored("data/TerraDS.sqlite")

@@ -180,10 +180,13 @@ def extract_sample(archive: Path, chosen: set[int], writer: Writer) -> None:
             try:
                 data = tar.extractfile(member).read()
                 with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as inner:
-                    for im in inner:
-                        if not im.isreg():
-                            continue
-                        parts = [p for p in PurePosixPath(im.name).parts if p not in ("", ".")]
+                    regular = [im for im in inner.getmembers() if im.isreg()]
+                    split = {im.name: [p for p in PurePosixPath(im.name).parts if p not in ("", ".")] for im in regular}
+                    # TerraDS inner archives carry a redundant top-level "<id>/" folder; drop it
+                    # only when every file has it, so a repo's own folders are never touched.
+                    strip = bool(regular) and all(len(p) > 1 and p[0] == str(repo_id) for p in split.values())
+                    for im in regular:
+                        parts = split[im.name][1:] if strip else split[im.name]
                         writer.add(repo_id, parts, im.size, lambda i=im: inner.extractfile(i).read())
             except (tarfile.TarError, OSError, EOFError):
                 writer.skipped["bad_inner_archive"] += 1

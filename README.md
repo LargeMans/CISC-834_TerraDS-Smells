@@ -13,6 +13,7 @@ terrasmells/hclparse.py        HCL file -> flat Attribute / Block / Comment reco
 scripts/fetch_data.py          download and checksum-verify the raw TerraDS files (stdlib only)
 scripts/make_pilot_sample.py   TerraDS.tar.gz -> sampled .tf files + manifests (stdlib only)
 data-sources.json              where the raw data comes from: URLs, md5, license
+docs/RULES.md                  smell rule specification (shared Ansible/Chef smells), not yet implemented
 tests/                         parser tests and extractor tests
 requirements.txt               pinned dependencies
 
@@ -53,6 +54,9 @@ current directory. Repositories larger than `--max-repo-kb` (default 1024, measu
 are excluded from the pilot so that a few huge repos cannot dominate it. This biases the pilot
 towards smaller repos, so do not report pilot numbers as results for the whole dataset.
 Pass `--max-repo-kb 0` to remove the cap.
+
+Each repository's inner archive carries a redundant top-level `<id>/` folder; the sampler drops it,
+so files land at `repo-terrads/<id>/<path inside repo>`.
 
 Known limits of the source data: only `.tf` files were kept (no `.tfvars`, no `.tf.json`),
 no git history (shallow clone), and only repos with a license were downloaded.
