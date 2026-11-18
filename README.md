@@ -13,6 +13,7 @@ terrasmells/hclparse.py        HCL file -> flat Attribute / Block / Comment reco
 scripts/fetch_data.py          download and checksum-verify the raw TerraDS files (stdlib only)
 scripts/make_pilot_sample.py   TerraDS.tar.gz -> sampled .tf files + manifests (stdlib only)
 data-sources.json              where the raw data comes from: URLs, md5, license
+docs/RULES.md                  smell rule specification (shared Ansible/Chef smells), not yet implemented
 tests/                         parser tests and extractor tests
 requirements.txt               pinned dependencies
 
