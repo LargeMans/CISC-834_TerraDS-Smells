@@ -32,21 +32,39 @@ pilot-info.json                seed, caps and counts for the write-up
 
 ## Data
 
-The raw TerraDS v2 files (Zenodo record 20339474, CC BY 4.0) are **not stored in this repo**.
-They are too large for git (`TerraDS.sqlite` 613 MB, `TerraDS.tar.gz` 524 MB; GitHub blocks
-files over 100 MiB), and Zenodo already hosts them under a stable record. This repo records where
-they come from and how to check them:
+The raw TerraDS v2 files (Zenodo record 20339474, CC BY 4.0) are **not stored in git**. They are
+too large for it (`TerraDS.sqlite` 613 MB, `TerraDS.tar.gz` 524 MB; GitHub blocks files over
+100 MiB), and unpacked the source is an estimated 1.25 million loose `.tf` files (extrapolated from the pilot), which no normal
+repository can hold. Instead:
 
 - `data-sources.json` lists each file, its Zenodo URL and its MD5 checksum.
-- `scripts/fetch_data.py` downloads whatever is missing into `data/` (git-ignored) and refuses
-  any file whose checksum does not match.
+- Both files are also attached, unmodified, to the GitHub release `data-terrads-v2` of this
+  repository (`github_release` in the manifest). Release assets have no storage quota and take
+  files up to 2 GiB each.
+- `scripts/fetch_data.py` downloads whatever is missing into `data/` (git-ignored), from Zenodo
+  first and then the release, and refuses any file whose checksum does not match.
 
 ```
-python scripts/fetch_data.py                 # download and verify both files into data/
-python scripts/fetch_data.py --verify-only   # check files you already downloaded by hand
+python scripts/fetch_data.py                  # download and verify both files into data/
+python scripts/fetch_data.py --source github  # use the release copy only (needs gh, logged in)
+python scripts/fetch_data.py --verify-only    # check files you already downloaded by hand
 ```
 
 If you downloaded the files yourself, copy them into `data/` and run `--verify-only`.
+
+**Publishing the files as a release** (done once, from the machine that has them):
+
+```
+python scripts/fetch_data.py --verify-only
+gh release create data-terrads-v2 data/TerraDS.tar.gz data/TerraDS.sqlite \
+    --repo LargeMans/CISC-834_TerraDS-Smells --target main --latest=false \
+    --title "TerraDS v2 raw data (unmodified copy of Zenodo 20339474)" \
+    --notes "TerraDS v2 by Buhler et al., CC BY 4.0, https://doi.org/10.5281/zenodo.20339474. MD5 in data-sources.json."
+```
+
+If the upload is interrupted, re-run just the upload with
+`gh release upload data-terrads-v2 data/TerraDS.tar.gz data/TerraDS.sqlite --clobber --repo LargeMans/CISC-834_TerraDS-Smells`.
+The repository is private, so only people with access to it can download the release.
 
 What **is** committed: the scripts, a small pilot sample of `.tf` files, and the manifests and
 results built from them.

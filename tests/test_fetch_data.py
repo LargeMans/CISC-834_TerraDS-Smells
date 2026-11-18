@@ -129,3 +129,102 @@ def test_repo_manifest_is_well_formed():
         assert len(entry["md5"]) == 32 and int(entry["md5"], 16) >= 0
         assert all(u.startswith("https://zenodo.org/records/20339474/files/") for u in entry["urls"])
         assert Path(entry["name"]).name == entry["name"]
+
+
+# --- GitHub release source (gh CLI) ---------------------------------------------
+
+RELEASE = {"repo": "someone/some-repo", "tag": "data-v1"}
+
+
+@pytest.fixture
+def fake_gh(tmp_path, monkeypatch):
+    """A `gh` on PATH that logs its arguments and copies $GH_PAYLOAD to the -O target (or fails)."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    script = bin_dir / "gh"
+    script.write_text(
+        '#!/bin/bash\n'
+        'echo "$@" >> "$GH_LOG"\n'
+        '[ -n "$GH_FAIL" ] && { echo "HTTP 404: Not Found" >&2; exit 1; }\n'
+        'out=""; while [ $# -gt 0 ]; do [ "$1" = "-O" ] && out="$2"; shift; done\n'
+        'cp "$GH_PAYLOAD" "$out"\n'
+    )
+    script.chmod(0o755)
+    payload = tmp_path / "payload.bin"
+    payload.write_bytes(PAYLOAD)
+    monkeypatch.setenv("PATH", f"{bin_dir}:/usr/bin:/bin")
+    monkeypatch.setenv("GH_LOG", str(tmp_path / "gh.log"))
+    monkeypatch.setenv("GH_PAYLOAD", str(payload))
+    return tmp_path / "gh.log", payload
+
+
+def run_with_release(tmp_path, entry, *extra, release=RELEASE):
+    dest = tmp_path / "data"
+    path = tmp_path / "sources.json"
+    path.write_text(json.dumps({"github_release": release, "files": [entry]}))
+    code = fd.main(["--manifest", str(path), "--dest", str(dest), *extra])
+    return code, dest
+
+
+def test_release_download_uses_gh_and_verifies_md5(tmp_path, fake_gh):
+    log, _ = fake_gh
+    entry = {"name": "TerraDS.tar.gz", "md5": md5(PAYLOAD), "urls": ["http://127.0.0.1:9/never"]}
+    code, dest = run_with_release(tmp_path, entry, "--source", "github")
+    assert code == 0 and (dest / "TerraDS.tar.gz").read_bytes() == PAYLOAD
+    args = log.read_text().split()
+    assert args[:3] == ["release", "download", "data-v1"] and "-R" in args and "someone/some-repo" in args
+    assert args[args.index("-p") + 1] == "TerraDS.tar.gz"
+    assert not (dest / "TerraDS.tar.gz.part").exists()
+
+
+def test_auto_falls_back_from_a_dead_url_to_the_release(tmp_path, fake_gh):
+    entry = {"name": "x.bin", "md5": md5(PAYLOAD), "urls": ["http://127.0.0.1:9/dead"]}
+    code, dest = run_with_release(tmp_path, entry)
+    assert code == 0 and (dest / "x.bin").read_bytes() == PAYLOAD
+
+
+def test_release_copy_with_wrong_md5_is_rejected(tmp_path, fake_gh):
+    _, payload = fake_gh
+    payload.write_bytes(PAYLOAD[:-5] + b"XXXXX")
+    entry = {"name": "x.bin", "md5": md5(PAYLOAD), "urls": []}
+    code, dest = run_with_release(tmp_path, entry, "--source", "github")
+    assert code == 1 and not (dest / "x.bin").exists() and not (dest / "x.bin.part").exists()
+
+
+def test_missing_release_asset_fails_cleanly(tmp_path, fake_gh, monkeypatch, capsys):
+    monkeypatch.setenv("GH_FAIL", "1")
+    entry = {"name": "x.bin", "md5": md5(PAYLOAD), "urls": []}
+    code, _ = run_with_release(tmp_path, entry, "--source", "github")
+    assert code == 1 and "HTTP 404" in capsys.readouterr().out
+
+
+def test_zenodo_source_never_calls_gh(tmp_path, fake_gh, server):
+    log, _ = fake_gh
+    entry = {"name": "x.bin", "md5": md5(PAYLOAD), "urls": [f"{server}/good.bin"]}
+    code, _ = run_with_release(tmp_path, entry, "--source", "zenodo")
+    assert code == 0 and not log.exists()
+
+
+def test_gh_not_installed_is_explained(tmp_path, monkeypatch, capsys):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+    entry = {"name": "x.bin", "md5": md5(PAYLOAD), "urls": []}
+    code, _ = run_with_release(tmp_path, entry, "--source", "github")
+    assert code == 1 and "gh CLI is not installed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("release", [{"repo": "a/b", "tag": "--oops"}, {"repo": "../b", "tag": "v1"}, {"repo": "a/b"}])
+def test_unsafe_release_values_are_refused(tmp_path, fake_gh, release):
+    log, _ = fake_gh
+    entry = {"name": "x.bin", "md5": md5(PAYLOAD), "urls": []}
+    code, _ = run_with_release(tmp_path, entry, "--source", "github", release=release)
+    assert code == 1 and not log.exists()
+
+
+def test_github_source_without_a_release_in_the_manifest(tmp_path, capsys):
+    entry = {"name": "x.bin", "md5": md5(PAYLOAD), "urls": []}
+    path = tmp_path / "sources.json"
+    path.write_text(json.dumps({"files": [entry]}))
+    assert fd.main(["--manifest", str(path), "--dest", str(tmp_path / "data"), "--source", "github"]) == 1
+    assert "no github_release" in capsys.readouterr().out
