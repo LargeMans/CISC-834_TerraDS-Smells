@@ -5,3 +5,6 @@ __pycache__/
 *.sqlite
 *.tar.gz
 /data/
+
+# full-dataset run outputs (large; regenerate with scripts/detect_archive.py)
+/smellsList/full*

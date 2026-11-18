@@ -486,6 +486,25 @@ def parse_text(text: str, path: str = "<string>") -> ParsedFile:
     return parsed
 
 
+def parse_bytes(data: bytes, name: str, *, max_bytes: int = 2_000_000) -> ParsedFile:
+    """Parse the raw bytes of a ``.tf`` file (for example one read from an archive).
+
+    Same rules as :func:`parse_file`: more than ``max_bytes`` is not parsed
+    (``failure_class == "skipped"``) and invalid UTF-8 is decoded with replacement characters.
+    """
+    if len(data) > max_bytes:
+        return ParsedFile(name, False, f"skipped: too_large ({len(data)} bytes)", 0, 0)
+    decode_errors = False
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("utf-8-sig", errors="replace")
+        decode_errors = True
+    parsed = parse_text(text, name)
+    parsed.decode_errors = decode_errors
+    return parsed
+
+
 def parse_file(path, *, max_bytes: int = 2_000_000) -> ParsedFile:
     """Parse a ``.tf`` file from disk.
 
@@ -501,12 +520,4 @@ def parse_file(path, *, max_bytes: int = 2_000_000) -> ParsedFile:
         data = p.read_bytes()
     except OSError as exc:
         return ParsedFile(str(p), False, f"io: {type(exc).__name__}: {exc}", 0, 0)
-    decode_errors = False
-    try:
-        text = data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = data.decode("utf-8-sig", errors="replace")
-        decode_errors = True
-    parsed = parse_text(text, str(p))
-    parsed.decode_errors = decode_errors
-    return parsed
+    return parse_bytes(data, str(p), max_bytes=max_bytes)

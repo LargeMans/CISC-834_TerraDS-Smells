@@ -43,6 +43,20 @@ def repo_id_of(path: str) -> str:
     return match.group(1) if match else ""
 
 
+def file_row(repo_id: str, rel: str, parsed, instances) -> list:
+    """One per-file CSV row (columns as FILE_COLUMNS) from a parse result and its instances."""
+    c = count(instances)
+    return [
+        repo_id, rel, parsed.ok, parsed.failure_class or "", parsed.raw_lines, parsed.nonblank_lines,
+        c["secret"], c["http"], c["ip"], c["comment"], c["integrity"], c["username"], c["password"], c["total"],
+    ]
+
+
+def instance_rows(repo_id: str, rel: str, instances) -> list:
+    """Per-instance CSV rows (columns as INSTANCE_COLUMNS)."""
+    return [[repo_id, rel, i.line, i.smell, i.sub, i.where, i.context, i.key, i.text, i.value_class] for i in instances]
+
+
 def safe_path(root: Path, rel: str):
     """Resolve rel under root, or return None if it would escape it."""
     if not rel or rel.startswith("/") or ".." in PurePosixPath(rel).parts:
@@ -102,14 +116,9 @@ def main(argv=None) -> int:
                 continue
             if args.exclude_script:
                 instances = [i for i in instances if i.where != "script"]
-            c = count(instances)
             status["parsed" if parsed.ok else f"failed_{parsed.failure_class}"] += 1
-            files.writerow([
-                repo_id_of(rel), rel, parsed.ok, parsed.failure_class or "", parsed.raw_lines, parsed.nonblank_lines,
-                c["secret"], c["http"], c["ip"], c["comment"], c["integrity"], c["username"], c["password"], c["total"],
-            ])
-            for i in instances:
-                insts.writerow([repo_id_of(rel), rel, i.line, i.smell, i.sub, i.where, i.context, i.key, i.text, i.value_class])
+            files.writerow(file_row(repo_id_of(rel), rel, parsed, instances))
+            insts.writerows(instance_rows(repo_id_of(rel), rel, instances))
             if n % 1000 == 0:
                 print(f"  {n:,}/{len(rels):,} files", file=sys.stderr)
 
