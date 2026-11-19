@@ -1,0 +1,50 @@
+{
+  "repositories": 82749,
+  "excluded": 6313,
+  "by_class_source": {
+    "tutorial/content": 410,
+    "tutorial/metadata": 5461,
+    "vulnerable/content": 166,
+    "vulnerable/metadata": 276
+  },
+  "by_reason": {
+    "learn-terraform": 1874,
+    "learn-prefix": 1631,
+    "hashicat": 1313,
+    "tutorial": 469,
+    "workshop": 435,
+    "bootcamp": 377,
+    "exercise": 275,
+    "terragoat": 224,
+    "hands-on": 207,
+    "course-desc": 180,
+    "course": 157,
+    "hashicorp-education": 156,
+    "getting-started": 99,
+    "beginners": 92,
+    "zero-to-hero": 83,
+    "up-and-running": 62,
+    "101": 60,
+    "certification": 56,
+    "intentionally-insecure": 29,
+    "vulnerable-name": 15,
+    "vulnerable-by-design": 13,
+    "crash-course": 8,
+    "other-goat": 6,
+    "terrafail": 5
+  },
+  "excluded_with_findings": 5106,
+  "by_class": {
+    "tutorial": 5871,
+    "vulnerable": 442
+  },
+  "templates": 1066,
+  "thresholds": {
+    "min_seeds": 3,
+    "min_hits": 3,
+    "min_share": 0.5,
+    "statuses": "insecure,absent"
+  },
+  "broad_extra": 7377,
+  "broad_extra_with_findings": 3992
+}

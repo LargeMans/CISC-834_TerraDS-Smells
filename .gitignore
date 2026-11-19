@@ -8,3 +8,6 @@ __pycache__/
 
 # full-dataset run outputs (large; regenerate with scripts/detect_archive.py)
 /smellsList/full*
+
+# sensitivity list written by scripts/exclude_repos.py --broad (regenerate)
+/repoList/*.broad.csv
