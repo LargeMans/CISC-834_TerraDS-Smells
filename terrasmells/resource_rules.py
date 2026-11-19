@@ -229,6 +229,7 @@ def spec_check(specs, *, absent: str | None = None, covered_by=(), applies: Call
             return DYNAMIC
         return SECURE if secure else UNSET
 
+    check.specs = tuple(specs)  # focus_lines() reads these to find the attribute behind an INSECURE result
     return check
 
 
@@ -498,6 +499,33 @@ def evaluate(resources, ctx: Context) -> list:
             if status is not None:
                 out.append((rule.id, res, status))
     return out
+
+
+def focus_lines(rule: Rule, res: Resource) -> list:
+    """Lines of the attributes inside ``res`` that make ``rule`` fire (for showing a person where to look).
+
+    Used only for display; the rule's verdict never depends on it. Empty when the rule is not attribute based.
+    """
+    specs = getattr(rule.check, "specs", None)
+    if specs is None:
+        if rule.check is _tls_check:
+            specs = [(path, lambda s: bool(OLD_TLS.match(s.text.strip()))) for path in res.attrs if path[-1] in TLS_KEYS]
+        elif rule.check is _http_listener_check:
+            specs = [(("protocol",), lambda s: _text(s) == "http")]
+        elif rule.check is _route53_check:
+            specs = [(("records",), lambda s: bool(IPV4.match(s.text.strip())))]
+        elif rule.check is _dns_check:
+            specs = [(("dnssec_config", "state"), equals("off"))]
+        elif rule.check is _kms_check:
+            specs = [(("enable_key_rotation",), is_false)]
+        else:
+            return []
+    lines = set()
+    for path, pred in specs:
+        for attr in res.attrs.get(path, []):
+            if any(not s.dynamic and pred(s) for s in attr.scalars):
+                lines.add(attr.line)
+    return sorted(lines)
 
 
 # --------------------------------------------------------------------------- #

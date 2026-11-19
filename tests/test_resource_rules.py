@@ -355,3 +355,47 @@ def test_signature_ignores_names_and_positions_but_not_values():
     d = 'resource "aws_efs_file_system" "one" {\n  size = 1\n  encrypted = false\n}\n'
     assert sig(a) == sig(b)
     assert len({sig(a), sig(c), sig(d)}) == 3
+
+
+# --- focus_lines: the attribute behind an explicit finding (used only to show a rater where to look) ---------
+
+
+def focus(text, rule_id, name):
+    parsed = parse_text(text, "m.tf")
+    res = next(r for r in rr.build_resources(parsed, "m.tf") if r.name == name)
+    return rr.focus_lines(rr._BY_ID[rule_id], res)
+
+
+def test_focus_lines_points_at_the_attribute_for_spec_rules_nested_blocks_and_custom_checks():
+    text = (
+        'resource "aws_instance" "i" {\n'          # 1
+        '  ami = "x"\n'                             # 2
+        '  root_block_device {\n'                   # 3
+        '    volume_size = 8\n'                     # 4
+        '    encrypted = false\n'                   # 5
+        '  }\n'                                     # 6
+        '}\n'
+        'resource "aws_lb_listener" "l" {\n'        # 8
+        '  port = 80\n'                              # 9
+        '  protocol = "HTTP"\n'                      # 10
+        '  default_action { type = "forward" }\n'
+        '}\n'
+        'resource "aws_cloudfront_distribution" "d" {\n'                              # 13
+        '  viewer_certificate {\n'                                                    # 14
+        '    minimum_protocol_version = "TLSv1"\n'                                    # 15
+        '  }\n'
+        '}\n'
+        'resource "aws_kms_key" "k" {\n'                                              # 18
+        '  enable_key_rotation = false\n'                                             # 19
+        '}\n'
+    )
+    assert focus(text, "enc_rest.root_device", "i") == [5]
+    assert focus(text, "transit.lb_listener_http", "l") == [10]
+    assert focus(text, "transit.tls_version", "d") == [15]
+    assert focus(text, "keys.kms_rotation", "k") == [19]
+
+
+def test_focus_lines_is_empty_for_secure_values_and_rules_without_attributes():
+    text = 'resource "aws_ebs_volume" "v" {\n  encrypted = true\n}\n'
+    assert focus(text, "enc_rest.ebs_volume", "v") == []
+    assert focus('resource "aws_vpc" "v" {\n  cidr_block = "10.0.0.0/16"\n}\n', "logging.vpc_flow", "v") == []

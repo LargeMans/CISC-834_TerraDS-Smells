@@ -24,7 +24,13 @@ docs/ORACLE.md                 codebook, labelling steps, estimator, limits
 scripts/detect_archive.py      whole-dataset run straight from TerraDS.tar.gz (parallel, resumable)
 terrasmells/resource_rules.py  54 resource-level rules for Terraform-specific smells (encryption, public access, logging, ...)
 scripts/detect_resource_smells.py  whole-dataset run of those rules (parallel, resumable)
-scripts/tfspecific_tables.py   markdown tables from that run
+scripts/tfspecific_tables.py   markdown tables from that run (explicit settings only; --exclude applies the repository list)
+terrasmells/repo_filter.py     word rules that spot deliberately vulnerable and tutorial repositories from their metadata
+scripts/exclude_repos.py       builds repoList/excluded_repos.csv (metadata rules + copies found by content)
+docs/EXCLUDED_REPOS.md         what is excluded and why, how, checks, effect on the numbers
+terrasmells/tf_codebook.py     what a rater sees for each Terraform-specific rule
+scripts/make_tf_oracle.py      hand-labelling sample for those rules -> oracle_tf/ (one instance per repository, per rule)
+scripts/score_tf_oracle.py     precision per rule with intervals from the hand labels
 docs/TERRAFORM_SMELLS.md       Terraform-only smells: literature, measurement, results, limits
 docs/CHEF_SMELLS.md            the three Chef-only smells against Terraform
 tests/                         parser, extractor, detector, oracle and runner tests
@@ -32,6 +38,7 @@ requirements.txt               pinned dependencies
 
 repo-terrads/<repoId>/...      sampled .tf files (committed pilot sample only)
 repoList/pilot.csv             one row per sampled repo, with TerraDS.sqlite metadata
+repoList/excluded_repos.csv    repositories left out of the analysis, with the reason for each
 tfPaths/pilot.txt              repo-root-relative path of every sampled .tf file
 pilot-info.json                seed, caps and counts for the write-up
 ```
@@ -150,6 +157,14 @@ corrected counts per rule set. See `docs/ORACLE.md`.
 ```
 python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle
 python scripts/score_oracle.py --oracle-dir oracle --labels labels_<name>.csv
+```
+
+The Terraform-specific rules have their own sample, `oracle_tf/` (283 items, one flagged instance per
+sampled repository, 48 rules):
+
+```
+python3 -I scripts/make_tf_oracle.py --exclude repoList/excluded_repos.csv --out-dir oracle_tf
+python3 -I scripts/score_tf_oracle.py --oracle-dir oracle_tf --labels labels_<name>.csv
 ```
 
 ## What changed relative to the Ansible detector (SLIC-Ansible)

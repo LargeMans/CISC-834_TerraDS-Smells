@@ -4,6 +4,11 @@ Raw detections from the five shared smell rules over every `.tf` file in the arc
 detection counts, not validated results**: precision and recall are unmeasured until the hand
 labels (`docs/ORACLE.md`) are scored.
 
+These figures cover **all** repositories. Since 2026-11-19 deliberately vulnerable and tutorial
+repositories are left out of the Terraform-specific analysis; the effect on the shared-smell numbers
+(density about 10% lower, repository share about one point lower) is in `docs/EXCLUDED_REPOS.md`.
+They have not been recomputed here.
+
 ## What was run
 
 - Command: `python scripts/detect_archive.py --archive data/TerraDS.tar.gz --out smellsList/full`
