@@ -27,10 +27,10 @@ surveyed and measured in `docs/TERRAFORM_SMELLS.md` (detections only, not yet va
 
 - **`paper`**: the published definitions (keywords and patterns from the paper) applied to Terraform.
 - **`adapted`**: the SLIC-Ansible code's lists as the base, with its defects removed and Terraform
-  semantics (references are not literals). This is the proposed primary result.
+  semantics (references are not literals). **This is the primary result** (decided 2026-11-19).
 
-Running both on the same files shows how much the definitions matter. Both are implemented; choose
-with `--profile`. *Which is the primary result is still to be confirmed.*
+Running both on the same files shows how much the definitions matter, so `paper` is reported next to
+`adapted` as a sensitivity check. Both are implemented; choose with `--profile`.
 
 ## Shared conventions
 

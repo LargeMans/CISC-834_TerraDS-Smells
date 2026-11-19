@@ -4,6 +4,9 @@ Raw detections from the five shared smell rules over every `.tf` file in the arc
 detection counts, not validated results**: precision and recall are unmeasured until the hand
 labels (`docs/ORACLE.md`) are scored.
 
+The primary result is the `adapted` rule set (decided 2026-11-19, `docs/RULES.md`); `paper` is shown
+beside it as a sensitivity check.
+
 The figures below leave out deliberately vulnerable and tutorial repositories (6,313 repositories,
 `repoList/excluded_repos.csv`, how it was built: `docs/EXCLUDED_REPOS.md`). Their smells are there on
 purpose or to teach, and copies of them inflate the counts. Figures for all repositories are given
