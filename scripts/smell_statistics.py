@@ -11,8 +11,11 @@ Reads the per-file CSV written by detect_smells.py and prints, for each smell:
 Files that failed to parse are left out by default (their attribute-based smells cannot be seen,
 so including them would understate density); pass --include-failed to keep them.
 HARD_CODE_UNAME and HARD_CODE_PASS are sub-labels of HARD_CODE_SECR: occurrences only.
+--exclude leaves out the repositories listed in an exclusion file (repoList/excluded_repos.csv).
 
-    python scripts/smell_statistics.py smellsList/pilot_adapted.csv
+    python scripts/smell_statistics.py smellsList/full_adapted.csv --exclude repoList/excluded_repos.csv
+
+scripts/shared_smell_report.py prints the full set of figures for the whole-dataset run.
 """
 from __future__ import annotations
 
@@ -50,10 +53,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Occurrences, density and proportion per smell")
     ap.add_argument("csv", type=Path, help="per-file CSV from detect_smells.py")
     ap.add_argument("--include-failed", action="store_true", help="keep files that failed to parse")
+    ap.add_argument("--exclude", type=Path, help="exclusion list (REPO_ID column): leave those repositories out")
     args = ap.parse_args(argv)
 
     with open(args.csv, newline="", encoding="utf-8") as fh:
         all_rows = list(csv.DictReader(fh))
+    if args.exclude:
+        with open(args.exclude, newline="", encoding="utf-8") as fh:
+            excluded = {r["REPO_ID"] for r in csv.DictReader(fh)}
+        all_rows = [r for r in all_rows if r["REPO_ID"] not in excluded]
     kept = [r for r in all_rows if args.include_failed or r["PARSE_OK"] == "True"]
     if not kept:
         print("no files to report on", file=sys.stderr)

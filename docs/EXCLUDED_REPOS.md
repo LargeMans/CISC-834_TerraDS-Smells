@@ -4,9 +4,9 @@ Decision (2026-11-19): deliberately vulnerable repositories and tutorial reposit
 because their insecure settings are there on purpose or only to show how a tool works, and copies of
 them inflate the counts.
 
-Status: **list built and applied to the Terraform-specific results** (`docs/TERRAFORM_SMELLS.md`).
-The five shared smells in `docs/FULL_RUN.md` have **not** been recomputed; the effect is in section 4 so
-you can decide. The list is `repoList/excluded_repos.csv`, one row per repository with the reason.
+Status: **list built and applied to both sets of results**: the Terraform-specific rules
+(`docs/TERRAFORM_SMELLS.md`) and the five shared smells (`docs/FULL_RUN.md`, `docs/ORACLE.md`). The list is
+`repoList/excluded_repos.csv`, one row per repository with the reason.
 
 ## 1. What counts
 
@@ -90,8 +90,8 @@ assignment, study, quickstart) would remove 7,377 more repositories and another 
 (11% of what remains). They stay in; the list is written by `--broad` to `repoList/excluded_repos.broad.csv`
 (ignored by git) if you want to look at it.
 
-**Five shared smells** (not applied to `docs/FULL_RUN.md`; figures from `smellsList/full_adapted*.csv` and
-`full_paper*.csv`, parsed files only):
+**Five shared smells** (`docs/FULL_RUN.md` reports the kept repositories; figures from
+`smellsList/full_adapted*.csv` and `full_paper*.csv`, parsed files only):
 
 | Profile | Repositories | Repos with a smell | Smells per KLOC |
 |---|---|---|---|
@@ -105,6 +105,11 @@ unrestricted IP 2.85 → 2.53, suspicious comment 0.79 → 0.82, no integrity ch
 falls about 10%, the repository share about one point, and the order of the five smells does not
 change. The exclusion matters much less here than for the Terraform-specific rules (29% of explicit
 findings).
+
+**Five-smell labelling sample** (`oracle/`): 23 of its 172 items, from 13 of its 91 repositories, were in
+excluded repositories (40 of the 500 pilot repositories are excluded). The sample was drawn again with the
+same seed and the excluded repositories left out of the pool: 163 items from a pool of 3,023 sites (3,496
+before). Many items are therefore new; labels given to the earlier sample (set `c05d4369`) do not carry over.
 
 ## 5. Limits
 
@@ -124,9 +129,11 @@ findings).
 ```
 python3 -I scripts/exclude_repos.py --broad          # reads data/TerraDS.sqlite and smellsList/full_tfspecific.instances.csv
 python3 -I scripts/tfspecific_tables.py --exclude repoList/excluded_repos.csv > docs/tfspecific_tables.md
+python3 -I scripts/shared_smell_report.py --prefix smellsList/full --exclude repoList/excluded_repos.csv   # docs/FULL_RUN.md
+python3 -I scripts/smell_statistics.py smellsList/full_adapted.csv --exclude repoList/excluded_repos.csv  # one profile
 ```
 
 Edit the word rules in `terrasmells/repo_filter.py` (each has a label that appears in `REASON`) or the
-thresholds on the command line, then rerun both. `tests/test_exclude_repos.py` pins the rules with
+thresholds on the command line, then rerun them all. `tests/test_exclude_repos.py` pins the rules with
 examples of what must and must not match. Outputs: `repoList/excluded_repos.csv` (REPO_ID, FULL_NAME,
 CLASS, SOURCE, REASON, EVIDENCE) and `repoList/excluded_repos.summary.json`.

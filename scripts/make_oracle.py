@@ -10,7 +10,7 @@ credential names) plus "cue-only" near-misses that none flags (terrasmells.cues)
 (a "site": file, smell, line, key) falls in a stratum = smell x which rule sets flag it. Strata are
 sampled at random without replacement, so a rater's TP/FP counts scale back up to the whole pool.
 
-    python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle
+    python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle --exclude repoList/excluded_repos.csv
 
 Writes into --out-dir:
     items.csv         the sample, with stratum and flags (keep this away from raters)
@@ -166,11 +166,22 @@ def clip(line: str) -> str:
     return line if len(line) <= LINE_CAP else line[:LINE_CAP] + " ..."
 
 
-def build_pool(root: Path, rels, limit=None):
+def read_excluded(path: Path | None) -> set[str]:
+    """Repository ids in an exclusion list (``repoList/excluded_repos.csv``); empty when no list is given."""
+    if path is None:
+        return set()
+    with open(path, newline="", encoding="utf-8") as fh:
+        return {row["REPO_ID"] for row in csv.DictReader(fh)}
+
+
+def build_pool(root: Path, rels, limit=None, excluded=frozenset()):
     profiles = {"paper": get_profile("paper"), "adapted": get_profile("adapted"),
                 "adapted_tf": get_profile("adapted", terraform_keywords=True)}
     sites, stats = [], Counter()
     for n, rel in enumerate(rels[:limit] if limit else rels, 1):
+        if excluded and normalize_path(rel)[0] in excluded:
+            stats["excluded_repo"] += 1
+            continue
         full = safe_path(root, rel)
         if full is None:
             stats["unsafe_path"] += 1
@@ -282,7 +293,7 @@ def write_outputs(out_dir: Path, items, strata, stats, args, context: int):
         "set_id": payload["set_id"], "seed": args.seed, "profiles": list(PROFILES), "items": len(items),
         "pool_sites": sum(r["N"] for r in strata), "files": dict(stats),
         "n_small": args.n_small, "n_large": args.n_large, "large_at": args.large_at, "n_cue": args.n_cue,
-        "context_lines": context,
+        "context_lines": context, "exclusion_list": str(args.exclude) if args.exclude else None,
     }
     (out_dir / "oracle-info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
 
@@ -298,6 +309,7 @@ def main(argv=None) -> int:
     ap.add_argument("--large-at", type=int, default=200)
     ap.add_argument("--n-cue", type=int, default=12, help="items from each cue-only stratum (near-misses)")
     ap.add_argument("--context", type=int, default=60, help="lines of source kept each side of an item")
+    ap.add_argument("--exclude", type=Path, help="exclusion list (REPO_ID column); files of those repositories are left out of the pool")
     ap.add_argument("--limit", type=int, help="only the first N files (quick test)")
     args = ap.parse_args(argv)
     if not args.paths.is_file():
@@ -308,7 +320,12 @@ def main(argv=None) -> int:
         return 2
     rels = [ln.strip() for ln in args.paths.read_text(encoding="utf-8").splitlines() if ln.strip()]
     started = time.time()
-    sites, stats = build_pool(args.root, rels, args.limit)
+    try:
+        excluded = read_excluded(args.exclude)
+    except (OSError, KeyError) as exc:
+        print(f"error: cannot read the exclusion list {args.exclude}: {exc}", file=sys.stderr)
+        return 2
+    sites, stats = build_pool(args.root, rels, args.limit, excluded)
     if not sites:
         print("error: no candidate sites found", file=sys.stderr)
         return 1

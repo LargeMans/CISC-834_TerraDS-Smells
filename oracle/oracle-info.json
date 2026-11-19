@@ -1,21 +1,23 @@
 {
-  "set_id": "c05d4369",
+  "set_id": "864fa43e",
   "seed": 834,
   "profiles": [
     "paper",
     "adapted",
     "adapted_tf"
   ],
-  "items": 172,
-  "pool_sites": 3496,
+  "items": 163,
+  "pool_sites": 3023,
   "files": {
-    "parsed": 7536,
+    "parsed": 6974,
+    "excluded_repo": 563,
     "missing_file": 4,
-    "parse_failed": 39
+    "parse_failed": 38
   },
   "n_small": 8,
   "n_large": 14,
   "large_at": 200,
   "n_cue": 12,
-  "context_lines": 60
+  "context_lines": 60,
+  "exclusion_list": "repoList/excluded_repos.csv"
 }
