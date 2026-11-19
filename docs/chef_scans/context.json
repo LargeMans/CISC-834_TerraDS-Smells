@@ -1,0 +1,285 @@
+{
+ "counts": {
+  "admin_arn|managed-policy-arn": 1478,
+  "admin_arn|name-or-other-mention": 1474,
+  "admin_arn|other": 169,
+  "md5|change-trigger": 309,
+  "md5|etag/integrity-of-upload": 4902,
+  "md5|naming/id-suffix": 2206,
+  "md5|other": 1384,
+  "md5|password-or-secret-on-line": 76,
+  "sha1|change-trigger": 765,
+  "sha1|etag/integrity-of-upload": 8,
+  "sha1|naming/id-suffix": 2931,
+  "sha1|other": 1365,
+  "sha1|password-or-secret-on-line": 44,
+  "tls|old+newer-list": 786,
+  "tls|only-1.2+": 3196,
+  "tls|only-old": 784
+ },
+ "examples": {
+  "admin_arn|name-or-other-mention": [
+   [
+    "1000430222",
+    "terraform/compute/main.tf",
+    167,
+    "name        = \"CustomAdministratorAccessPolicy\""
+   ],
+   [
+    "1000430222",
+    "terraform/compute/main.tf",
+    168,
+    "description = \"Custom policy granting AdministratorAccess\""
+   ],
+   [
+    "1006922630",
+    "aws/modules/eks/main.tf",
+    291,
+    "rolearn  = \"arn:aws:iam::072422391281:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdministratorAccess_a6294736edac8b8f\""
+   ],
+   [
+    "1021517779",
+    "projects/terraform-modules/modules/app-container-pipeline/codebuild.tf",
+    92,
+    "data \"aws_iam_policy\" \"AdministratorAccess\" {"
+   ],
+   [
+    "1021517779",
+    "projects/terraform-modules/modules/helm-charts-pipeline/codebuild.tf",
+    102,
+    "data \"aws_iam_policy\" \"AdministratorAccess\" {"
+   ]
+  ],
+  "md5|etag/integrity-of-upload": [],
+  "md5|naming/id-suffix": [],
+  "sha1|change-trigger": [],
+  "admin_arn|other": [
+   [
+    "1002683369",
+    "modules/aft-iam-roles/admin-role/iam.tf",
+    34,
+    "policy_arn = \"arn:${data.aws_partition.current.partition}:iam::aws:policy/AdministratorAccess\""
+   ],
+   [
+    "1002683369",
+    "modules/aft-iam-roles/service-role/main.tf",
+    43,
+    "policy_arn = \"arn:${data.aws_partition.current.partition}:iam::aws:policy/AdministratorAccess\""
+   ],
+   [
+    "1007738248",
+    "modules/iam-tfuser-executor/iam-policy.tf",
+    22,
+    "policy_arn = local.ARN_Policy_AdministratorAccess"
+   ],
+   [
+    "1007738248",
+    "modules/iam-tfuser-executor/iam-policy.tf",
+    38,
+    "policy_arn = local.ARN_Policy_AdministratorAccess"
+   ],
+   [
+    "1007738248",
+    "modules/iam-tfuser-executor/output.tf",
+    61,
+    "- ${local.ARN_Policy_AdministratorAccess}"
+   ]
+  ],
+  "sha1|naming/id-suffix": [],
+  "tls|old+newer-list": [
+   [
+    "1003379668",
+    "aws/aws_reverse_proxy/cloudfront.tf",
+    22,
+    "origin_ssl_protocols   = [\"TLSv1\", \"TLSv1.1\", \"TLSv1.2\"]"
+   ],
+   [
+    "1003379668",
+    "aws/wordpress_fargate/cloudfront.tf",
+    24,
+    "origin_ssl_protocols   = [\"TLSv1\", \"TLSv1.1\", \"TLSv1.2\"]"
+   ],
+   [
+    "1003925460",
+    "terraform/main.tf",
+    311,
+    "origin_ssl_protocols   = [\"SSLv3\", \"TLSv1\", \"TLSv1.1\", \"TLSv1.2\"]"
+   ],
+   [
+    "1008212173",
+    "examples/complete/custom-origins.tf",
+    15,
+    "origin_ssl_protocols     = [\"TLSv1\", \"TLSv1.1\", \"TLSv1.2\"]"
+   ],
+   [
+    "1012196344",
+    "aws/cloudfront/module/main.tf",
+    407,
+    "origin_ssl_protocols = [\"TLSv1.2\", \"SSLv3\"]"
+   ]
+  ],
+  "sha1|other": [
+   [
+    "1003379668",
+    "google_cloud/camunda/build.tf",
+    43,
+    "sha1("
+   ],
+   [
+    "1003379668",
+    "google_cloud/camunda-secure/build.tf",
+    43,
+    "sha1("
+   ],
+   [
+    "1003379668",
+    "google_cloud/oathkeeper/build.tf",
+    34,
+    "sha1("
+   ],
+   [
+    "1003379668",
+    "google_cloud/openresty-beyondcorp/build.tf",
+    26,
+    "sha1("
+   ],
+   [
+    "1004995774",
+    "modules/application/main.tf",
+    8,
+    "dir_sha1           = sha1(join(\"\", [for f in fileset(path.cwd, \"application/postgresql_client/*\") : filesha1(f)]))"
+   ]
+  ],
+  "md5|other": [
+   [
+    "1008910405",
+    "cloud/common/cluster_config/main.tf",
+    118,
+    "user_data         = md5(var.ansible_vars)"
+   ],
+   [
+    "1008910405",
+    "cloud/common/cluster_config/main.tf",
+    119,
+    "ansible_vars      = md5(local.ansible_vars)"
+   ],
+   [
+    "1008910405",
+    "cloud/common/cluster_config/main.tf",
+    120,
+    "inventory_data    = md5(local.inventory_data)"
+   ],
+   [
+    "1008910405",
+    "cloud/common/cluster_config/main.tf",
+    121,
+    "facts             = md5(yamlencode(local.facts))"
+   ],
+   [
+    "1008980437",
+    "newrelic-policy-setup/locals.tf",
+    20,
+    "random_id                        = substr(md5(timestamp()), 0, 4)"
+   ]
+  ],
+  "md5|change-trigger": [],
+  "sha1|password-or-secret-on-line": [
+   [
+    "1011097032",
+    "modules/user_auth/main.tf",
+    159,
+    "manifest_sha1 = sha1(jsonencode(local.external_secret_definition))"
+   ],
+   [
+    "139332569",
+    "modules/salt/master/main.tf",
+    38,
+    "salt_master_certs_sha256 = \"${sha1(tls_private_key.salt_masters.private_key_pem)}\""
+   ],
+   [
+    "178109049",
+    "instance.tf",
+    221,
+    "mysql -uroot racktables -Bse \"UPDATE UserAccount SET user_name = 'admin', user_password_hash = SHA1('${var.rackadmin_password}') where user_id = 1;\""
+   ],
+   [
+    "215033585",
+    "modules/db_instance/main.tf",
+    50,
+    "password          = \"${var.engine_type != \"mysql\" ? sha1(bcrypt(random_string.password.result)) : sha256(bcrypt(random_string.password.result))}\""
+   ],
+   [
+    "246066905",
+    "main.tf",
+    83,
+    "admin_password = sha1(each.key) // printf nodename | sha1sum"
+   ]
+  ],
+  "tls|only-old": [
+   [
+    "1022166588",
+    "terraform/nios-ha/main.tf",
+    90,
+    "min_tls_version                 = \"TLS1_0\""
+   ],
+   [
+    "1022166588",
+    "terraform/nios-ha-and-rockylinux9/main.tf",
+    90,
+    "min_tls_version                 = \"TLS1_0\""
+   ],
+   [
+    "1022166588",
+    "terraform/nios-standalone-no-module/main.tf",
+    214,
+    "min_tls_version                 = \"TLS1_0\""
+   ],
+   [
+    "1053064531",
+    "modules/security/certificate-manager/outputs.tf",
+    485,
+    "tls_1_0 = length([for k, v in var.ssl_policies : k if v.min_tls_version == \"TLS_1_0\"])"
+   ],
+   [
+    "1053064531",
+    "modules/security/certificate-manager/outputs.tf",
+    486,
+    "tls_1_1 = length([for k, v in var.ssl_policies : k if v.min_tls_version == \"TLS_1_1\"])"
+   ]
+  ],
+  "md5|password-or-secret-on-line": [
+   [
+    "1030181944",
+    "servers.tf",
+    174,
+    "script_read_hash  = filemd5(\"${path.module}/scripts/onepassword-vault-read.sh\")"
+   ],
+   [
+    "1030181944",
+    "servers.tf",
+    175,
+    "script_write_hash = filemd5(\"${path.module}/scripts/onepassword-server-write.sh\")"
+   ],
+   [
+    "1030181944",
+    "services.tf",
+    140,
+    "script_read_hash  = filemd5(\"${path.module}/scripts/onepassword-vault-read.sh\")"
+   ],
+   [
+    "1030181944",
+    "services.tf",
+    141,
+    "script_write_hash = filemd5(\"${path.module}/scripts/onepassword-service-write.sh\")"
+   ],
+   [
+    "1030449038",
+    "modules/fmc-ospf/main.tf",
+    37,
+    "api_key     = md5(var.scc_token)"
+   ]
+  ],
+  "sha1|etag/integrity-of-upload": []
+ },
+ "seconds": 168
+}

@@ -19,7 +19,7 @@ only ones implemented for now:
 | 5 | No integrity check | 353 | `INTE_CHCK` |
 
 **Deferred (not dropped):** empty password (Ansible only), admin by default, missing default in
-case statement and weak cryptography (Chef only; the case-statement smell has no HCL equivalent).
+case statement and weak cryptography (Chef only; the case-statement smell has no HCL equivalent). Evaluation of the three Chef-only smells: `docs/CHEF_SMELLS.md`.
 Terraform-specific smells, the "present in Terraform but not in Ansible/Chef" half of RQ2, are a
 later step. Shared-smell scope answers RQ1 and the "smells in both" half of RQ2.
 

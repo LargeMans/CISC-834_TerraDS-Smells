@@ -1,0 +1,776 @@
+{
+ "files_scanned": 1513373,
+ "seconds": 269,
+ "patterns": {
+  "admin_flag_true": {
+   "family": "admin",
+   "hits": 908,
+   "files": 890,
+   "repos": 659,
+   "top_keys": [],
+   "examples": [
+    [
+     "1001593910",
+     "expression/variable.tf",
+     36,
+     "is_admin = true"
+    ],
+    [
+     "1002066448",
+     "terraform/azure/main.tf",
+     196,
+     "admin_enabled       = true"
+    ],
+    [
+     "1002464501",
+     "terraform/main.tf",
+     187,
+     "admin_enabled       = true"
+    ],
+    [
+     "100448415",
+     "app_kubernetes/app_kubernetes.tf",
+     46,
+     "admin_enabled       = true"
+    ],
+    [
+     "1004995774",
+     "modules/kubernetes_cluster/main.tf",
+     89,
+     "admin_enabled                 = true"
+    ],
+    [
+     "1010531907",
+     "terraform/modules/core-infra/main.tf",
+     13,
+     "admin_enabled       = true # Easy login - temporary"
+    ]
+   ]
+  },
+  "admin_policy_arn": {
+   "family": "admin",
+   "hits": 3121,
+   "files": 2056,
+   "repos": 1256,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000398082",
+     ".github/setup/aws/main.tf",
+     42,
+     "policy_arn = \"arn:aws:iam::aws:policy/AdministratorAccess\""
+    ],
+    [
+     "1000430222",
+     "terraform/compute/main.tf",
+     167,
+     "name        = \"CustomAdministratorAccessPolicy\""
+    ],
+    [
+     "1000846530",
+     "main.tf",
+     27,
+     "policy_arn = \"arn:aws:iam::aws:policy/AdministratorAccess\""
+    ],
+    [
+     "1001567459",
+     "modules/base_config/iam_aws_gh.tf",
+     20,
+     "AdministratorAccess = \"arn:aws:iam::aws:policy/AdministratorAccess\""
+    ],
+    [
+     "1002362566",
+     "aws/scalr.tf",
+     29,
+     "policy_arn = \"arn:aws:iam::aws:policy/AdministratorAccess\""
+    ],
+    [
+     "1002683369",
+     "modules/aft-iam-roles/admin-role/iam.tf",
+     34,
+     "policy_arn = \"arn:${data.aws_partition.current.partition}:iam::aws:policy/AdministratorAccess\""
+    ]
+   ]
+  },
+  "algo_named_weak": {
+   "family": "weak_crypto",
+   "hits": 39,
+   "files": 24,
+   "repos": 15,
+   "top_keys": [],
+   "examples": [
+    [
+     "1053593863",
+     "google_cloud/workspace_user/main.tf",
+     4,
+     "hash_function = \"MD5\""
+    ],
+    [
+     "1090958092",
+     "example/real_world_stuff/hashicorp/hashicorp%terraform-provider-googleworkspaceexamples%resources%googleworkspace_group_member%resource.tf",
+     8,
+     "hash_function = \"MD5\""
+    ],
+    [
+     "207984076",
+     "main.tf",
+     124,
+     "authentication_algorithm = \"md5\""
+    ],
+    [
+     "236510758",
+     "vpc1/vpc1.tf",
+     106,
+     "authentication_algorithm = \"md5\""
+    ],
+    [
+     "261549430",
+     "main.tf",
+     126,
+     "authentication_algorithm = \"md5\""
+    ],
+    [
+     "293840365",
+     "auth0.tf",
+     29,
+     "digest_algorithm              = \"sha1\""
+    ]
+   ]
+  },
+  "azure_owner_role": {
+   "family": "admin",
+   "hits": 274,
+   "files": 227,
+   "repos": 157,
+   "top_keys": [],
+   "examples": [
+    [
+     "1008348650",
+     "clouds/azure/local_bastion.tf",
+     34,
+     "role_definition_name = \"Owner\""
+    ],
+    [
+     "1020926997",
+     "legacy-modules/DataLakeGen2/main.tf",
+     47,
+     "role_definition_name = \"Owner\""
+    ],
+    [
+     "1043014962",
+     "iac/f1rst/spn.tf",
+     96,
+     "role_definition_name = \"Owner\""
+    ],
+    [
+     "1047995456",
+     "modules/security/main.tf",
+     11,
+     "role_definition_name = \"Owner\""
+    ],
+    [
+     "1048746030",
+     "terraform/modules/core/role_assignments/main.tf",
+     38,
+     "role_definition_name = \"Owner\""
+    ],
+    [
+     "1083179506",
+     "main.tf",
+     19,
+     "role_definition_name = \"Owner\""
+    ]
+   ]
+  },
+  "gcp_owner_editor": {
+   "family": "admin",
+   "hits": 2566,
+   "files": 1962,
+   "repos": 863,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000398082",
+     ".github/setup/gcp/main.tf",
+     62,
+     "role    = \"roles/editor\""
+    ],
+    [
+     "1001632574",
+     "tf-modules/terraform-n3-base/vault.tf",
+     97,
+     "role        = \"roles/owner\""
+    ],
+    [
+     "1002877154",
+     "modules/fabric-project/main.tf",
+     54,
+     "role    = \"roles/owner\""
+    ],
+    [
+     "1004219419",
+     "setup/iam.tf",
+     43,
+     "\"roles/editor\","
+    ],
+    [
+     "1007169240",
+     "gcp/main.tf",
+     67,
+     "role    = \"roles/editor\""
+    ],
+    [
+     "1007231980",
+     "gcp/main.tf",
+     86,
+     "role    = \"roles/editor\""
+    ]
+   ]
+  },
+  "hash_md5_fn": {
+   "family": "weak_crypto",
+   "hits": 8749,
+   "files": 4963,
+   "repos": 2956,
+   "top_keys": [],
+   "examples": [
+    [
+     "1001357720",
+     "modules/s3/main.tf",
+     40,
+     "etag     = filemd5(\"${path.module}/../../data/input/${each.value}\")"
+    ],
+    [
+     "1001610939",
+     "main.tf",
+     325,
+     "value = filemd5(\"${path.module}/prometheus-configmap.yaml\")"
+    ],
+    [
+     "1003118514",
+     "serverless_app/s3_bucket/s3.tf",
+     63,
+     "etag = filemd5(data.archive_file.lambda_read.output_path)"
+    ],
+    [
+     "1005218052",
+     "litellm-terraform-stack/modules/base/s3.tf",
+     56,
+     "etag   = filemd5(\"${path.module}/../../../config/config.yaml\")"
+    ],
+    [
+     "1005501683",
+     "ai_instagram/terraform/main.tf",
+     298,
+     "etag   = filemd5(\"${each.value.source_file}\")"
+    ],
+    [
+     "1006200178",
+     "modules/user-storage/main.tf",
+     171,
+     "etag         = filemd5(each.value.source)"
+    ]
+   ]
+  },
+  "hash_sha1_fn": {
+   "family": "weak_crypto",
+   "hits": 4081,
+   "files": 2725,
+   "repos": 1115,
+   "top_keys": [],
+   "examples": [
+    [
+     "1001624459",
+     "terraform/code/modules/aws-asg/main.tf",
+     138,
+     "user_data_hash = sha1(local.user_data)"
+    ],
+    [
+     "1001779365",
+     "main.tf",
+     82,
+     "redeployment = sha1(jsonencode(["
+    ],
+    [
+     "1003379668",
+     "aws/aws_ec2_ebs_docker_host/main.tf",
+     10,
+     "user_data              = \"${sha1(local.reprovision_trigger)}\"                 # this value isn't used by the EC2 instance, but its change wi"
+    ],
+    [
+     "1003834913",
+     "examples/container-image/main.tf",
+     15,
+     "dir_sha = sha1(join(\"\", [for f in local.files : filesha1(\"${local.source_path}/${f}\")]))"
+    ],
+    [
+     "1004995774",
+     "modules/application/main.tf",
+     8,
+     "dir_sha1           = sha1(join(\"\", [for f in fileset(path.cwd, \"application/postgresql_client/*\") : filesha1(f)]))"
+    ],
+    [
+     "1005152593",
+     "module04-ELB/main.tf",
+     35,
+     "script_hash = filesha1(\"${path.module}/scripts/get_latest_python_platform.sh\")"
+    ]
+   ]
+  },
+  "iam_action_star": {
+   "family": "admin",
+   "hits": 1954,
+   "files": 1537,
+   "repos": 990,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000305835",
+     "terraform/gitlab_runner_terraform_lambda.tf",
+     18,
+     "actions   = [\"*\"]"
+    ],
+    [
+     "1000430222",
+     "terraform/compute/main.tf",
+     160,
+     "actions = [\"*\"]"
+    ],
+    [
+     "1004062656",
+     "terraform/aws_iam.tf",
+     22,
+     "actions   = [\"*\"]"
+    ],
+    [
+     "1004554159",
+     "terraform/aws/efs.tf",
+     36,
+     "actions   = [\"*\"]"
+    ],
+    [
+     "1006341286",
+     "cognito/main.tf",
+     149,
+     "Action = \"*\","
+    ],
+    [
+     "1007993208",
+     "terraform/aws_iam.tf",
+     22,
+     "actions   = [\"*\"]"
+    ]
+   ]
+  },
+  "iam_star_action_and_resource": {
+   "family": "admin",
+   "hits": 1346,
+   "files": 1087,
+   "repos": 767,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000305835",
+     "terraform/gitlab_runner_terraform_lambda.tf",
+     18,
+     "actions   = [\"*\"]     resources = [\"*\"]   } }  resource \"aws_iam_role_policy_attachment\" \"attach_git"
+    ],
+    [
+     "1000430222",
+     "terraform/compute/main.tf",
+     160,
+     "actions = [\"*\"]     effect  = \"Allow\"     resources = [\"*\"]   } }  resource \"aws_iam_policy\" \"admin_"
+    ],
+    [
+     "1004062656",
+     "terraform/aws_iam.tf",
+     22,
+     "actions   = [\"*\"]     resources = [\"*\"]   } }  resource \"aws_iam_policy\" \"policy\" { name            "
+    ],
+    [
+     "1006341286",
+     "cognito/main.tf",
+     149,
+     "Action = \"*\",         Resource = \"*\"       }     ]   }) }"
+    ],
+    [
+     "1007993208",
+     "terraform/aws_iam.tf",
+     22,
+     "actions   = [\"*\"]     resources = [\"*\"]   } }  resource \"aws_iam_policy\" \"policy\" { name            "
+    ],
+    [
+     "1007995880",
+     "terraform/aws_iam.tf",
+     22,
+     "actions   = [\"*\"]     resources = [\"*\"]   } }  resource \"aws_iam_policy\" \"policy\" { name            "
+    ]
+   ]
+  },
+  "k8s_cluster_admin": {
+   "family": "admin",
+   "hits": 1104,
+   "files": 787,
+   "repos": 574,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000960130",
+     "production_tf/aws_LBC/main.tf",
+     90,
+     "name = \"cluster-admin\""
+    ],
+    [
+     "1001113745",
+     "src/project/aws-kube-jenkins/modules/jenkins/jenkins.tf",
+     65,
+     "name      = \"cluster-admin\""
+    ],
+    [
+     "1003780016",
+     "oltp-to-olap/common/oltp/main.tf",
+     177,
+     "resource \"confluent_role_binding\" \"app-manager-kafka-cluster-admin\" {"
+    ],
+    [
+     "1008471838",
+     "modules/kubeconfig/main.tf",
+     7,
+     "service_account_name        = \"${var.prefix}-cluster-admin-sa\""
+    ],
+    [
+     "1009510386",
+     "terraform/modules/ksqldb/main.tf",
+     39,
+     "resource \"confluent_role_binding\" \"ksql_sa-kafka-cluster-admin\" {"
+    ],
+    [
+     "1010622411",
+     "clusters/access_entry.tf",
+     19,
+     "\"cluster-admin\""
+    ]
+   ]
+  },
+  "lookup_two_arg": {
+   "family": "case",
+   "hits": 44314,
+   "files": 9611,
+   "repos": 4074,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000830023",
+     "providers.tf",
+     36,
+     "region       = lookup(data.oci_identity_regions.home_region.regions[0], \"name\")"
+    ],
+    [
+     "100123895",
+     "bastion/main.tf",
+     36,
+     "ami                         = \"${lookup(var.amazon_optimized_amis, var.aws_region)}\""
+    ],
+    [
+     "1002057777",
+     "nodes.tf",
+     12,
+     "desired_size = lookup(var.auto_scale_options, \"desired\")"
+    ],
+    [
+     "100206943",
+     "TF/main/asgwalb/asg.tf",
+     6,
+     "name_prefix          = \"${format(\"%s%s%s\", \"clientLC-\", lookup(var.RegionMap, var.workreg), \"-\")}\""
+    ],
+    [
+     "1002683369",
+     "modules/aft-code-repositories/outputs.tf",
+     5,
+     "value = lookup(local.connection_arn, var.vcs_provider)"
+    ],
+    [
+     "1003379668",
+     "aws/aws_mailgun_domain/main.tf",
+     16,
+     "name    = \"${lookup(mailgun_domain.this.sending_records[count.index], \"name\")}\""
+    ]
+   ]
+  },
+  "lookup_with_default": {
+   "family": "case",
+   "hits": 276824,
+   "files": 23957,
+   "repos": 7432,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000398082",
+     "gcp/modules/nodepool/main.tf",
+     165,
+     "effect   = lookup(local.taint_effect_map, toleration.value.effect, toleration.value.effect)"
+    ],
+    [
+     "1001148404",
+     "terraform/modules/aks/deploy.tf",
+     149,
+     "deploy_identity_platform = contains(keys(var.cluster.helm), \"identity-platform\") ? tobool(lookup(var.cluster.helm[\"identity-platform\"], \"dep"
+    ],
+    [
+     "1001546392",
+     "main.tf",
+     128,
+     "name              = lookup(rule.value, \"name\", null)"
+    ],
+    [
+     "1001593910",
+     "resource/main.tf",
+     162,
+     "condition     = lookup(self.tags, \"region\", \"\") == \"${var.instance_region_root}\""
+    ],
+    [
+     "1001707707",
+     "modules/fortinet/generic_vm_standalone/main.tf",
+     88,
+     "stateless = lookup(ingress_security_rules.value, \"stateless\", false)"
+    ],
+    [
+     "1002096829",
+     "modules/gcp-gke/main.tf",
+     318,
+     "for_each = lookup(each.value, \"taints\", [])"
+    ]
+   ]
+  },
+  "rsa_small": {
+   "family": "weak_crypto",
+   "hits": 12,
+   "files": 11,
+   "repos": 10,
+   "top_keys": [],
+   "examples": [
+    [
+     "1071612142",
+     "keys.tf",
+     3,
+     "rsa_bits = 1024"
+    ],
+    [
+     "261254649",
+     "main.tf",
+     278,
+     "key_length = 1024"
+    ],
+    [
+     "337194989",
+     "hosted_zone.tf",
+     19,
+     "key_length = 1024"
+    ],
+    [
+     "337778907",
+     "hosted_zone.tf",
+     19,
+     "key_length = 1024"
+    ],
+    [
+     "411324489",
+     "tf/env/staging/dns.tf",
+     20,
+     "key_length = 1024"
+    ],
+    [
+     "550131690",
+     "tf/env/staging/dns.tf",
+     20,
+     "key_length = 1024"
+    ]
+   ]
+  },
+  "sudo_nopasswd": {
+   "family": "admin",
+   "hits": 582,
+   "files": 443,
+   "repos": 318,
+   "top_keys": [],
+   "examples": [
+    [
+     "1000473808",
+     "cloudinit.tf",
+     41,
+     "sudo: ['ALL=(ALL) NOPASSWD:ALL']"
+    ],
+    [
+     "1000826456",
+     "main.tf",
+     55,
+     "sudo: ['ALL=(ALL) NOPASSWD:ALL']"
+    ],
+    [
+     "1001833143",
+     "Terraform/servers.tf",
+     170,
+     "user-data = \"#cloud-config\\nusers:\\n  - name: ${var.vm_user}\\n    groups: sudo\\n    shell: /bin/bash\\n    sudo: ['ALL=(ALL) NOPASSWD:ALL']\\n"
+    ],
+    [
+     "1007642137",
+     "terraform/gcp/vm.tf",
+     37,
+     "echo \"${var.vm_admin_username} ALL=(ALL) NOPASSWD:ALL\" > /etc/sudoers.d/${var.vm_admin_username}"
+    ],
+    [
+     "1012028638",
+     "orleans/sinkhole.tf",
+     123,
+     "sudo: 'ALL=(ALL) NOPASSWD:ALL'"
+    ],
+    [
+     "1012936297",
+     "template.tf",
+     19,
+     "sudo: ALL=(ALL) NOPASSWD:ALL"
+    ]
+   ]
+  },
+  "tls_old_numeric": {
+   "family": "weak_crypto",
+   "hits": 574,
+   "files": 559,
+   "repos": 329,
+   "top_keys": [
+    [
+     "min_tls_version",
+     519
+    ],
+    [
+     "minimum_tls_version",
+     46
+    ],
+    [
+     "scm_minimum_tls_version",
+     8
+    ],
+    [
+     "min_tls",
+     1
+    ]
+   ],
+   "examples": [
+    [
+     "1018587615",
+     "terraform/azure/app_service.tf",
+     29,
+     "min_tls_version = \"1.1\""
+    ],
+    [
+     "1019285805",
+     "terraform/azure/app_service.tf",
+     29,
+     "min_tls_version = \"1.1\""
+    ],
+    [
+     "1034044110",
+     "azure/app_service.tf",
+     29,
+     "min_tls_version = \"1.1\""
+    ],
+    [
+     "1045292006",
+     "terraform/azure/app_service.tf",
+     29,
+     "min_tls_version = \"1.1\""
+    ],
+    [
+     "1052010219",
+     "terraform/azure/app_service.tf",
+     29,
+     "min_tls_version = \"1.1\""
+    ],
+    [
+     "1052220614",
+     "terraform/azure/app_service.tf",
+     29,
+     "min_tls_version = \"1.1\""
+    ]
+   ]
+  },
+  "tls_old_value": {
+   "family": "weak_crypto",
+   "hits": 2789,
+   "files": 2166,
+   "repos": 1459,
+   "top_keys": [
+    [
+     "ssl_policy",
+     1132
+    ],
+    [
+     "origin_ssl_protocols",
+     813
+    ],
+    [
+     "minimum_protocol_version",
+     648
+    ],
+    [
+     "min_tls_version",
+     92
+    ],
+    [
+     "security_policy",
+     33
+    ],
+    [
+     "min_protocol_version",
+     22
+    ],
+    [
+     "listener_ssl_policy_default",
+     13
+    ],
+    [
+     "ssl_minimal_tls_version_enforced",
+     5
+    ]
+   ],
+   "examples": [
+    [
+     "1000595317",
+     "terraform/modules/alb/listener.tf",
+     5,
+     "ssl_policy        = \"ELBSecurityPolicy-2016-08\""
+    ],
+    [
+     "1002238701",
+     "terraform/alb.tf",
+     42,
+     "ssl_policy      = \"ELBSecurityPolicy-2016-08\""
+    ],
+    [
+     "1003379668",
+     "aws/aws_reverse_proxy/cloudfront.tf",
+     22,
+     "origin_ssl_protocols   = [\"TLSv1\", \"TLSv1.1\", \"TLSv1.2\"]"
+    ],
+    [
+     "1003925460",
+     "terraform/main.tf",
+     311,
+     "origin_ssl_protocols   = [\"SSLv3\", \"TLSv1\", \"TLSv1.1\", \"TLSv1.2\"]"
+    ],
+    [
+     "1005807302",
+     "terraform/infra/main.tf",
+     129,
+     "ssl_policy        = \"ELBSecurityPolicy-2016-08\""
+    ],
+    [
+     "1006089431",
+     "terraform/main.tf",
+     157,
+     "ssl_policy        = \"ELBSecurityPolicy-2016-08\""
+    ]
+   ]
+  }
+ }
+}
