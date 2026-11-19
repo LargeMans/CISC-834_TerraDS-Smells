@@ -174,7 +174,7 @@ class Rule:
     id: str
     family: str  # grouping used in the write-up
     title: str
-    glitch: str  # the corresponding smell code in the GLITCH catalogue ("" if none)
+    xref: str  # smell code in the external catalogue compared against in docs/TERRAFORM_SMELLS.md ("" if none)
     types: tuple  # exact resource types ("" prefix match when ``prefix``); empty tuple with prefix "" = every resource
     check: Callable
     prefix: str = ""
@@ -311,8 +311,8 @@ def _kms_check(res: Resource, ctx: Context):
     return spec_check([(("enable_key_rotation",), is_false)], absent="all")(res, ctx)
 
 
-def _mk(id, family, title, glitch, types, check, *, prefix="", note=""):
-    return Rule(id, family, title, glitch, tuple(types), check, prefix, note)
+def _mk(id, family, title, xref, types, check, *, prefix="", note=""):
+    return Rule(id, family, title, xref, tuple(types), check, prefix, note)
 
 
 AWS_LB = ("aws_lb", "aws_alb")

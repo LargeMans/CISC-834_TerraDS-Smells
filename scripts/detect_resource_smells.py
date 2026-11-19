@@ -127,12 +127,12 @@ def write_inventory(path: Path, blocks: Counter, repos: Counter):
 
 def summarize(out: Path, status: dict, consumed: int) -> dict:
     """Totals per rule from the two CSVs."""
-    rules = {r.id: {"id": r.id, "family": r.family, "title": r.title, "glitch": r.glitch, "note": r.note,
+    rules = {r.id: {"id": r.id, "family": r.family, "title": r.title, "xref": r.xref, "note": r.note,
                     "resources": 0, "insecure": 0, "absent": 0, "covered": 0, "dynamic": 0, "secure": 0, "unset": 0,
                     "repos_applicable": 0, "repos_with_smell": 0, "files_with_smell": 0, "distinct_configs": 0, "largest_identical_group": 0, "examples": {}}
              for r in rr.RULES}
     for rule_id, family, title in rr.IAM_RULES:
-        rules[rule_id] = {"id": rule_id, "family": family, "title": title, "glitch": "", "note": "statement-level / text pattern; no denominator",
+        rules[rule_id] = {"id": rule_id, "family": family, "title": title, "xref": "", "note": "statement-level / text pattern; no denominator",
                           "resources": 0, "insecure": 0, "absent": 0, "covered": 0, "dynamic": 0, "secure": 0, "unset": 0,
                           "repos_applicable": 0, "repos_with_smell": 0, "files_with_smell": 0, "distinct_configs": 0, "largest_identical_group": 0, "examples": {}}
     with open(out.with_name(out.name + ".repo_rules.csv"), newline="", encoding="utf-8") as fh:
