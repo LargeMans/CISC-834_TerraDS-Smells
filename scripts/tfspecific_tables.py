@@ -68,14 +68,14 @@ def main(argv=None) -> int:
               f"{sum(r['absent'] for r in rs):,} | {len(explicit_repos[fam]):,} | {len(smell_repos[fam]):,} |")
 
     print("\n### By rule\n")
-    print("| Rule | Resources | Insecure | Absent | Covered | Dynamic | Secure | Unset | Explicit share | With default | Repos (smell/applicable) |")
-    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    print("| Rule | Resources | Insecure | Absent | Covered | Dynamic | Secure | Unset | Explicit share | With default | Repos (smell/applicable) | Distinct configs | Largest identical group |")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for fam in families:
         for r in (x for x in summary["rules"] if x["family"] == fam):
             n = r["resources"]
             print(f"| `{r['id']}` {r['title']} | {n:,} | {r['insecure']:,} | {r['absent']:,} | {r['covered']:,} | {r['dynamic']:,} | "
                   f"{r['secure']:,} | {r['unset']:,} | {pct(r['insecure'], n)} | {pct(r['insecure'] + r['absent'], n)} | "
-                  f"{r['repos_with_smell']:,} / {r['repos_applicable']:,} |")
+                  f"{r['repos_with_smell']:,} / {r['repos_applicable']:,} | {r.get('distinct_configs', 0):,} | {r.get('largest_identical_group', 0):,} |")
     return 0
 
 

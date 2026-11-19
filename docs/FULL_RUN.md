@@ -68,6 +68,12 @@ the single largest repository holds 1.4% of the total.
 - **`adapted` vs `paper` differ mainly in secrets and comments**, where the SLIC-Ansible keyword
   lists are wider than the paper's.
 - Placeholders such as `changeme` are 3,131 of 111,275 secret detections (2.8%) and are counted.
+- **Copied code is counted every time.** Grouping the 408,501 instances (all files, `adapted`) by smell,
+  file path inside the repository, line, key and text gives 253,341 distinct sites (62%); 29% of
+  instances are at a site that occurs in five or more repositories. One tutorial file
+  (`exercises/13-main.tf`, a HashiCorp "hashicat" example) accounts for the same findings in 834
+  repositories. Nothing here is deduplicated; see `docs/TERRAFORM_SMELLS.md` for the same check on the
+  resource-level rules.
 - `.tfvars` files are not in TerraDS, so secrets kept there are invisible.
 
 ## Consistency check
