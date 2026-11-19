@@ -36,7 +36,7 @@ from terrasmells import parse_bytes  # noqa: E402
 from terrasmells import resource_rules as rr  # noqa: E402
 
 RULE_HEADER = ["REPO_ID", "RULE", "RESOURCES", "INSECURE", "ABSENT", "COVERED", "DYNAMIC", "SECURE", "UNSET"]
-INSTANCE_HEADER = ["REPO_ID", "FILE_NAME", "LINE", "RULE", "STATUS", "RESOURCE"]
+INSTANCE_HEADER = ["REPO_ID", "FILE_NAME", "LINE", "RULE", "STATUS", "RESOURCE", "SIG"]
 INVENTORY_HEADER = ["RESOURCE_TYPE", "BLOCKS", "REPOS"]
 EXAMPLES_PER_CELL = 3
 
@@ -77,10 +77,10 @@ def analyse_repo(task):
         for rule_id, res, state in rr.evaluate(resources, ctx):
             totals[rule_id][state] += 1
             if state in rr.SMELL_STATUSES:
-                instances.append([repo_id, full, res.line, rule_id, state, f"{res.rtype}.{res.name}"])
+                instances.append([repo_id, full, res.line, rule_id, state, f"{res.rtype}.{res.name}", res.signature()])
         for rule_id, line in iam:
             totals[rule_id][rr.INSECURE] += 1
-            instances.append([repo_id, full, line, rule_id, rr.INSECURE, ""])
+            instances.append([repo_id, full, line, rule_id, rr.INSECURE, "", ""])
     rows = []
     for rule_id in sorted(totals):
         c = totals[rule_id]
@@ -129,12 +129,12 @@ def summarize(out: Path, status: dict, consumed: int) -> dict:
     """Totals per rule from the two CSVs."""
     rules = {r.id: {"id": r.id, "family": r.family, "title": r.title, "glitch": r.glitch, "note": r.note,
                     "resources": 0, "insecure": 0, "absent": 0, "covered": 0, "dynamic": 0, "secure": 0, "unset": 0,
-                    "repos_applicable": 0, "repos_with_smell": 0, "files_with_smell": 0, "examples": {}}
+                    "repos_applicable": 0, "repos_with_smell": 0, "files_with_smell": 0, "distinct_configs": 0, "largest_identical_group": 0, "examples": {}}
              for r in rr.RULES}
     for rule_id, family, title in rr.IAM_RULES:
         rules[rule_id] = {"id": rule_id, "family": family, "title": title, "glitch": "", "note": "statement-level / text pattern; no denominator",
                           "resources": 0, "insecure": 0, "absent": 0, "covered": 0, "dynamic": 0, "secure": 0, "unset": 0,
-                          "repos_applicable": 0, "repos_with_smell": 0, "files_with_smell": 0, "examples": {}}
+                          "repos_applicable": 0, "repos_with_smell": 0, "files_with_smell": 0, "distinct_configs": 0, "largest_identical_group": 0, "examples": {}}
     with open(out.with_name(out.name + ".repo_rules.csv"), newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             entry = rules[row["RULE"]]
@@ -147,14 +147,20 @@ def summarize(out: Path, status: dict, consumed: int) -> dict:
             if int(row["INSECURE"]) + int(row["ABSENT"]) > 0:
                 entry["repos_with_smell"] += 1
     files = defaultdict(set)
+    sigs = defaultdict(Counter)
     with open(out.with_name(out.name + ".instances.csv"), newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             files[row["RULE"]].add(row["FILE_NAME"])
+            if row["SIG"]:
+                sigs[row["RULE"]][row["SIG"]] += 1
             cell = rules[row["RULE"]]["examples"].setdefault(row["STATUS"], [])
             if len(cell) < EXAMPLES_PER_CELL and (not cell or cell[-1][0] != row["REPO_ID"]):
                 cell.append([row["REPO_ID"], row["FILE_NAME"].split("/", 2)[-1], int(row["LINE"]), row["RESOURCE"]])
     for rule_id, names in files.items():
         rules[rule_id]["files_with_smell"] = len(names)
+    for rule_id, counter in sigs.items():
+        rules[rule_id]["distinct_configs"] = len(counter)
+        rules[rule_id]["largest_identical_group"] = max(counter.values())
     return {"consumed": consumed, "status": status, "rules": [rules[k] for k in list(rr.RULE_IDS) + [r[0] for r in rr.IAM_RULES]]}
 
 

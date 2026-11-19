@@ -29,6 +29,7 @@ The module has no I/O. ``build_resources`` and ``evaluate`` take a ``ParsedFile`
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass, field
 from posixpath import dirname
@@ -58,6 +59,16 @@ class Resource:
     @property
     def directory(self) -> str:
         return dirname(self.file)
+
+    def signature(self) -> str:
+        """Short hash of the resource's type and every attribute value, ignoring its name and position.
+
+        Two resources with the same signature are configured identically, so repeated signatures across
+        repositories show copied code (tutorials, deliberately vulnerable demo projects, forks).
+        """
+        items = sorted((path, tuple((s.kind, s.text) for a in attrs for s in a.scalars)) for path, attrs in self.attrs.items())
+        digest = hashlib.sha1(repr((self.rtype, items, sorted(self.blocks))).encode("utf-8", "replace")).hexdigest()
+        return digest[:12]
 
 
 def build_resources(parsed, file: str | None = None) -> list:
@@ -496,12 +507,14 @@ def evaluate(resources, ctx: Context) -> list:
 IAM_RULES = (
     ("iam.admin_policy_arn", "IAM", "AWS-managed AdministratorAccess policy attached"),
     ("iam.statement_all_actions_all_resources", "IAM", "policy statement allowing Action * on Resource * (aws_iam_policy_document)"),
-    ("iam.principal_wildcard", "IAM", "policy principal * (policy document or JSON policy)"),
+    ("iam.principal_wildcard", "IAM", "policy document principal * with no condition (aws_iam_policy_document)"),
+    ("iam.principal_wildcard_json", "IAM", "JSON/HCL policy text with Principal * and no `Condition` within 10 lines (heuristic)"),
 )
 ADMIN_ARN = re.compile(r"arn:aws[a-z-]*:iam::aws:policy/(?:[a-z-]+/)?AdministratorAccess\b")
 PRINCIPAL_JSON = re.compile(
     r"""\bPrincipal\\?["']?\s*[:=]\s*(?:\{\s*\\?["']?AWS\\?["']?\s*[:=]\s*\[?\s*)?\\?["']\*\\?["']"""
 )
+CONDITION_WINDOW = 10
 
 
 def iam_hits(parsed, text: str | None = None) -> list:
@@ -516,6 +529,8 @@ def iam_hits(parsed, text: str | None = None) -> list:
             by_block.setdefault((attr.block_id, kind), []).append(attr)
         if attr.key == "policy_arn" and attr.value is not None and not attr.value.dynamic and ADMIN_ARN.search(attr.value.text):
             hits.append(("iam.admin_policy_arn", attr.line))
+    statements = [b for b in parsed.blocks if b.type == "statement"]
+    conditions = [b.line for b in parsed.blocks if b.type == "condition"]
     for (block_id, kind), attrs in by_block.items():
         named = {a.key: a for a in attrs}
         if kind == "statement":
@@ -523,14 +538,21 @@ def iam_hits(parsed, text: str | None = None) -> list:
             if actions and resources and _star(actions) and _star(resources) and (effect is None or not _denies(effect)):
                 hits.append(("iam.statement_all_actions_all_resources", actions.line))
         elif kind == "principals" and "identifiers" in named and _star(named["identifiers"]):
-            hits.append(("iam.principal_wildcard", named["identifiers"].line))
+            line = named["identifiers"].line
+            enclosing = [s for s in statements if s.line <= line <= s.end_line]
+            inner = min(enclosing, key=lambda s: s.end_line - s.line) if enclosing else None
+            if inner is None or not any(inner.line <= c <= inner.end_line for c in conditions):
+                hits.append(("iam.principal_wildcard", line))
     if text is not None:
-        for number, line in enumerate(text.split("\n"), 1):
+        lines = text.split("\n")
+        for number, line in enumerate(lines, 1):
             stripped = line.lstrip()
             if stripped.startswith("#") or stripped.startswith("//"):
                 continue
             if PRINCIPAL_JSON.search(line):
-                hits.append(("iam.principal_wildcard", number))
+                window = lines[max(0, number - 1 - CONDITION_WINDOW): number + CONDITION_WINDOW]
+                if not any("condition" in w.lower() for w in window):
+                    hits.append(("iam.principal_wildcard_json", number))
             if "AdministratorAccess" in line and ADMIN_ARN.search(line) and "policy_arn" not in line:
                 hits.append(("iam.admin_policy_arn", number))
     return hits

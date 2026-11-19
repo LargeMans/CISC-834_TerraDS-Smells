@@ -87,6 +87,9 @@ def test_rows_and_instances(archive, tmp_path):
     assert {(r["REPO_ID"], r["RULE"], r["STATUS"]) for r in instances} >= {
         ("11", "enc_rest.ebs_volume", "absent"), ("22", "enc_rest.db_instance", "insecure"), ("11", "iam.admin_policy_arn", "insecure")}
     assert all(r["FILE_NAME"].startswith("repo-terrads/") for r in instances)
+    ebs = [r for r in instances if r["RULE"] == "enc_rest.ebs_volume"]
+    assert len(ebs) == 1 and len(ebs[0]["SIG"]) == 12
+    assert [r["SIG"] for r in instances if r["RULE"] == "iam.admin_policy_arn"] == [""]
     assert not any(r["STATUS"] in ("secure", "covered") for r in instances)
 
 

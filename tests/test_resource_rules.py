@@ -267,10 +267,35 @@ data "aws_iam_policy_document" "d" {
       identifiers = ["*"]
     }
   }
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["*"]
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:PrincipalArn"
+      values   = ["arn:aws:iam::123:role/x"]
+    }
+  }
 }
 resource "aws_iam_role_policy_attachment" "a" {
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
+# (more than ten lines away from the condition block above)
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
 resource "aws_iam_role" "r" {
   assume_role_policy = jsonencode({ Statement = [{ Principal = "*", Action = "sts:AssumeRole" }] })
 }
@@ -280,9 +305,27 @@ resource "aws_s3_bucket_policy" "p" {
 {"Statement": [{"Principal": {"AWS": "*"}, "Effect": "Allow"}]}
 EOT
 }
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+resource "aws_s3_bucket_policy" "q" {
+  policy = <<EOT
+{"Statement": [{"Principal": "*", "Effect": "Allow",
+  "Condition": {"StringEquals": {"aws:SourceVpce": "vpce-1"}}}]}
+EOT
+}
 '''
     hits = Counter(rule for rule, _ in rr.iam_hits(parse_text(text, "m.tf"), text))
-    assert hits == {"iam.statement_all_actions_all_resources": 1, "iam.admin_policy_arn": 1, "iam.principal_wildcard": 3}
+    assert hits == {"iam.statement_all_actions_all_resources": 1, "iam.admin_policy_arn": 1,
+                    "iam.principal_wildcard": 1, "iam.principal_wildcard_json": 2}
 
 
 def test_a_file_without_resources_gives_nothing():
@@ -300,3 +343,15 @@ resource "azurerm_resource_group" "rg" { name = "x" }
     assert status(result, "access.azure_public_network", "a") == rr.INSECURE
     assert status(result, "access.azure_public_network", "b") == rr.SECURE
     assert ("access.azure_public_network", "rg") not in result
+
+
+def test_signature_ignores_names_and_positions_but_not_values():
+    def sig(text):
+        return rr.build_resources(parse_text(text, "m.tf"), "m.tf")[0].signature()
+
+    a = 'resource "aws_ebs_volume" "one" {\n  size = 1\n  encrypted = false\n}\n'
+    b = '\n\n# moved\nresource "aws_ebs_volume" "two" {\n  encrypted = false\n  size = 1\n}\n'
+    c = 'resource "aws_ebs_volume" "one" {\n  size = 2\n  encrypted = false\n}\n'
+    d = 'resource "aws_efs_file_system" "one" {\n  size = 1\n  encrypted = false\n}\n'
+    assert sig(a) == sig(b)
+    assert len({sig(a), sig(c), sig(d)}) == 3
