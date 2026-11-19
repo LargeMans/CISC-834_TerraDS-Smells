@@ -147,3 +147,32 @@ choices in `docs/RULES.md` move the numbers.
 - **Parse failures and missing files are out of scope**: 39 files failed to parse and 4 are missing
   from the pilot, so smells in them are not in the pool.
 - Unsure answers are left out, which assumes they resemble the answered ones.
+
+## Labels from the original study
+
+Found on 2026-11-18. None are Terraform labels, so none can score the Terraform rules.
+
+- **The paper's oracle** (arXiv 1907.07159, TOSEM version). Round 1: 96 Ansible and 76 Chef scripts,
+  each rated by at least two graduate students (balanced block design); agreement 66.7% (kappa 0.4)
+  for Ansible and 80.2% (kappa 0.5) for Chef; the first author settled disagreements and added
+  occurrences the students missed. Round 2: 100 scripts rated by one PhD student. Reported
+  precision/recall for the smells we share: hard-coded secret 0.8/1.0 (Chef, round 1), 0.89/1.0
+  (Ansible, round 2), 0.75/0.75 (Chef, round 2); HTTP without TLS 1.0/1.0 throughout; unrestricted
+  IP 1.0/1.0 (Chef); suspicious comment 1.0/1.0; no integrity check 0.75/1.0 (Ansible, round 2).
+  These figures were read through a summarizing tool, not from the PDF: check them before citing.
+- **`SLIC-Ansible` repository, `backups/oracle dataset testing/`.** `ANSIBLE_FINAL_ORACLE_DATASET.csv`
+  (86 files, one category each: none 65, HTTP 12, suspicious comment 4, no integrity check 2, hard-coded
+  secret 1, empty password 1, binding to 0.0.0.0 1), `comparison.csv` (labels next to the detector's
+  output, with "Corrected" notes), `accuracy.txt`, and the labelled YAML scripts in
+  `backups/oracle-dataset/`. This is an older working copy: it has 86 files where the paper says 96,
+  and its `accuracy.txt` gives hard-coded secret precision 93.75%, not the paper's 1.0.
+- **Not found:** the per-rater labels before adjudication, and any Chef oracle. The paper says all
+  constructed datasets are on figshare (Rahman, Rahman, Parnin, Williams, "Dataset for Security
+  Smells for Ansible and Chef Scripts Used in DevOps", doi:10.6084/m9.figshare.8085755). That site is
+  not reachable from this environment, so it has not been looked at.
+
+What they are good for here: reference values to set our measured Terraform precision beside; and
+design evidence. Raters agreed only "fair to moderate" (kappa 0.4 and 0.5) even with a fixed smell
+list, which is why this sample has a written codebook, an unsure option, and a second-rater step.
+The original unit was one category per file; ours is one site per item, so the figures are not
+directly comparable.

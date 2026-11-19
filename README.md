@@ -21,7 +21,8 @@ terrasmells/cues.py            loose near-miss candidates, for measuring what th
 scripts/make_oracle.py         stratified sample for hand labelling -> oracle/ (items, strata, label.html)
 scripts/score_oracle.py        precision / recall / corrected counts from the hand labels, kappa for two raters
 docs/ORACLE.md                 codebook, labelling steps, estimator, limits
-tests/                         parser tests and extractor tests
+scripts/detect_archive.py      whole-dataset run straight from TerraDS.tar.gz (parallel, resumable)
+tests/                         parser, extractor, detector, oracle and runner tests
 requirements.txt               pinned dependencies
 
 repo-terrads/<repoId>/...      sampled .tf files (committed pilot sample only)
@@ -113,6 +114,26 @@ for attr in parsed.attributes:
 `Scalar.dynamic` is the Terraform equivalent of the Ansible detector's `'{{' not in value`
 test: it is True for references (`var.x`), function calls, other expressions, and
 strings containing `${...}`.
+
+## Running on the whole dataset
+
+`detect_archive.py` reads `data/TerraDS.tar.gz` directly (nothing is unpacked), parses each `.tf`
+file once, applies both rule sets, and writes per-file and per-instance CSVs next to `--out`:
+
+```
+python scripts/fetch_data.py                     # once: get and verify the raw files
+python scripts/detect_archive.py --archive data/TerraDS.tar.gz --out smellsList/full
+python scripts/smell_statistics.py smellsList/full_adapted.csv
+python scripts/smell_statistics.py smellsList/full_adapted.noscript.csv   # script text left out
+```
+
+Output files per rule set (`paper`, `adapted`): `full_<set>.csv`, `full_<set>.noscript.csv`,
+`full_<set>.instances.csv`; plus `full.progress.json` (checkpoint) and `full.summary.json` (counts,
+timings, archive MD5). They are git-ignored because of their size. The whole archive is 82,749
+repositories and 1,513,378 `.tf` files; parsing runs at roughly 220 files/s per core, so about an
+hour on two cores. After an interruption, add `--resume`. `--max-repos N` stops early for a quick
+test, `--workers N` sets the process count. Archive members are untrusted: unsafe names, oversized
+pieces and unreadable inner archives are counted in the summary, never skipped silently.
 
 ## Validating the rules
 
