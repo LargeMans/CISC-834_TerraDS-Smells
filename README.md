@@ -22,6 +22,11 @@ scripts/make_oracle.py         stratified sample for hand labelling -> oracle/ (
 scripts/score_oracle.py        precision / recall / corrected counts from the hand labels, kappa for two raters
 docs/ORACLE.md                 codebook, labelling steps, estimator, limits
 scripts/detect_archive.py      whole-dataset run straight from TerraDS.tar.gz (parallel, resumable)
+terrasmells/resource_rules.py  54 resource-level rules for Terraform-specific smells (encryption, public access, logging, ...)
+scripts/detect_resource_smells.py  whole-dataset run of those rules (parallel, resumable)
+scripts/tfspecific_tables.py   markdown tables from that run
+docs/TERRAFORM_SMELLS.md       Terraform-only smells: literature, measurement, results, limits
+docs/CHEF_SMELLS.md            the three Chef-only smells against Terraform
 tests/                         parser, extractor, detector, oracle and runner tests
 requirements.txt               pinned dependencies
 
