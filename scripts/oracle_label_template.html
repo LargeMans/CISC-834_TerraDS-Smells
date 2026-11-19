@@ -7,14 +7,14 @@
 <style>
   :root {
     --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #5f5e58; --line: #d9d6cc;
-    --code-bg: #fbfaf7; --hl: #fff1b8; --hl-edge: #c99a00;
+    --code-bg: #fbfaf7; --blk: #f1eedf; --hl: #fff1b8; --hl-edge: #c99a00;
     --tp: #1f6f43; --tp-bg: #e3f3ea; --fp: #a1362a; --fp-bg: #fbe8e5; --un: #6b5a00; --un-bg: #f5efcf;
     --accent: #234e8f; --focus: #234e8f;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #161614; --panel: #1f1f1c; --ink: #ecebe6; --muted: #a3a198; --line: #3a3934;
-      --code-bg: #191917; --hl: #4a3f12; --hl-edge: #d4a62a;
+      --code-bg: #191917; --blk: #23211a; --hl: #4a3f12; --hl-edge: #d4a62a;
       --tp: #7fd6a3; --tp-bg: #17372a; --fp: #f09a8f; --fp-bg: #3d1f1b; --un: #e6d27a; --un-bg: #3a3314;
       --accent: #8fb4ee; --focus: #8fb4ee;
     }
@@ -46,6 +46,7 @@
   .code .ln { display: grid; grid-template-columns: 52px 1fr; min-width: max-content; }
   .code .no { text-align: right; padding: 0 8px; color: var(--muted); user-select: none; border-right: 1px solid var(--line); }
   .code .tx { padding: 0 10px; white-space: pre; }
+  .code .blk { background: var(--blk); }
   .code .hl { background: var(--hl); box-shadow: inset 3px 0 0 var(--hl-edge); }
   .ctl { display: flex; gap: 8px; margin: 8px 0 14px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   .verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -73,7 +74,7 @@
 </head>
 <body>
 <header>
-  <h1>Smell labelling</h1>
+  <h1 id="heading">Smell labelling</h1>
   <label class="rater">Your name or initials <input type="text" id="rater" size="10" autocomplete="off"></label>
   <div class="progress"><div class="count" id="count"></div><div class="bar"><span id="barfill"></span></div></div>
   <button id="import" title="Load a CSV you exported earlier">Import CSV</button>
@@ -141,17 +142,21 @@
   function renderCode(item) {
     var box = el("div", "code");
     box.tabIndex = 0;
-    var lo = item.line - state.ctx, hi = item.line + state.ctx, hlRow = null;
+    // optional item.end: the flagged line is the first of a block (a resource) that runs to item.end
+    // optional item.marks: lines inside the block that carry the setting in question
+    var end = item.end || item.line, marks = item.marks || [];
+    var lo = item.line - state.ctx, hi = end + state.ctx, hlRow = null;
     item.lines.forEach(function (text, k) {
       var no = item.start + k;
       if (no < lo || no > hi) return;
-      var row = el("div", "ln" + (no === item.line ? " hl" : ""));
+      var hot = no === item.line || marks.indexOf(no) >= 0;
+      var row = el("div", "ln" + (hot ? " hl" : (no > item.line && no <= end ? " blk" : "")));
       row.appendChild(el("div", "no", String(no)));
       row.appendChild(el("div", "tx", text === "" ? " " : text));
       box.appendChild(row);
-      if (no === item.line) hlRow = row;
+      if (no === (marks.length ? marks[0] : item.line)) hlRow = row;
     });
-    setTimeout(function () { if (hlRow) box.scrollTop = Math.max(0, hlRow.offsetTop - box.clientHeight / 2); }, 0);
+    setTimeout(function () { if (hlRow) box.scrollTop = Math.max(0, hlRow.offsetTop - box.clientHeight / (marks.length ? 3 : 2)); }, 0);
     return box;
   }
 
@@ -167,6 +172,12 @@
     card.appendChild(el("div", "eyebrow", "Item " + (state.idx + 1) + " of " + ITEMS.length));
     card.appendChild(el("h2", "", "Is this an instance of \u201c" + book.title + "\u201d?"));
     card.appendChild(el("p", "definition", book.definition));
+    if (DATA.general) {
+      var how = el("details", "book");
+      how.appendChild(el("summary", "", "How to answer"));
+      how.appendChild(el("div", "", DATA.general));
+      card.appendChild(how);
+    }
     card.appendChild(el("div", "where", "repo " + item.repo + " · " + item.path + " · line " + item.line));
     card.appendChild(el("div", "matched", item.text));
     card.appendChild(renderCode(item));
@@ -369,6 +380,7 @@
     this.value = "";
   });
 
+  if (DATA.heading) { $("heading").textContent = DATA.heading; document.title = DATA.heading; }
   load();
   $("rater").value = state.rater;
   if (state.idx >= ITEMS.length) state.idx = 0;

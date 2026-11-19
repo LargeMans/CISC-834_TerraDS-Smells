@@ -4,6 +4,9 @@ Status: **tooling implemented**; labelling not done yet. Until a person has judg
 rule counts in `docs/RULES.md` are detections, not validated results: nobody knows yet how many are
 real smells (precision) or how many real smells the rules miss (recall).
 
+This note covers the five shared smells. The Terraform-specific rules have their own sample,
+`oracle_tf/`, described in the section "Terraform-specific rules (`oracle_tf/`)" below.
+
 ## What it answers
 
 - **Precision** of each smell rule under each rule set, with an interval.
@@ -147,6 +150,72 @@ choices in `docs/RULES.md` move the numbers.
 - **Parse failures and missing files are out of scope**: 39 files failed to parse and 4 are missing
   from the pilot, so smells in them are not in the pool.
 - Unsure answers are left out, which assumes they resemble the answered ones.
+
+## Terraform-specific rules (`oracle_tf/`)
+
+Built 2026-11-19 for the rules in `docs/TERRAFORM_SMELLS.md`. Status: **sample built, no labels yet.**
+
+**What is in it.** 283 items for 48 rules. Only explicit insecure settings are in the pool, the public-IP
+rules are out, and so are the 6,313 deliberately vulnerable and tutorial repositories
+(`docs/EXCLUDED_REPOS.md`). The pool is 17,039 repository-rule pairs (26,633 explicit instances). For
+each rule six repositories are drawn at random and one flagged instance is drawn at random in each. A rule
+with six or fewer repositories is judged in full (`enc_rest.redshift` 5, `integrity.gce_shielded` 5,
+`dns.dnssec` 3). Seed 834; the draw depends only on the seed and the instance file.
+
+**Why one instance per repository.** Copied code makes instances inside a repository, and across
+repositories, far from independent. Counting instances would let one repository, or one popular example,
+stand for hundreds of findings. The unit is the repository-rule pair, so the estimate answers "in what
+share of the repositories the rule flags is a flagged instance really insecure".
+
+**The question.** "Is this an instance of *title*?", with a one- or two-sentence definition per rule
+(`terrasmells/tf_codebook.py`) and a how-to-answer note on the page. The page shows the flagged resource
+shaded, the resource header and the attribute that triggered the rule highlighted, and three lines
+around it; "More context" widens the window. For the IAM patterns it shows twelve lines each side of
+the flagged line. Yes, No or Unsure, as before.
+
+Tags (optional, same for every rule). For Yes: `plain`, `deliberate` (set on purpose, for example a
+public website), `non-production` (clearly a test, demo or local setup). For No: `different-meaning`
+(the setting does not mean what the question assumes), `mitigated-here` (another setting in view makes
+it safe), `wrong-resource` (disabled with `count = 0`, commented out, not the kind of resource meant),
+`other`. Two definitions carry a hint that depends on how you read the Terraform: DynamoDB (encrypted
+by default; `enabled = false` selects the AWS-owned key) and EKS (a short `public_access_cidrs`
+list). Judge as a security reviewer would and use the tags to say why.
+
+**Labelling.** Open `oracle_tf/label.html`, enter your name, and use the keys as above (1 Yes, 2 No,
+3 Unsure, arrows, `n`). 283 items should take about an hour and a half. **Export CSV** saves
+`labels_<name>.csv`; keep working copies from several sittings by exporting as you go. A second person
+labelling the same items independently makes the agreement figure meaningful.
+
+**Scoring.**
+
+```
+python3 -I scripts/score_tf_oracle.py --oracle-dir oracle_tf --labels labels_a.csv [labels_b.csv] \
+    [--adjudicated settled.csv] [--disagreements disagreements.csv] [--out-csv results.csv]
+```
+
+For a rule with `N` repositories in the pool, `n` sampled, `tp` judged yes and `fp` judged no (Unsure left
+out): `p = tp / (tp + fp)`, the rule is right in about `T = tp + (N - tp - fp) * p` of its `N`
+repositories, and precision = `T / N`. A rule judged in full has no sampling error; otherwise `p` is drawn
+from Beta(tp + 0.5, fp + 0.5) and the interval is the 2.5% to 97.5% range over 2,000 draws. Family and
+overall rows pool the rules by repository-rule pair. The output also lists how often each tag was used
+per rule. Two raters: Cohen's kappa on Yes/No, disagreements treated as Unsure until adjudicated.
+
+**Limits.**
+- **Precision only.** Nothing here estimates what the rules miss; there is no pool of near-misses for
+  these rules.
+- **Wide intervals.** Six judged repositories per rule: a rule with 6 of 6 yes still has a lower bound
+  near 60%; the sample finds weak rules, it does not separate good ones. Raise `--n` if intervals matter.
+- **Repositories, not instances.** One instance stands for the repository, so rules whose repositories hold
+  many instances are not weighted by them.
+- **Only what the exclusion left in.** Repositories removed as tutorial or vulnerable are not in the
+  pool, so these precisions do not describe them (their settings are intended).
+- **Source access.** The page embeds the flagged file for each item, read from `data/TerraDS.tar.gz` in one
+  pass; the build fails loudly if the archive or instance file is missing, and spare candidates replace
+  files the archive cannot supply (none were needed).
+
+Rebuild: `python3 -I scripts/make_tf_oracle.py --exclude repoList/excluded_repos.csv --out-dir oracle_tf`
+(about 20 seconds). Files: `items.csv` (the sample),
+`strata.csv` (pool and sample size per rule, needed for scoring), `label.html`, `oracle-info.json`.
 
 ## Labels from the original study
 

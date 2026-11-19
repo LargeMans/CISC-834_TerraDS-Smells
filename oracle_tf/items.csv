@@ -1,0 +1,284 @@
+order,item_id,rule,family,repo_id,path,line,resource,repo_instances
+1,9f84163831,transit.azure_storage_https,Encryption in transit,961100965,CHAP11/tf-pester/main.tf,19,azurerm_storage_account.storage,6
+2,7cb07da457,iam.principal_wildcard_json,IAM,902003859,deployment/src/terraform/4-lambdas.tf,18,,1
+3,60681a2e4c,network.alb_invalid_headers,Firewall and network,969541450,terraform/alb.tf,1,aws_alb.alb,1
+4,63138e29f6,enc_rest.rds_cluster,Missing encryption,304775906,rds.tf,6,aws_rds_cluster.storageEncryptedFalse,1
+5,5a455cbce9,enc_rest.rds_cluster,Missing encryption,919200548,osaka.tf,60,aws_rds_cluster.default,1
+6,9b33bbaf24,auth.azure_vm_password,Authentication,465150629,virtual_machines/linux/single_vm2/pswd_auth/main.tf,61,azurerm_linux_virtual_machine.linux_vm,2
+7,8a8cee3487,auth.gke_client_cert,Authentication,493674988,terraform/google_gke/main.tf,10,google_container_cluster.default,1
+8,587d71aa06,access.azure_blob_public,Public access,690873714,azure-storage/storage-container/main.tf,29,azurerm_storage_account.example2,2
+9,9c21b04d90,integrity.gce_shielded,Integrity,363601968,main/instance.tf,2,google_compute_instance.backend,1
+10,b995f529dd,access.db_public,Public access,606292427,terraform/data.tf,3,aws_db_instance.postgresql,1
+11,1a11860bc4,auth.azure_vm_password_legacy,Authentication,1120199597,terraform-azure-study/terraform lab practice sessions/Lab 3/terraformcodelabs/main.tf,44,azurerm_virtual_machine.vm,1
+12,8d2eaa4753,network.gce_auto_subnets,Firewall and network,236545095,exercice2.tf,25,google_compute_network.vpc_network,1
+13,5b61717f20,access.eks_public,Public access,1091269298,terraform/eks.tf,17,aws_eks_cluster.main,1
+14,0fe653aef1,transit.lb_listener_http,Encryption in transit,927322096,cluster/load_balancer_internal.tf,51,aws_lb_listener.internal,2
+15,fe063a62d2,enc_rest.efs,Missing encryption,126539684,cli/assets/terraform/aws/efs/efs_file_system/encryption/tests/terraform12/encrypted.tf,8,aws_efs_file_system.encrypted_set_to_false,2
+16,7e51aa477c,policy.iam_password,Weak password policy,1121885336,main.tf,4,aws_iam_account_password_policy.strong_policy,1
+17,79daab8d8a,access.eks_public,Public access,1070378061,terraform/modules/eks/main.tf,62,aws_eks_cluster.main,1
+18,ec90ae17f6,transit.lb_listener_http,Encryption in transit,552210946,chapter09/examples01/03_multi_region_rds_with_replica/file-layout-example/stage/services/webserver-cluster/main.tf,69,aws_lb_listener.http,6
+19,0f950313f8,dns.route53_ip,DNS,938727061,31-Private_Hosted_Zone/r53.tf,15,aws_route53_record.www_saafoo_io,1
+20,04384b1f28,transit.tls_version,Encryption in transit,765926552,redirector/main.tf,38,aws_cloudfront_distribution.main,1
+21,cbb7253bec,auth.gke_client_cert,Authentication,582732620,infrastructure-as-code/k8s-cluster-gke/main.tf,19,google_container_cluster.k8sexample,1
+22,e33ea4874d,threats.github_alerts,Threat detection,922160945,modules/github/main.tf,66,github_repository.office,1
+23,ee6bc0a749,enc_rest.dynamodb,Missing encryption,677598721,modules/dyndb/main.tf,1,aws_dynamodb_table.mytable,1
+24,c03c2dd553,outdated.imds_v1,Outdated feature,345692117,terraform/modules/aws-pritunl/main.tf,10,aws_launch_template.this,1
+25,ae5548cebd,access.db_public,Public access,1026131373,terraform7/modules/rds/main.tf,10,aws_db_instance.strapi_db,1
+26,50c0f38b3b,network.gce_ip_forward,Firewall and network,291800286,deployment/modules/db/main.tf,28,google_compute_instance.dbserver,4
+27,4e706015e5,network.azure_default_allow,Firewall and network,280201434,main.tf,49,azurerm_key_vault.aiof_kv,1
+28,2e60c34ba5,outdated.imds_v1,Outdated feature,99544448,aws/flatcar-linux/kubernetes/workers/workers.tf,57,aws_launch_template.worker,2
+29,ef450b7572,transit.elasticache,Encryption in transit,369825340,elasticache.tf,13,aws_elasticache_replication_group.redis,1
+30,c64267ce43,threats.ecr_scan,Threat detection,326264332,terraform/global/ecr.tf,1,aws_ecr_repository.repository,1
+31,7af52cc47e,enc_rest.rds_cluster,Missing encryption,845889661,modules/rds/main.tf,5,aws_rds_cluster.aurora_cluster,1
+32,89a74aeec6,transit.azure_storage_https,Encryption in transit,564531543,deploy/templates/storage.tf,5,azurerm_storage_account.storage_account,1
+33,b2eae21453,enc_rest.ebs_volume,Missing encryption,1074026936,modules/ec2/main.tf,12,aws_ebs_volume.example,1
+34,595e055bbd,access.db_public,Public access,529391952,main.tf,48,aws_rds_cluster_instance.instance,1
+35,16d4209355,logging.cloudtrail_validation,Logging,644001193,terraform/ecc-aws-053-cloudtrail_log_validation_enabled/red/cloudtrail.tf,3,aws_cloudtrail.this,1
+36,23f956a5d6,versioning.s3,Versioning,924356826,StorageBucket.tf,13,aws_s3_bucket.file_storage_bucket,1
+37,6b087b06f5,transit.tls_version,Encryption in transit,1015598515,terraform/network.tf,38,aws_lb_listener.https,1
+38,7fc37d3028,policy.iam_password,Weak password policy,151384273,iam.tf,174,aws_iam_account_password_policy.strict,1
+39,8ffe59a3c5,integrity.gce_shielded,Integrity,697169692,gcloud_support_vm/infra.tf,20,google_compute_instance.ubuntu-pro-focal-1,2
+40,efa46a5faa,auth.azure_vm_password_legacy,Authentication,915397396,AzurePrivateEndpointDNS-Demo/azure-app2-vnet.tf,136,azurerm_virtual_machine.azure-app2-vm,5
+41,b124aabbc9,network.gce_serial_port,Firewall and network,252486900,deployment/modules/web/main.tf,22,google_compute_instance.webserver,4
+42,f186a09956,enc_rest.elasticache,Missing encryption,1045923532,main.tf,802,aws_elasticache_replication_group.redis,1
+43,5f70f15856,auth.azure_vm_password_legacy,Authentication,788945691,Azuresample/main.tf,81,azurerm_virtual_machine.myvm,6
+44,afb5eca9ef,auth.gke_client_cert,Authentication,332714921,infra/gcp/main.tf,1,google_container_cluster.primary,1
+45,798fd8c044,iam.admin_policy_arn,IAM,546670149,main.tf,98,,1
+46,7f336c3798,threats.github_alerts,Threat detection,383570495,repository_hotels.tf,1,github_repository.hotels,13
+47,27f023a23f,network.gce_ip_forward,Firewall and network,1033212533,modules/VPC_PaloAlto/main.tf,86,google_compute_instance.palo_alto_vm,1
+48,7b29819bfd,integrity.ecr_mutable,Integrity,927161321,ecr/main.tf,6,aws_ecr_repository.repository,1
+49,1049624608,iam.admin_policy_arn,IAM,938840792,examples/complete/main.tf,47,,2
+50,e18fe9c00d,enc_rest.root_device,Missing encryption,199413647,terraform/RE-servers-ubuntu16.04/resources.tf,35,aws_instance.perf_cto_server_c5n_9xlarge,8
+51,7b2f1eab36,access.azure_public_network,Public access,692134539,modules/storage/main.tf,7,azurerm_storage_account.default,1
+52,3a876e49ba,integrity.ecr_mutable,Integrity,838243814,aws/components/account/ecr_repository.tf,1,aws_ecr_repository.ecr_repository,1
+53,93871d6061,logging.cloudtrail_validation,Logging,377929664,cloudtrail.tf,1,aws_cloudtrail.cloud_trail_all,1
+54,d84347469b,iam.principal_wildcard,IAM,644001193,terraform/ecc-aws-479-cloudwatch_log_group_encrypted_with_kms_cmk/green/log_group.tf,25,,19
+55,be999eaa88,outdated.minor_upgrade,Outdated feature,407166241,terraform/aws/aws_db_instance.tf,27,aws_db_instance.rdsIamAuthDisabled,1
+56,4c3f2a2a7b,keys.kms_rotation,Key management,958572959,terraform/modules/aws/eks-managed-nodes/main.tf,16,aws_kms_key.eks_node_kms,5
+57,59de98d420,network.alb_invalid_headers,Firewall and network,311043309,terraform/lb.tf,1,aws_lb.service,1
+58,22d93e52b6,transit.db_ssl,Encryption in transit,313621179,terraform/010-cloudsql/main.tf,29,google_sql_database_instance.mysql,1
+59,f49a932fcd,enc_rest.root_device,Missing encryption,855556314,terraform/server.tf,1,aws_instance.vpn-server,1
+60,77eb6e7836,transit.cloudfront_allow_all,Encryption in transit,297431998,test/aws/terraform/cloudfront_distributiion_list/cloudfront_protocol_version_is_low/main.tf,32,aws_cloudfront_distribution.s3_distribution,2
+61,2df1cb0ac3,network.gce_ip_forward,Firewall and network,99544448,google-cloud/flatcar-linux/kubernetes/controllers.tf,29,google_compute_instance.controllers,2
+62,346b2d5569,access.s3_acl,Public access,444539888,aws_s3_result.tf,5,aws_s3_bucket.bucket_result,2
+63,778379c13b,access.s3_public_block,Public access,1014313472,examples/complete/custom-origins.tf,80,aws_s3_bucket_public_access_block.additional_custom_origin,2
+64,d234cb97b5,dns.route53_ip,DNS,147248293,route53.tf,7,aws_route53_record.rust_embedded_org_a,1
+65,d1e7b346e7,enc_rest.redshift,Missing encryption,304775906,redshift.tf,1,aws_redshift_cluster.redshiftEncryptedFalse,1
+66,f8f55854b6,policy.keyvault_purge,Weak password policy,976231649,infra/keyvault.tf,7,azurerm_key_vault.main,1
+67,03b9413ba4,integrity.gce_shielded,Integrity,818139103,modules/compute/vm/main.tf,1,google_compute_instance.bastion,1
+68,2a600bd087,auth.azure_vm_password_legacy,Authentication,302320456,onprem.vm.tf,54,azurerm_virtual_machine.onprem_vm_1,5
+69,cd574fd98e,auth.gke_client_cert,Authentication,600089299,modules/gke/main.tf,82,google_container_cluster.primary,1
+70,a33aa3eed2,enc_rest.root_device,Missing encryption,539407240,ec2_sql_server_instance.tf,39,aws_instance.dev_mssql_server_1,1
+71,dd846059ed,policy.keyvault_purge,Weak password policy,912912987,Modules/6_Azure_Keyvault/main.tf,4,azurerm_key_vault.Azure_Keyvault,1
+72,675de1cc44,integrity.ecr_mutable,Integrity,94554925,deploy/aws/terraform/backbone/ecr.tf,12,aws_ecr_repository.ecr-docker-repo,1
+73,dbdb8e41fb,iam.statement_all_actions_all_resources,IAM,777946054,topic-EMR/lab1/main.tf,298,,2
+74,8ca9c06c6b,enc_rest.elasticache,Missing encryption,286675733,modules/aws-asg/main.tf,487,aws_elasticache_replication_group.redis,1
+75,6995e8aecd,network.gce_auto_subnets,Firewall and network,1054170054,modules/vpc/main.tf,8,google_compute_network.wakapi_network,1
+76,5783293919,policy.iam_password,Weak password policy,110290408,sub/global/project/main.tf,15,aws_iam_account_password_policy.project,1
+77,c182b89fc2,dns.dnssec,DNS,1110617328,blueprints/gcp-constraint-custom-constraints/tests/non-compliant/main.tf,71,google_dns_managed_zone.violating_zone,1
+78,9b5e64edd6,transit.cloudfront_allow_all,Encryption in transit,66142768,main.tf,113,aws_cloudfront_distribution.distribution_www,1
+79,20ef660f49,logging.cloudtrail_validation,Logging,765926552,deployment/s3.tf,95,aws_cloudtrail.cloudtrail,1
+80,3af1c3bb80,logging.cloudtrail_validation,Logging,713667380,terraform/environments/data-platform/cloudtrail.tf,3,aws_cloudtrail.data_s3_put_objects,1
+81,ae69a195c0,access.redshift_public,Public access,1038261743,terraform/redshift.tf,1,aws_redshift_cluster.test_cluster,1
+82,9cc01da9f4,versioning.s3,Versioning,734857809,devops-challenges/code/q23/terraform/main.tf,5,aws_s3_bucket.this,1
+83,db5c4526fc,transit.db_ssl,Encryption in transit,176730771,infrastructure-as-code/terraform-gcp-cloudsql/main.tf,13,google_sql_database_instance.cloudsql-postgres-master,1
+84,0854a0fcaf,logging.cloudtrail_validation,Logging,1103649576,main.tf,172,aws_cloudtrail.insecure_trail,1
+85,d663999039,transit.cloudfront_allow_all,Encryption in transit,703202807,s3-static-website/cloud-front/terraform/cloudfront.tf,14,aws_cloudfront_distribution.s3_distribution,1
+86,87669b3222,enc_rest.db_instance,Missing encryption,418237110,terraform/08_postgres_db.tf,2,aws_db_instance.rds_instance,1
+87,3e3b94c979,auth.azure_vm_password,Authentication,506822872,tf/modules/linux-vmss/main.tf,3,azurerm_linux_virtual_machine_scale_set.scaleset,1
+88,d0dd356b3f,enc_rest.efs,Missing encryption,736576142,src/infrastructure/modules/efs/main.tf,1,aws_efs_file_system.wordpress_efs,1
+89,86d169d0d8,threats.ecr_scan,Threat detection,506747965,services/service/container_registry.tf,1,aws_ecr_repository.this,106
+90,09c16add98,auth.gke_client_cert,Authentication,648656978,gce/gcp-gke.tf,6,google_container_cluster.primary,1
+91,99d48ae707,transit.lb_listener_http,Encryption in transit,1129848626,main.tf,137,aws_lb_listener.http,1
+92,cf96cff13d,transit.db_ssl,Encryption in transit,426460308,SQL-Server-Creation/main.tf,8,azurerm_mysql_server.devopsdatabase,1
+93,59fd21fafc,network.gce_auto_subnets,Firewall and network,740974192,modules/simple_network/main.tf,1,google_compute_network.simple_vpc_network,1
+94,fcea9bb680,transit.azure_app_https,Encryption in transit,381516662,iac/main.tf,212,azurerm_function_app.airq-fun,1
+95,540f73607b,keys.kms_rotation,Key management,574379914,terraform/kms/kms.tf,3,aws_kms_key.foo_kms,1
+96,02cb7ede9f,enc_rest.root_device,Missing encryption,544893056,iac/aws/terraform/noncompliant.tf,36,aws_launch_configuration.foo_disabled5,1
+97,74f1a24ee2,iam.principal_wildcard_json,IAM,391824637,example/real_world_stuff/terraform-community-modules/terraform-community-modules%tf_aws_nat%iam.tf,16,,1
+98,bcfad1fd7c,policy.iam_password,Weak password policy,177418593,06_iam_config.tf,5,aws_iam_account_password_policy.strict,1
+99,8a9e13babf,network.gce_auto_subnets,Firewall and network,455257197,gcp/main.tf,7,google_compute_network.vpc_network,1
+100,2d014c804e,transit.elasticache,Encryption in transit,310019598,terraform/ec-4-primaries/ec.tf,1,aws_elasticache_replication_group.ec,7
+101,dedefa0614,enc_rest.db_instance,Missing encryption,244000241,dev/dev01/data-storage/main.tf,42,aws_db_instance.mysql,1
+102,76594f70ef,threats.ecr_scan,Threat detection,362886107,test-cases/terraform/aws/best-practices/ecr_use_image_scanning/main.tf,1,aws_ecr_repository.foo,1
+103,4409c4a18e,dns.route53_ip,DNS,245040323,main.tf,108,aws_route53_record.mail,1
+104,1c30acc5e9,logging.lb_access,Logging,499264980,terraform/main.tf,92,aws_lb.quest,1
+105,be6096ccf4,enc_rest.elasticache,Missing encryption,299432782,cli/assets/terraform/aws/elasticache/elasticache_replication_group/encryption_at_rest/tests/terraform12/encryption_at_rest.tf,21,aws_elasticache_replication_group.at_rest_encryption_enabled_is_set_to_false,1
+106,d05e57e528,iam.principal_wildcard_json,IAM,1005340592,main.tf,12,,1
+107,dfc368f434,enc_rest.redshift,Missing encryption,299432782,cli/assets/terraform/aws/redshift/redshift_cluster/encrypted/tests/terraform12/encrypted.tf,22,aws_redshift_cluster.encrypted_set_to_false,1
+108,2e71b13b02,enc_rest.redshift,Missing encryption,644001193,terraform/ecc-aws-126-redshift_instances_are_encrypted/red/redshift.tf,1,aws_redshift_cluster.this,1
+109,d3e08f2f27,transit.tls_version,Encryption in transit,454792591,aws/aws_reverse_proxy/cloudfront.tf,3,aws_cloudfront_distribution.this,3
+110,197fd3050d,iam.statement_all_actions_all_resources,IAM,895995345,iac/deployment/cloud/iam_policies.tf,44,,1
+111,ab0b1c9976,network.gce_ip_forward,Firewall and network,488114120,gcp/prod/etl/vm.tf,3,google_compute_instance.etl_instance,1
+112,b0339ef3c2,outdated.minor_upgrade,Outdated feature,1043395474,database.tf,10,aws_db_instance.ordering_database,1
+113,1fa75a8fdf,access.s3_public_block,Public access,856360298,main.tf,14,aws_s3_bucket_public_access_block.site,1
+114,0a55a72a06,versioning.s3,Versioning,83360345,tf/modules/pkgroot/s3.tf,14,aws_s3_bucket.eups,2
+115,cf20b044e0,transit.azure_app_https,Encryption in transit,1113182848,terraform/azure/app_service.tf,17,azurerm_app_service.app-service1,1
+116,fb42744fad,logging.lb_access,Logging,1116615184,main.tf,733,aws_lb.lb,1
+117,ee422dbefb,auth.azure_vm_password,Authentication,1120409521,ChildModule/azurerm-nic-04/main.tf,18,azurerm_linux_virtual_machine.linuxvm,2
+118,07af637cbc,outdated.minor_upgrade,Outdated feature,652468771,Dec21/activity5/modules/awsntier/database.tf,10,aws_db_instance.db,4
+119,1131010b34,enc_rest.db_instance,Missing encryption,557388080,rds.tf,6,aws_db_instance.production,1
+120,2a42a20476,access.s3_public_block,Public access,701344801,main.tf,58,aws_s3_bucket_public_access_block.financials,2
+121,78376f27f9,iam.statement_all_actions_all_resources,IAM,708864773,microservices-demo/aws/helm/data.tf,67,,1
+122,12f371f4de,transit.azure_app_https,Encryption in transit,236402165,main.tf,38,azurerm_app_service.webapp,1
+123,ee4fc26893,policy.keyvault_purge,Weak password policy,625969090,azure/azure_linux_docker_app_service/shared.tf,18,azurerm_key_vault.current,1
+124,038a582fa8,network.azure_default_allow,Firewall and network,177580895,terraform/modules/legion_aks/main.tf,63,azurerm_storage_account.legion_data,1
+125,b55133a1d5,access.azure_public_network,Public access,657780902,quickstart/101-machine-learning/workspace.tf,36,azurerm_machine_learning_workspace.default,1
+126,4db9f1139a,transit.lb_listener_http,Encryption in transit,640250934,11 alb.tf,66,aws_lb_listener.wordpress_alb_listener,2
+127,7aa5a5be6a,dns.dnssec,DNS,644001800,terraform/ecc-gcp-027-dnssec_for_cloud_dns/red/dns.tf,1,google_dns_managed_zone.this,1
+128,259b613112,access.azure_blob_public,Public access,953459763,01_terraform/main.tf,205,azurerm_storage_account.backup,1
+129,86f93d77a8,access.s3_acl,Public access,183076275,deploy/aws/s3.tf,22,aws_s3_bucket.pullapprove_public_bucket,1
+130,88ac4f68f6,network.azure_default_allow,Firewall and network,636305906,storage_account.tf,1,azurerm_storage_account.snapshots,1
+131,c65ca87b89,access.db_public,Public access,512275044,aurora-mysql/main.tf,114,aws_rds_cluster_instance.aurora_instances,1
+132,f5e8270a23,policy.keyvault_purge,Weak password policy,916874894,infra/modules/keyvault/keyvault.tf,36,azurerm_key_vault.kv,1
+133,0cd00a7bdc,enc_rest.ebs_volume,Missing encryption,94879917,module/masters.tf,149,aws_ebs_volume.etcd-events,2
+134,75c09ac260,enc_rest.dynamodb,Missing encryption,582956974,terraform/dynamo_db/dynamoDB.tf,1,aws_dynamodb_table.foo,1
+135,2d0e5ea960,access.redshift_public,Public access,299432782,cli/assets/terraform/aws/redshift/redshift_cluster/publicly_accessible/tests/terraform11/publicly_accessible.tf,12,aws_redshift_cluster.publicly_accessible_set_to_true,2
+136,8c5461c497,transit.db_ssl,Encryption in transit,269934985,2-stateful/main.tf,118,azurerm_mysql_server.stateful,1
+137,d5839f97eb,transit.lb_listener_http,Encryption in transit,1020512326,modules/services/main.tf,93,aws_lb_listener.main,2
+138,048ebf85ba,versioning.s3,Versioning,91648512,main.tf,5,aws_s3_bucket.images,1
+139,f91c8e552f,access.azure_blob_public,Public access,1045918408,infrastructure/azure-blob-storage.tf,4,azurerm_storage_account.workshop_storage,1
+140,3150147382,enc_rest.ebs_volume,Missing encryption,92820839,terraform/kubernetes.tf,97,aws_ebs_volume.a-etcd-events-iochtik8s-k844-net,2
+141,e99456dff2,access.eks_public,Public access,649402905,EKS-Cluster/7-eks.tf,25,aws_eks_cluster.eks,1
+142,eefae0b498,keys.kms_rotation,Key management,1059636285,kms-mi-ec2-homol.tf,6,aws_kms_key.kms-ec2-homol,2
+143,f7c91b546a,threats.github_alerts,Threat detection,385195708,modules/repository/main.tf,1,github_repository.this,1
+144,91bba5fecd,keys.kms_rotation,Key management,1038057421,terraform/modules/dynamodb/main.tf,5,aws_kms_key.dynamodb,2
+145,35824d37e7,threats.github_alerts,Threat detection,203303600,github-org-artichoke/repos_forks.tf,75,github_repository.mspec,8
+146,d05d161ea4,logging.lb_access,Logging,610325335,terrator-plugin/Infra/main.tf,251,aws_lb.cms_frontend_lb,1
+147,f50aa24f80,threats.ecr_scan,Threat detection,653813728,_modules/ecr/main.tf,37,aws_ecr_repository.MyECRRepository,1
+148,b26c266e98,access.azure_public_network,Public access,734764167,modules/storage/main.tf,3,azurerm_storage_account.default,2
+149,791577d6f7,access.db_public,Public access,775972759,TechChallenge5/FastFoodTotem/main.tf,83,aws_db_instance.rds-mssql,2
+150,8d787d90b3,transit.azure_storage_https,Encryption in transit,815116426,deploy/terraform/terraform-units/modules/sap_landscape/storage_accounts.tf,268,azurerm_storage_account.transport,3
+151,c59444e7ff,iam.principal_wildcard,IAM,914728200,modules/runner-binaries-syncer/main.tf,113,,1
+152,5fbcfa6eef,network.azure_default_allow,Firewall and network,742064477,src/infra/monitoring/grafana/terraform/stamps/keyvault.tf,2,azurerm_key_vault.stamp,1
+153,74407fe747,outdated.imds_v1,Outdated feature,519115651,terraform/modules/aws-pritunl/main.tf,10,aws_launch_template.this,1
+154,288737da83,transit.azure_app_https,Encryption in transit,289707265,terraform/azure/app_service.tf,12,azurerm_app_service.app-service1,1
+155,723a7a6432,policy.iam_password,Weak password policy,493268015,modules/orgaccount-bootstrap/main.tf,50,aws_iam_account_password_policy.strict,2
+156,d40a77d2bf,logging.lb_access,Logging,561666449,examples/deploy-expressjs-hello-world-on-fargate/03-resources-load-balancer.tf,5,aws_lb.app_alb,2
+157,cc7eb3c47c,network.gce_ip_forward,Firewall and network,754088115,main.tf,2,google_compute_instance.wordpress-server,1
+158,d2fd282515,access.azure_blob_public,Public access,977222383,CodeSamples/Terraform/ZELECTRIC/modules/import/generated.tf,5,azurerm_storage_account.stg,1
+159,206acf8b36,access.eks_public,Public access,406229956,terraform/modules/eks-cluster/main.tf,115,aws_eks_cluster.main,1
+160,216084495e,network.gce_ip_forward,Firewall and network,444075383,examples/onprem_demo/onprem_project/main.tf,150,google_compute_instance.forward_proxy_instance,1
+161,579cae7b50,integrity.gce_shielded,Integrity,939714149,compute.tf,2,google_compute_instance.default,1
+162,10ce1d586c,access.s3_acl,Public access,625699680,terraform/main.tf,23,aws_s3_bucket_acl.sde-data-lake-acl,1
+163,f93439cefc,iam.statement_all_actions_all_resources,IAM,152559953,_sub/security/iam-policies/main.tf,9,,2
+164,09a7d17046,enc_rest.ebs_volume,Missing encryption,266337620,aws-personal-vm/main.tf,133,aws_ebs_volume.volume,1
+165,b957314b3e,network.alb_invalid_headers,Firewall and network,466076148,test-cases/terraform/aws/best-practices/alb_drop_http_headers/main.tf,48,aws_alb.disabled,2
+166,2ab52f5b7c,iam.statement_all_actions_all_resources,IAM,809793280,aws/modules/attachedvpc/data.tf,73,,1
+167,092402b2ac,enc_rest.dynamodb,Missing encryption,888360273,bbp_workflow_svc/dynamodb.tf,3,aws_dynamodb_table.this,3
+168,4ece7b6f4c,iam.principal_wildcard,IAM,506557431,terraform/frontend-s3-bucket.tf,42,,1
+169,b24864b930,dns.dnssec,DNS,469823746,gcp-gke/tfm/1-network/main.tf,14,google_dns_managed_zone.dns-zone,1
+170,fe58e7fbab,integrity.ecr_mutable,Integrity,979801508,terraform/modules/lambda/main.tf,2,aws_ecr_repository.discord_bot,2
+171,26fef1a041,transit.azure_storage_https,Encryption in transit,428557636,modules/azure/resource-mgmt/module.tf,21,azurerm_storage_account.sequila_account,1
+172,5b339ed6a4,iam.principal_wildcard_json,IAM,470686847,variables.tf,159,,1
+173,0b743a21ef,enc_rest.elasticache,Missing encryption,750984182,source/iac_flaws/terraform/aws/elasticache_no_encryption_at_rest/bad/main.tf,1,aws_elasticache_replication_group.fail,1
+174,10b072ed3d,transit.tls_version,Encryption in transit,290157917,alb/main.tf,57,aws_alb_listener.https,1
+175,cb3e88ac52,access.db_public,Public access,365657953,04.postgres.tf,1,aws_db_instance.mlsfarm,1
+176,33d323f42d,outdated.imds_v1,Outdated feature,572081836,main.tf,791,aws_instance.tfe,2
+177,95ebd66f87,auth.azure_vm_password_legacy,Authentication,564552112,srv/terraform/azure/a/VM/04/main.tf,40,azurerm_virtual_machine.example,2
+178,3f386e5aca,network.azure_default_allow,Firewall and network,573496539,infrastructure/modules/storage-account/main.tf,26,azurerm_storage_account_network_rules.firewall_rules,1
+179,a1e159e596,auth.gke_client_cert,Authentication,665521258,gke.tf,2,google_container_cluster.cluster,1
+180,781382d306,transit.azure_app_https,Encryption in transit,692430503,iac/modules/FunctionApp/main.tf,33,azurerm_function_app.crud_app_fa,1
+181,3e0bdff1d0,network.azure_default_allow,Firewall and network,287822865,tf/common.tf,81,azurerm_key_vault.main,1
+182,d72611cd93,outdated.minor_upgrade,Outdated feature,225870590,aws_db_instance.tf,1,aws_db_instance.db-instance,1
+183,5a68f68961,transit.azure_app_https,Encryption in transit,644001560,terraform/ecc-azure-060-cis_app_https/red/web_app.tf,11,azurerm_linux_web_app.this,1
+184,0775f530cf,policy.iam_password,Weak password policy,356816388,components/terraform/account-settings/main.tf,13,aws_iam_account_password_policy.default,1
+185,dd9439768e,auth.azure_vm_password_legacy,Authentication,543228626,azure_wordpress_web.tf,15,azurerm_virtual_machine.wp-web-vms,1
+186,e3b8f53f4f,transit.tls_version,Encryption in transit,641800810,alb/main.tf,57,aws_alb_listener.https,1
+187,a7c4880582,access.redshift_public,Public access,526261361,main.tf,46,aws_redshift_cluster.main,1
+188,75486623d8,transit.cloudfront_allow_all,Encryption in transit,248973725,modules/dns/cloudfront.tf,1,aws_cloudfront_distribution.website-apex,1
+189,d31d131512,network.alb_invalid_headers,Firewall and network,1107435544,terraform/modules/9-load_balancer/main.tf,5,aws_lb.main,1
+190,240659e022,policy.keyvault_purge,Weak password policy,916833139,src/testing/userload-generator/infra/keyvault.tf,1,azurerm_key_vault.deployment,2
+191,4c6546b3a4,access.eks_public,Public access,871151554,terraform-aws-eks/modules/cluster/eks.tf,1,aws_eks_cluster.vini_eks_cluster_eks,1
+192,5d53b80b4e,access.redshift_public,Public access,876142480,terraform/modules/redshift/redshift.tf,7,aws_redshift_cluster.redshift_cluster,1
+193,7c9aaf8356,threats.ecr_scan,Threat detection,460605614,ecr/main.tf,1,aws_ecr_repository.main,1
+194,03f42ba58f,keys.kms_rotation,Key management,280270774,TerraformComplianceTests/aws/KMS/failing_setups/KMS_no_enable_key_rotation/main.tf,6,aws_kms_key.b,1
+195,c15baf9e49,enc_rest.rds_cluster,Missing encryption,144956435,modules/aws/rds/main.tf,125,aws_rds_cluster.rds_cluster,1
+196,45ce93423b,outdated.minor_upgrade,Outdated feature,102214613,init-dev-environment/terraform/main.tf,28,aws_db_instance.geodb-dev-db,1
+197,2e609be2df,enc_rest.dynamodb,Missing encryption,280270774,TerraformComplianceTests/aws/DynamoDB/failing_setups/DynamoDB_encryption_disabled_explicitly/main.tf,1,aws_dynamodb_table.basic-dynamodb-table,1
+198,3169b82eec,versioning.s3,Versioning,311038354,Launch/cicd/aws_s3_bucket__codepipeline-bucket.tf,10,aws_s3_bucket.codepipeline-bucket,1
+199,99c7de9cfe,outdated.imds_v1,Outdated feature,1090958092,example/real_world_stuff/hashicorp/hashicorp%terraform-aws-terraform-enterprisemodules%vm%main.tf,48,aws_launch_configuration.tfe,1
+200,fc54a40833,access.redshift_public,Public access,516461828,terraform/redshift.tf,1,aws_redshift_cluster.test_cluster,1
+201,2bd4ba896a,dns.route53_ip,DNS,340994702,prime/us-west-2/prod/vlan/firebase/records.tf,1,aws_route53_record.a,1
+202,ac7fab506e,enc_rest.efs,Missing encryption,545044298,modules/aws-batch-pytorch-gpu-service/main.tf,348,aws_efs_file_system.efs_file_system,1
+203,14d81eeb39,dns.route53_ip,DNS,1111289314,clouds/aws/global/certificate-management/main.tf,344,aws_route53_record.missingtable_api,6
+204,dcc876135a,access.redshift_public,Public access,137272789,infra.tf,123,aws_redshift_cluster.test_pipeline_cluster,1
+205,ecd5a2a5bf,integrity.ecr_mutable,Integrity,1087795190,iac/modules/ecr/main.tf,8,aws_ecr_repository.this,1
+206,63ffb3f73c,enc_rest.ebs_volume,Missing encryption,1048182173,layers/dev/ec2/storage.tf,111,aws_ebs_volume.EC2Volume6,4
+207,b51f733b11,transit.cloudfront_allow_all,Encryption in transit,325746027,2.Apache-Webserver-With-EFS-S3-CloudFront/Terraform_Code.tf,134,aws_cloudfront_distribution.mytask2cloudfront,1
+208,0e1b694709,outdated.imds_v1,Outdated feature,803402728,main.tf,1,aws_launch_template.rabbit_per_az,1
+209,c405522226,auth.azure_vm_password,Authentication,829599652,azure/kafka-standalone.tf,45,azurerm_linux_virtual_machine.kafka_vm,1
+210,9ff80c1ef9,iam.admin_policy_arn,IAM,1096896919,examples/02-groups/locals.tf,27,,1
+211,9038193158,iam.admin_policy_arn,IAM,60840044,main.tf,39,,2
+212,144d8227ab,iam.admin_policy_arn,IAM,162451106,terraform/global/iam_groups.tf,41,,1
+213,8d4a7bb73c,access.azure_public_network,Public access,870308981,tf/modules/modAutomationAccount/main.tf,1,azurerm_automation_account.aa_exchange,1
+214,f920d6ec16,transit.cloudfront_allow_all,Encryption in transit,480365261,cloudfront.tf,1,aws_cloudfront_distribution.cloudfront,1
+215,9e14d5bb72,enc_rest.redshift,Missing encryption,1103649576,main.tf,525,aws_redshift_cluster.insecure_redshift,1
+216,2a0fc72633,network.gce_auto_subnets,Firewall and network,879138072,infra/main.tf,102,google_compute_network.jss_pos,2
+217,63692b743c,outdated.minor_upgrade,Outdated feature,666286980,modules/Storage/RDS/main.tf,22,aws_db_instance.db_instance_template,1
+218,4307aeded6,enc_rest.efs,Missing encryption,557928874,terraform/modules/back/back.tf,27,aws_efs_file_system.efs,1
+219,49f5549167,enc_rest.root_device,Missing encryption,935741308,Day2/aula_import/generated.tf,5,aws_instance.web,1
+220,0ae8ad4fb7,access.s3_public_block,Public access,524844479,terraform/main-s3-public.tf,28,aws_s3_bucket_public_access_block.k3s-public,1
+221,c0566af891,network.gce_serial_port,Firewall and network,185850372,WebInDeploy/Main.tf,134,google_compute_instance.firewall,2
+222,0e2925178c,transit.db_ssl,Encryption in transit,290779363,terraform/gcp/db.tf,60,google_sql_database_instance.master,1
+223,62fbc37e60,transit.elasticache,Encryption in transit,1024161969,modules/infra/redis.tf,1,aws_elasticache_replication_group.redis,1
+224,cf5ef84df0,auth.azure_vm_password,Authentication,544133912,main.tf,96,azurerm_linux_virtual_machine.vm_terraform,1
+225,0fe01ab2f8,access.azure_public_network,Public access,1032999281,infra/azure-cosmosdb/main.tf,12,azurerm_cosmosdb_account.db,1
+226,06b2f0a1a8,network.gce_serial_port,Firewall and network,616875019,gcp-windows-server-2022/main.tf,103,google_compute_instance.dev,1
+227,fb7b221478,iam.principal_wildcard,IAM,701937233,main.tf,86,,1
+228,f48c64bf15,access.azure_public_network,Public access,1129941738,terraform/modules/redis/main.tf,16,azurerm_redis_cache.redis,1
+229,94f3e2ba84,access.s3_public_block,Public access,783312201,terraform/modules/app/s3/frontend-bucket/main.tf,18,aws_s3_bucket_public_access_block.frontend_bucket_public_access,1
+230,7a197e868e,dns.route53_ip,DNS,713667380,terraform/environments/data-platform/infra_route53.tf,99,aws_route53_record.data_platform_front_door,1
+231,60ef2254f9,threats.github_alerts,Threat detection,539869399,terraform-src/modules/repo-shared-synced/main.tf,36,github_repository.repo,1
+232,f290120797,network.gce_serial_port,Firewall and network,1142310110,registry/ghost-mitra/templates/gcp-windows/main.tf,55,google_compute_instance.dev,1
+233,b0531ca4db,iam.principal_wildcard_json,IAM,986872478,terraform/main.tf,40,,1
+234,64cb600b42,transit.azure_storage_https,Encryption in transit,286791943,prod/permanent-data.tf,88,azurerm_storage_account.permanent_data_mars,7
+235,f91bd72040,access.azure_blob_public,Public access,370636658,examples/trigger-events/main.tf,9,azurerm_storage_account.sa,1
+236,9fe6210073,transit.db_ssl,Encryption in transit,722920421,terraform/azure/main.tf,117,azurerm_mysql_server.tfexample,1
+237,a0b7617a4f,access.s3_acl,Public access,1022546298,livingharmonix-website/modules/s3-website/main.tf,4,aws_s3_bucket.this,1
+238,806be00e70,enc_rest.efs,Missing encryption,930236103,main.tf,138,aws_efs_file_system.sonarqube_extensions,2
+239,8ada9e4cfd,policy.keyvault_purge,Weak password policy,665372193,quickstart/101-machine-learning/workspace.tf,9,azurerm_key_vault.default,1
+240,b18683f6e2,network.gce_auto_subnets,Firewall and network,610319690,day-0/networking.tf,1,google_compute_network.main,1
+241,0817057b6e,logging.lb_access,Logging,491487108,fargate-service-tcp/lb.tf,8,aws_lb.main,1
+242,a31bd472bd,iam.statement_all_actions_all_resources,IAM,775972759,TechChallenge3/authentication_lambda_access_key/main.tf,13,,2
+243,e7c610d06d,integrity.ecr_mutable,Integrity,328231538,registries/main.tf,1,aws_ecr_repository.foo,1
+244,adc238a2fe,iam.admin_policy_arn,IAM,741727922,iam.tf,21,,1
+245,4fe16ae694,enc_rest.elasticache,Missing encryption,644001193,terraform/ecc-aws-125-elasticache_redis_clusters_encryption_at_rest/red1/elasticache.tf,2,aws_elasticache_replication_group.this1,2
+246,710ca57c8e,enc_rest.dynamodb,Missing encryption,582882612,terraform/dynamo_db/dynamoDB.tf,1,aws_dynamodb_table.foo,1
+247,c821f731c1,network.alb_invalid_headers,Firewall and network,758865686,elastic_load_balancer.tf,1,aws_lb.mv-loadbalancer,1
+248,e21d02ace8,auth.azure_vm_password,Authentication,1121193912,modules/azurerm_virtual_machine/main.tf,24,azurerm_linux_virtual_machine.this,1
+249,3d31a711a4,access.eks_public,Public access,257538711,main.tf,76,aws_eks_cluster.quortex,1
+250,cc45580f59,enc_rest.rds_cluster,Missing encryption,299432782,cli/assets/terraform/aws/rds/rds_cluster/encryption/tests/terraform12/storage_encryption.tf,61,aws_rds_cluster.serverless_engine_mode_with_storage_encrypted_set_to_false,3
+251,99858282fc,enc_rest.dynamodb,Missing encryption,898898509,devops/backend/dataart-dev-2025/main.tf,56,aws_dynamodb_table.default,3
+252,16ce94a9c4,keys.kms_rotation,Key management,122635841,terraform/aws-accounts/cloud-platform-aws/account/app-opensearch.tf,95,aws_kms_key.live_app_logs,3
+253,471a029bb1,enc_rest.elasticache,Missing encryption,310713229,terraform-playground/redis.tf,31,aws_elasticache_replication_group.default,1
+254,2a1f778e41,transit.elasticache,Encryption in transit,286675733,modules/aws-asg/main.tf,487,aws_elasticache_replication_group.redis,1
+255,3003eefc21,access.s3_public_block,Public access,1034631189,bits-infra/s3.tf,30,aws_s3_bucket_public_access_block.bits_site,2
+256,28541e04ad,iam.principal_wildcard,IAM,798950944,examples/use-case-4/main.tf,45,,1
+257,2f9e800ed2,access.s3_acl,Public access,52670135,terraform/s3_bucket_for_lambda.tf,1,aws_s3_bucket.lambda_code,1
+258,e283fcb3b8,threats.ecr_scan,Threat detection,576070617,ecr/main.tf,1,aws_ecr_repository.main,1
+259,306634b7a9,enc_rest.rds_cluster,Missing encryption,644001193,terraform/ecc-aws-127-rds_cluster_storage_is_encrypted/red/rds.tf,1,aws_rds_cluster.this,1
+260,d85e6de5f7,logging.cloudtrail_validation,Logging,251065990,examples/simple/main.tf,114,aws_cloudtrail.default,1
+261,d76e5eba43,enc_rest.db_instance,Missing encryption,914886319,auth-manager/db.tf,13,aws_db_instance.auth_manager,7
+262,59c1a438b1,transit.tls_version,Encryption in transit,741716297,modules/alb/main.tf,56,aws_lb_listener.https,1
+263,1fd5b59c2d,integrity.gce_shielded,Integrity,644001800,terraform/ecc-gcp-172-instance_launched_with_shielded_vm_enabled/red/vm_instance.tf,6,google_compute_instance.this,1
+264,625b022c67,network.gce_serial_port,Firewall and network,516045393,terraform/gcp/instances.tf,3,google_compute_instance.server,1
+265,8e834baf80,iam.principal_wildcard_json,IAM,109909703,lambda/lambda-dynamo-s3-lab/main.tf,50,,1
+266,8aa4aec9f8,access.azure_blob_public,Public access,911922992,main.tf,70,azurerm_storage_account.storage_account,1
+267,f9477c821a,enc_rest.db_instance,Missing encryption,574379914,terraform/rds_instance/rds_instance.tf,1,aws_db_instance.default,1
+268,655ec6b752,transit.lb_listener_http,Encryption in transit,946910495,alb.tf,29,aws_lb_listener.alb-http-listener,1
+269,1a32c6783a,enc_rest.redshift,Missing encryption,126539684,cli/assets/terraform/aws/redshift/redshift_cluster/encrypted/tests/terraform12/encrypted.tf,22,aws_redshift_cluster.encrypted_set_to_false,1
+270,89232c5c49,transit.elasticache,Encryption in transit,545679342,base-infra/elasticache_cluster.tf,10,aws_elasticache_replication_group.posthog_redis_cluster_replication,1
+271,f3c7a8e438,enc_rest.ebs_volume,Missing encryption,761405436,source/iac_flaws/terraform/aws/ebs_volume_unencrypted/bad/main.tf,8,aws_ebs_volume.disabled,1
+272,d1863e16d3,transit.azure_storage_https,Encryption in transit,156424125,azure-rm/packer/infrastructure.tf,55,azurerm_storage_account.azure,1
+273,78120b3185,transit.elasticache,Encryption in transit,291495155,redis.tf,7,aws_elasticache_replication_group.redis,1
+274,a14f3ab537,versioning.s3,Versioning,261167420,main.tf,143,aws_s3_bucket.chunks,1
+275,f4b766191d,threats.github_alerts,Threat detection,708395833,modules/github-repository/repository.tf,1,github_repository.self,1
+276,41c0b204b8,iam.principal_wildcard,IAM,816758365,.github/terraform/modules/pagerduty_sns/main.tf,27,,2
+277,fef3fcc570,network.alb_invalid_headers,Firewall and network,1103649576,main.tf,552,aws_lb.insecure_alb,1
+278,640380bd57,access.s3_acl,Public access,622720881,modules/deployment/deployment.tf,14,aws_s3_bucket_acl.deployment_bucket_acl,1
+279,f11d8d3a1a,enc_rest.db_instance,Missing encryption,1136011426,terraform/modules/database/main.tf,13,aws_db_instance.wordpress,1
+280,33ab1f1a54,enc_rest.efs,Missing encryption,639364641,src/infrastructure/modules/efs/main.tf,1,aws_efs_file_system.wordpress_efs,1
+281,511a58798f,logging.lb_access,Logging,231513347,01-all-in-one/infra/terraform/main.tf,109,aws_lb.this,2
+282,f3f9186107,network.gce_serial_port,Firewall and network,539599992,branch2.tf,61,google_compute_instance.branch2_vm1,5
+283,038d3d266d,enc_rest.root_device,Missing encryption,453194245,terraform-provider-aws/launch-instance/compute.tf,68,aws_instance.terra_inst,1

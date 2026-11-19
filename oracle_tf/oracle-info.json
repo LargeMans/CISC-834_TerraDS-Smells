@@ -1,0 +1,35 @@
+{
+  "set_id": "dc731a19",
+  "seed": 834,
+  "n_per_rule": 6,
+  "spare": 3,
+  "items": 283,
+  "rules": 48,
+  "pool_repo_rule_pairs": 17039,
+  "pool_instances": 26633,
+  "instances_file": "full_tfspecific.instances.csv",
+  "excluded_repos": 6313,
+  "exclusion_file": "excluded_repos.csv",
+  "skipped_rule_prefixes": [
+    "publicip."
+  ],
+  "absent_only_rules": [
+    "access.s3_no_public_block",
+    "keys.log_group_cmk",
+    "logging.cloudfront",
+    "logging.s3",
+    "logging.vpc_flow",
+    "naming.sg_description",
+    "policy.keyvault_expiry"
+  ],
+  "pool_stats": {
+    "rows": 299826,
+    "not_explicit": 230369,
+    "skipped_rule": 32092,
+    "kept": 26633,
+    "excluded_repo": 10732
+  },
+  "candidates": 417,
+  "unreadable_candidates": 0,
+  "rules_short_of_n": []
+}
