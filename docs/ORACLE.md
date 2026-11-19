@@ -7,6 +7,11 @@ real smells (precision) or how many real smells the rules miss (recall).
 This note covers the five shared smells. The Terraform-specific rules have their own sample,
 `oracle_tf/`, described in the section "Terraform-specific rules (`oracle_tf/`)" below.
 
+The five-smell sample was drawn from the 500-repository pilot with the deliberately vulnerable and
+tutorial repositories left out (`docs/EXCLUDED_REPOS.md`; set `864fa43e`, 163 items). The pilot files
+themselves are no longer in the tree: they are in commit `8c32b33` and earlier, which is what
+`scripts/make_oracle.py` needs to draw the sample again.
+
 ## What it answers
 
 - **Precision** of each smell rule under each rule set, with an interval.
@@ -35,12 +40,13 @@ A **site** is (file, smell, line, key). A site's **stratum** is its smell plus t
 it (`paper+adapted+adapted_tf`, `adapted+adapted_tf`, `paper`, `adapted_tf`, `cue_only`, ...). Strata
 are sampled at random without replacement: 8 sites from each flagged stratum, 14 from flagged strata
 of 200 or more, 12 from each cue-only stratum, or the whole stratum if it is smaller. On the pilot
-(7,536 parsed files) this gives 172 items from a pool of 3,496 sites.
+without the excluded repositories (6,974 parsed files) this gives 163 items from a pool of 3,023 sites.
 
-Run it:
+Run it (the pilot files and `tfPaths/pilot.txt` come from commit `8c32b33`, for example with
+`git checkout 8c32b33 -- repo-terrads tfPaths`):
 
 ```
-python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle
+python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle --exclude repoList/excluded_repos.csv
 ```
 
 `items.csv` and `strata.csv` say which stratum each item came from. **Do not give raters
@@ -103,7 +109,7 @@ Rules for borderline cases, so two raters decide alike:
    unrestricted-address item, a direction tag.
 4. Send back `labels_<name>.csv` (columns `item_id, rater, verdict, tag, notes, timestamp`).
 
-172 items should take under an hour. A second person labelling the same items independently
+163 items should take under an hour. A second person labelling the same items independently
 is what makes the agreement figure meaningful; ask them not to see the first person's labels.
 
 ## Scoring
@@ -141,12 +147,13 @@ choices in `docs/RULES.md` move the numbers.
   stratum. The estimates are for choosing between rule sets and spotting weak rules, not for
   tight claims. Raise `--n-small`, `--n-large`, `--n-cue` if the intervals matter.
 - **Sites, not occurrences.** The sample counts a site once even if two list elements on one line
-  both match (2 of 2,087 on the pilot), so est. real counts can differ from detector totals by
+  both match (2 of 2,087 on the full pilot), so est. real counts can differ from detector totals by
   that much.
 - **Clustering.** Sites are drawn at random, not one per repository, so a repository with hundreds of
   rules can dominate a large stratum. The intervals do not account for that.
-- **Pilot only.** The sample is drawn from the 500-repository pilot. Rates found here are applied to
-  that pilot; for the full dataset re-draw from it or treat them as estimates.
+- **Pilot only.** The sample is drawn from the 460 pilot repositories that are not excluded. The pilot
+  was a random sample of the dataset, but it left out repositories larger than 1,024 KB, so it leans
+  towards small repositories. Treat rates found here as estimates for the full dataset.
 - **Parse failures and missing files are out of scope**: 39 files failed to parse and 4 are missing
   from the pilot, so smells in them are not in the pool.
 - Unsure answers are left out, which assumes they resemble the answered ones.

@@ -209,6 +209,19 @@ def test_untrusted_file_text_cannot_break_out_of_the_page(tree, tmp_path):
     assert hostile and "</script><script>window.__pwned = 1</script>" in hostile[0]["text"] + "".join(hostile[0]["lines"])
 
 
+def test_exclusion_list_leaves_a_repository_out_of_the_pool(tree, tmp_path):
+    root, paths = tree
+    excl = tmp_path / "excluded.csv"
+    excl.write_text("REPO_ID,FULL_NAME,CLASS,SOURCE,REASON,EVIDENCE\n2,x/y,tutorial,metadata,workshop,x\n")
+    out = tmp_path / "oracle"
+    assert run_cli(tree, out, "--exclude", str(excl)) == 0
+    items = embedded((out / "label.html").read_text(encoding="utf-8"))["items"]
+    assert items and {i["repo"] for i in items} == {"1"}
+    info = json.loads((out / "oracle-info.json").read_text())
+    assert info["files"]["excluded_repo"] == 1 and info["exclusion_list"] == str(excl)
+    assert make_oracle.main(["--paths", str(paths), "--root", str(root), "--exclude", str(tmp_path / "none.csv")]) == 2
+
+
 def test_cli_errors(tmp_path):
     assert make_oracle.main(["--paths", str(tmp_path / "nope.txt")]) == 2
     root, paths = make_tree(tmp_path, {"repo-terrads/1/x.tf": 'x = 1\n'})

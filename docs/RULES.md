@@ -147,11 +147,11 @@ with `--profile`. *Which is the primary result is still to be confirmed.*
 - Secret instances carry `value_class` (`literal` or `placeholder`).
 
 ```
-python scripts/detect_smells.py --paths tfPaths/pilot.txt --root . --profile adapted
-python scripts/smell_statistics.py smellsList/pilot_adapted.csv
+python scripts/detect_smells.py --paths paths.txt --root . --profile adapted --out smellsList/run_adapted.csv
+python scripts/smell_statistics.py smellsList/run_adapted.csv
 ```
 
-`detect_smells.py` writes `<out>.csv` (one row per file, columns as in the original `smellsList`,
+`detect_smells.py` (a list of `.tf` files on disk; `detect_archive.py` does the same straight from the archive) writes `<out>.csv` (one row per file, columns as in the original `smellsList`,
 minus `EMPT_PASS`) and `<out>.instances.csv` (one row per instance, for hand-checking).
 `smell_statistics.py` prints occurrences, density per 1,000 lines (non-blank and all lines) and the
 share of files with at least one instance, leaving out files that failed to parse.

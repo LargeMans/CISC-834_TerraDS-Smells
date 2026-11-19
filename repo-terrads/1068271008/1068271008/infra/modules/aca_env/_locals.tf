@@ -1,4 +1,0 @@
-// _locals.tf
-
-locals {
-}

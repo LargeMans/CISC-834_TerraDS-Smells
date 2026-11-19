@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Count security smells per .tf file. Terraform counterpart of SLIC-Ansible's AnsibleSmellDetector.py.
 
-Reads a list of .tf paths (one per line, relative to --root; tfPaths/pilot.txt from the sampler),
-parses each file, applies the five shared smell rules, and writes:
+Reads a list of .tf paths (one per line, relative to --root, with the repository id as in
+``repo-terrads/<id>/...``), parses each file, applies the five shared smell rules, and writes:
 
     <out>.csv            one row per file: line counts, parse status, one column per smell
     <out>.instances.csv  one row per smell instance (file, line, smell, matched text) for hand-checking
@@ -12,7 +12,7 @@ INTE_CHCK, HARD_CODE_UNAME, HARD_CODE_PASS, TOTAL. EMPT_PASS is not produced (ou
 UNAME and PASS are sub-labels of HARD_CODE_SECR and are not added to TOTAL.
 
     pip install -r requirements.txt
-    python scripts/detect_smells.py --paths tfPaths/pilot.txt --root . --profile adapted
+    python scripts/detect_smells.py --paths paths.txt --root . --profile adapted
 """
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def safe_path(root: Path, rel: str):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Count security smells per .tf file")
-    ap.add_argument("--paths", type=Path, default=Path("tfPaths/pilot.txt"), help="file listing .tf paths")
+    ap.add_argument("--paths", type=Path, required=True, help="file listing .tf paths")
     ap.add_argument("--root", type=Path, default=Path("."), help="directory the listed paths are relative to")
     ap.add_argument("--profile", choices=["paper", "adapted"], default="adapted")
     ap.add_argument("--terraform-keywords", action="store_true",

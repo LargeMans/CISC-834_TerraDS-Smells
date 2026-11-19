@@ -1,7 +1,0 @@
-variable "rg" {
-  
-}
-
-variable "location" {
-  
-}
