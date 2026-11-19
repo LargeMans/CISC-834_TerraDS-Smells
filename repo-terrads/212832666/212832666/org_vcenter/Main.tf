@@ -1,4 +1,0 @@
-module "org" {
-  source = "./org"
-  
-}

@@ -10,7 +10,7 @@ credential names) plus "cue-only" near-misses that none flags (terrasmells.cues)
 (a "site": file, smell, line, key) falls in a stratum = smell x which rule sets flag it. Strata are
 sampled at random without replacement, so a rater's TP/FP counts scale back up to the whole pool.
 
-    python scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --out-dir oracle --exclude repoList/excluded_repos.csv
+    python scripts/make_oracle.py --paths paths.txt --root . --out-dir oracle --exclude repoList/excluded_repos.csv
 
 Writes into --out-dir:
     items.csv         the sample, with stratum and flags (keep this away from raters)
@@ -300,7 +300,7 @@ def write_outputs(out_dir: Path, items, strata, stats, args, context: int):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build the hand-labelling sample for the smell rules")
-    ap.add_argument("--paths", type=Path, default=Path("tfPaths/pilot.txt"))
+    ap.add_argument("--paths", type=Path, required=True, help="file listing .tf paths, e.g. repo-terrads/<id>/main.tf")
     ap.add_argument("--root", type=Path, default=Path("."))
     ap.add_argument("--out-dir", type=Path, default=Path("oracle"))
     ap.add_argument("--seed", type=int, default=834)

@@ -49,7 +49,7 @@ from terrasmells import parse_bytes  # noqa: E402
 from terrasmells.detector import detect, get_profile  # noqa: E402
 from terrasmells.hclparse import ParsedFile  # noqa: E402
 
-MAX_FILE_BYTES = 2_000_000          # as the pilot sampler: a larger .tf file is recorded as skipped, not parsed
+MAX_FILE_BYTES = 2_000_000          # a larger .tf file is recorded as skipped, not parsed
 MAX_INNER_ARCHIVE_BYTES = 256 * 1024 * 1024
 MAX_REPO_BYTES = 256 * 1024 * 1024  # total .tf bytes read from one repository
 _ID_NAME = re.compile(r"^(?:.*/)?(\d+)\.tar\.gz$")
