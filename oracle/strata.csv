@@ -1,19 +1,67 @@
-smell,stratum,in_paper,in_adapted,in_adapted_tf,N,n
-secret,cue_only,0,0,0,422,12
-secret,adapted_tf,0,0,1,15,8
-secret,adapted+adapted_tf,0,1,1,326,14
-secret,paper,1,0,0,14,8
-secret,paper+adapted_tf,1,0,1,1,1
-secret,paper+adapted+adapted_tf,1,1,1,180,8
-http,cue_only,0,0,0,181,12
-http,paper,1,0,0,2,2
-http,paper+adapted+adapted_tf,1,1,1,108,8
-ip,cue_only,0,0,0,505,12
-ip,paper+adapted+adapted_tf,1,1,1,851,14
-comment,cue_only,0,0,0,58,12
-comment,adapted+adapted_tf,0,1,1,140,8
-comment,paper,1,0,0,13,8
-comment,paper+adapted+adapted_tf,1,1,1,148,8
-integrity,cue_only,0,0,0,20,12
-integrity,adapted+adapted_tf,0,1,1,15,8
-integrity,paper+adapted+adapted_tf,1,1,1,24,8
+part,smell,stratum,family,title,in_paper,in_adapted,in_adapted_tf,N,instances,n
+shared,secret,cue_only,,,0,0,0,422,,12
+shared,secret,adapted_tf,,,0,0,1,15,,8
+shared,secret,adapted+adapted_tf,,,0,1,1,326,,14
+shared,secret,paper,,,1,0,0,14,,8
+shared,secret,paper+adapted_tf,,,1,0,1,1,,1
+shared,secret,paper+adapted+adapted_tf,,,1,1,1,180,,8
+shared,http,cue_only,,,0,0,0,181,,12
+shared,http,paper,,,1,0,0,2,,2
+shared,http,paper+adapted+adapted_tf,,,1,1,1,108,,8
+shared,ip,cue_only,,,0,0,0,505,,12
+shared,ip,paper+adapted+adapted_tf,,,1,1,1,851,,14
+shared,comment,cue_only,,,0,0,0,58,,12
+shared,comment,adapted+adapted_tf,,,0,1,1,140,,8
+shared,comment,paper,,,1,0,0,13,,8
+shared,comment,paper+adapted+adapted_tf,,,1,1,1,148,,8
+shared,integrity,cue_only,,,0,0,0,20,,12
+shared,integrity,adapted+adapted_tf,,,0,1,1,15,,8
+shared,integrity,paper+adapted+adapted_tf,,,1,1,1,24,,8
+terraform,enc_rest.ebs_volume,,Missing encryption,EBS volume stored unencrypted,,,,40,76,6
+terraform,enc_rest.db_instance,,Missing encryption,RDS instance without storage encryption,,,,84,104,6
+terraform,enc_rest.rds_cluster,,Missing encryption,RDS cluster without storage encryption,,,,20,27,6
+terraform,enc_rest.efs,,Missing encryption,EFS file system without encryption,,,,32,46,6
+terraform,enc_rest.redshift,,Missing encryption,Redshift cluster without encryption,,,,5,5,5
+terraform,enc_rest.elasticache,,Missing encryption,ElastiCache group without at-rest encryption,,,,17,31,6
+terraform,enc_rest.root_device,,Missing encryption,Instance disk with encryption turned off,,,,106,168,6
+terraform,enc_rest.dynamodb,,Missing encryption,DynamoDB table with server-side encryption off,,,,20,27,6
+terraform,transit.tls_version,,Encryption in transit,Outdated TLS or SSL version,,,,1413,2247,6
+terraform,transit.lb_listener_http,,Encryption in transit,Load balancer listener serving plain HTTP,,,,2997,3882,6
+terraform,transit.cloudfront_allow_all,,Encryption in transit,CloudFront allows plain HTTP,,,,333,470,6
+terraform,transit.azure_storage_https,,Encryption in transit,Azure storage account allows HTTP,,,,63,120,6
+terraform,transit.azure_app_https,,Encryption in transit,Azure app or function allows HTTP,,,,25,28,6
+terraform,transit.elasticache,,Encryption in transit,ElastiCache group without in-transit encryption,,,,19,28,6
+terraform,transit.db_ssl,,Encryption in transit,Database server not enforcing SSL,,,,152,174,6
+terraform,access.s3_acl,,Public access,S3 bucket with a public ACL,,,,854,1257,6
+terraform,access.s3_public_block,,Public access,S3 public access block with a protection off,,,,768,936,6
+terraform,access.db_public,,Public access,Database reachable from the internet,,,,464,566,6
+terraform,access.redshift_public,,Public access,Redshift cluster reachable from the internet,,,,18,20,6
+terraform,access.eks_public,,Public access,EKS API endpoint open to the internet,,,,587,645,6
+terraform,access.azure_public_network,,Public access,Azure resource open to the public network,,,,580,868,6
+terraform,access.azure_blob_public,,Public access,Azure storage account allowing public blobs,,,,97,187,6
+terraform,logging.cloudtrail_validation,,Logging,CloudTrail without log file validation,,,,9,9,6
+terraform,logging.lb_access,,Logging,Load balancer access logs turned off,,,,18,29,6
+terraform,keys.kms_rotation,,Key management,KMS key without rotation,,,,70,88,6
+terraform,integrity.ecr_mutable,,Integrity,ECR image tags can be overwritten,,,,1032,1579,6
+terraform,integrity.gce_shielded,,Integrity,Compute instance with shielded VM checks off,,,,5,6,5
+terraform,auth.azure_vm_password,,Authentication,Azure Linux VM accepts passwords,,,,942,1853,6
+terraform,auth.azure_vm_password_legacy,,Authentication,Azure VM accepts passwords (legacy resource),,,,617,1897,6
+terraform,auth.gke_client_cert,,Authentication,GKE cluster issues client certificates,,,,66,68,6
+terraform,network.gce_ip_forward,,Firewall and network,Compute instance forwards IP packets,,,,263,726,6
+terraform,network.gce_serial_port,,Firewall and network,Compute instance with the serial port open,,,,66,129,6
+terraform,network.gce_auto_subnets,,Firewall and network,Network that auto-creates subnets,,,,303,376,6
+terraform,network.azure_default_allow,,Firewall and network,Azure network rule that allows by default,,,,297,411,6
+terraform,network.alb_invalid_headers,,Firewall and network,ALB passes invalid header fields,,,,16,20,6
+terraform,policy.iam_password,,Weak password policy,Weak IAM password policy,,,,52,61,6
+terraform,policy.keyvault_purge,,Weak password policy,Key Vault without purge protection,,,,1021,1228,6
+terraform,threats.ecr_scan,,Threat detection,ECR images not scanned on push,,,,200,352,6
+terraform,threats.github_alerts,,Threat detection,GitHub vulnerability alerts turned off,,,,8,676,6
+terraform,dns.dnssec,,DNS,Public DNS zone without DNSSEC,,,,3,3,3
+terraform,dns.route53_ip,,DNS,Route53 record pointing at a fixed IP,,,,119,244,6
+terraform,versioning.s3,,Versioning,S3 bucket with versioning off,,,,173,239,6
+terraform,outdated.imds_v1,,Outdated feature,Instance metadata service v1 allowed,,,,107,156,6
+terraform,outdated.minor_upgrade,,Outdated feature,Database minor upgrades off,,,,110,151,6
+terraform,iam.admin_policy_arn,,IAM,AdministratorAccess policy attached,,,,888,1219,6
+terraform,iam.statement_all_actions_all_resources,,IAM,Policy statement allowing everything,,,,162,258,6
+terraform,iam.principal_wildcard,,IAM,Policy open to any principal,,,,792,1330,6
+terraform,iam.principal_wildcard_json,,IAM,JSON policy open to any principal,,,,1006,1613,6

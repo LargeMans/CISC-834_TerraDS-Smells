@@ -4,6 +4,9 @@ Raw detections from the five shared smell rules over every `.tf` file in the arc
 detection counts, not validated results**: precision and recall are unmeasured until the hand
 labels (`docs/ORACLE.md`) are scored.
 
+The primary result is the `adapted` rule set (decided 2026-11-19, `docs/RULES.md`); `paper` is shown
+beside it as a sensitivity check.
+
 The figures below leave out deliberately vulnerable and tutorial repositories (6,313 repositories,
 `repoList/excluded_repos.csv`, how it was built: `docs/EXCLUDED_REPOS.md`). Their smells are there on
 purpose or to teach, and copies of them inflate the counts. Figures for all repositories are given
@@ -77,15 +80,15 @@ point, and the order of the five smells does not change.
 
 - **Precision is unknown.** The `owner` key alone is 18.5% of secret detections, then `user` 12.7% and
   `username` 11.1%. Whether those are real smells is what the labelled sample decides.
-- **Unrestricted address counts every direction.** Instance contexts: ingress 34,332, egress 33,884,
+- **Unrestricted address counts every direction**, as the original does (decided 2026-12-02). Instance contexts: ingress 34,332, egress 33,884,
   route 16,319 (`aws_route` 8,357 more), plus variables 16,323, locals and module arguments. The paper's
-  rule has no notion of direction; the oracle's ingress/egress/route tags give the stricter figure.
+  rule has no notion of direction; the oracle's ingress/egress/route tags allow a split.
 - **Script text is a choice.** It adds 9,348 occurrences (2.7% of the adapted total), mostly HTTP
   (5,630) and integrity (2,147). More than half of the adapted integrity count comes from the
   script heuristic, which has not been validated.
 - **`adapted` vs `paper` differ mainly in secrets and comments**, where the SLIC-Ansible keyword
   lists are wider than the paper's.
-- Placeholders such as `changeme` are 3,087 of 90,423 secret detections (3.4%) and are counted.
+- Placeholders such as `changeme` are 3,087 of 90,423 secret detections (3.4%) and are counted, as in the original (decided 2026-12-02).
 - **Copied code is counted every time.** Grouping the 342,329 instances (all kept files, `adapted`) by
   smell, file path inside the repository, line, key and text gives 233,489 distinct sites (68%); 22% of
   instances are at a site that occurs in five or more repositories. The most copied are the two comment

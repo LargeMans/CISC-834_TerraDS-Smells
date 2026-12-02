@@ -5,7 +5,7 @@ and how common are they?
 
 Status: **measured with 51 resource-level rules and 4 IAM patterns, counting explicit settings only, with
 deliberately vulnerable and tutorial repositories left out.** No rule has been checked against hand labels
-yet: the sample for that (`oracle_tf/`, 283 items) is built and waiting for labels
+yet: the sample for that (the Terraform part of `oracle/`, 283 items) is built and waiting for labels
 (`docs/ORACLE.md`). Counts are detections.
 
 ## Answer in brief
@@ -249,7 +249,7 @@ name or description says tutorial).
 
 ## 4. Limits
 
-- **Detections, not validated smells.** Precision is unknown until `oracle_tf/` is labelled. Before the
+- **Detections, not validated smells.** Precision is unknown until the Terraform part of `oracle/` is labelled. Before the
   exclusion I read 30 flagged resources in their source (8 chosen by hand, 22 at random with a fixed
   seed). For the 25 whose relevant lines were in view the finding matched the rule's definition, and several
   were demonstration code; the other 5 excerpts stopped before the attribute. That is a check for gross
@@ -277,7 +277,7 @@ name or description says tutorial).
 
 ## 5. What to do with it
 
-1. **Label `oracle_tf/`.** 283 items: 48 rules, six repositories per rule drawn at random (all of them
+1. **Label the Terraform part of `oracle/`.** 283 items: 48 rules, six repositories per rule drawn at random (all of them
    for the three rules with five or fewer), one flagged instance each, with the flagged attribute
    highlighted. `docs/ORACLE.md` has the steps and the scoring command. The result is a precision per
    rule with an interval; rules that turn out unreliable should leave the headline.
@@ -290,8 +290,7 @@ name or description says tutorial).
 3. **Deduplicate before comparing repositories.** Decide whether to drop or down-weight repeated
    configurations (the `SIG` column) in RQ1 and RQ3 as well.
 4. **Open choices for you:** whether example collections such as `futurice/terraform-examples` count as
-   tutorials; whether to apply the exclusion to the five shared smells too (density falls about 10%,
-   `docs/EXCLUDED_REPOS.md`); whether the seven absent-only rules should be reported at all, in a
+   tutorials; whether the seven absent-only rules should be reported at all, in a
    separate "defaults" table.
 
 ## Reproducing
@@ -300,7 +299,7 @@ name or description says tutorial).
 python3 -I scripts/detect_resource_smells.py --out smellsList/full_tfspecific --workers 2   # ~47 min
 python3 -I scripts/exclude_repos.py                                                          # repoList/excluded_repos.csv
 python3 -I scripts/tfspecific_tables.py --exclude repoList/excluded_repos.csv > docs/tfspecific_tables.md
-python3 -I scripts/make_tf_oracle.py --exclude repoList/excluded_repos.csv --out-dir oracle_tf   # ~20 s
+python3 -I scripts/make_oracle.py --paths tfPaths/pilot.txt --root . --exclude repoList/excluded_repos.csv --out-dir oracle   # ~1 min, both parts (`docs/ORACLE.md`)
 ```
 
 The CSVs (`<out>.repo_rules.csv` 13 MB, `<out>.instances.csv` 37 MB, `<out>.inventory.csv`) are ignored by

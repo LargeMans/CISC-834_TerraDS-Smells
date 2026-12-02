@@ -1,4 +1,4 @@
-"""What a rater sees for each Terraform-specific rule on the labelling page (scripts/make_tf_oracle.py).
+"""What a rater sees for each Terraform-specific rule on the labelling page (scripts/make_oracle.py).
 
 One entry per rule that can flag an explicit insecure setting: a title that completes the question
 "Is this an instance of ...?" and a definition that says what the code must show. The wording does not

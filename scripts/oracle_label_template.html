@@ -169,13 +169,14 @@
     var book = BOOK[item.smell];
     var cur = state.labels[item.id] || { verdict: "", tag: "", notes: "" };
 
-    card.appendChild(el("div", "eyebrow", "Item " + (state.idx + 1) + " of " + ITEMS.length));
+    var part = (DATA.parts || {})[item.part] || {};
+    card.appendChild(el("div", "eyebrow", (part.title ? part.title + " \u00b7 " : "") + "Item " + (state.idx + 1) + " of " + ITEMS.length));
     card.appendChild(el("h2", "", "Is this an instance of \u201c" + book.title + "\u201d?"));
     card.appendChild(el("p", "definition", book.definition));
-    if (DATA.general) {
+    if (part.general) {
       var how = el("details", "book");
       how.appendChild(el("summary", "", "How to answer"));
-      how.appendChild(el("div", "", DATA.general));
+      how.appendChild(el("div", "", part.general));
       card.appendChild(how);
     }
     card.appendChild(el("div", "where", "repo " + item.repo + " · " + item.path + " · line " + item.line));

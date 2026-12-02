@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Score the smell rules against hand labels from the oracle sample (scripts/make_oracle.py).
 
-Input: oracle/items.csv and oracle/strata.csv from make_oracle, plus one or two label files exported
-from label.html (item_id, rater, verdict, tag, notes, timestamp). Standard library only.
+Input: oracle/items.csv and oracle/strata.csv, plus one or two label files exported from label.html
+(item_id, rater, verdict, tag, notes, timestamp). Standard library only. The oracle has two parts, scored
+side by side from the same label files; ``--part`` scores one of them.
 
-For each smell, the pool is split into strata (which rule sets flag a site, or none: "cue_only").
-Each stratum h has N_h sites, of which a random n_h were judged. With tp_h true and fp_h false
+**Shared smells.** For each smell, the pool is split into strata (which rule sets flag a site, or none:
+"cue_only"). Each stratum h has N_h sites, of which a random n_h were judged. With tp_h true and fp_h false
 among the judged, p_h = tp_h / (tp_h + fp_h) and the stratum holds about T_h = tp_h + (N_h - judged_h) * p_h
 true smells. For a rule set P (the strata it flags, F_P):
 
@@ -13,11 +14,20 @@ true smells. For a rule set P (the strata it flags, F_P):
     recall_P    = sum_{h in F_P} T_h / sum_{all h} T_h     (relative to the pool, see docs/ORACLE.md)
     est_true_P  = sum_{h in F_P} T_h                       (corrected count of real smells)
 
-Intervals are 95% posterior intervals: each non-census p_h is drawn from Beta(tp+0.5, fp+0.5), which
-stays honest when a stratum is all-true or all-false; a stratum judged in full has no uncertainty.
-UNSURE items are left out of p_h and reported.
+**Terraform rules.** For each rule the pool is the N repositories where the rule flags an explicit insecure
+setting. A random n of them were judged, one flagged instance each, with tp true and fp false among the judged
+(UNSURE left out). The rule's precision is the share of its N repositories where the flagged instance is really
+insecure:
 
-    python scripts/score_oracle.py --oracle-dir oracle --labels labels_ab.csv [labels_cd.csv]
+    p = tp / (tp + fp)        T = tp + (N - judged) * p        precision = T / N
+
+A rule judged in full has no sampling error. Family and overall rows pool the rules by repository-rule pairs
+(sum T / sum N). The estimates describe repositories, not instances, and say nothing about what the rules miss.
+
+In both parts the intervals are 95% posterior intervals: each non-census p is drawn from Beta(tp+0.5, fp+0.5),
+which stays honest when every judged item is true or false. UNSURE items are left out of p and reported.
+
+    python3 -I scripts/score_oracle.py --oracle-dir oracle --labels labels_ab.csv [labels_cd.csv]
 """
 from __future__ import annotations
 
@@ -28,9 +38,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-SMELL_ORDER = ["secret", "http", "ip", "comment", "integrity"]
+PARTS = ("shared", "terraform")
 VERDICTS = ("TP", "FP", "UNSURE")
-# variants answer the open questions without relabelling: (smell, tags that turn a TP into a FP)
+
+SMELL_ORDER = ["secret", "http", "ip", "comment", "integrity"]
+# sensitivity variants, printed beside the headline (which counts placeholders and every direction, as the
+# original study does): (smell, tags that turn a TP into a FP)
 VARIANTS = {
     "ip ingress/bind/other only": ("ip", {"egress", "route"}),
     "secret without placeholders": ("secret", {"placeholder"}),
@@ -45,8 +58,8 @@ def read_csv(path: Path):
         return list(csv.DictReader(fh))
 
 
-def load_strata(path: Path):
-    rows = read_csv(path)
+def load_strata(rows):
+    """Shared-part strata from the ``strata.csv`` rows of the shared part."""
     profiles = [c[3:] for c in rows[0] if c.startswith("in_")] if rows else []
     strata = []
     for r in rows:
@@ -253,38 +266,187 @@ def write_disagreements(path: Path, items, first, second):
     return n
 
 
+# --- terraform part -----------------------------------------------------------
+
+
+def tf_strata_rows(rows):
+    """Terraform-part strata from the ``strata.csv`` rows of the terraform part."""
+    return [{"rule": r["smell"], "family": r["family"], "title": r["title"], "N": int(r["N"]), "n": int(r["n"])} for r in rows]
+
+
+def tf_tally(items, final):
+    """{rule: Counter of TP/FP/UNSURE} and {(rule, verdict): Counter of tags}."""
+    tally, tags = {}, {}
+    for it in items:
+        lab = final.get(it["item_id"])
+        if lab is None:
+            continue
+        tally.setdefault(it["rule"], Counter())[lab["verdict"]] += 1
+        if lab["tag"]:
+            tags.setdefault((it["rule"], lab["verdict"]), Counter())[lab["tag"]] += 1
+    return tally, tags
+
+
+def tf_truth(strata, tally, draw=None):
+    """[(row, T)] with T the estimated number of repositories where the rule is right."""
+    out = []
+    for row in strata:
+        t = tally.get(row["rule"], Counter())
+        tp, fp = t["TP"], t["FP"]
+        judged = tp + fp
+        if row["N"] == 0:
+            out.append((row, 0.0))
+            continue
+        if judged == 0:
+            raise ValueError(f"rule {row['rule']} has no TP/FP labels (all unsure or unlabelled)")
+        rest = row["N"] - judged
+        p = draw.betavariate(tp + 0.5, fp + 0.5) if (draw and rest > 0) else tp / judged
+        out.append((row, tp + rest * p))
+    return out
+
+
+def tf_scopes(rows_t):
+    """{scope: (N, T)} for every rule, every family and ALL."""
+    res = {}
+    for row, t in rows_t:
+        for key in (("rule", row["rule"]), ("family", row["family"]), ("all", "ALL")):
+            n0, t0 = res.get(key, (0, 0.0))
+            res[key] = (n0 + row["N"], t0 + t)
+    return res
+
+
+def tf_score(strata, tally, draws=2000, seed=834):
+    point = {k: {"N": n, "est_true": t, "precision": t / n if n else None} for k, (n, t) in tf_scopes(tf_truth(strata, tally)).items()}
+    rng = random.Random(seed)
+    samples = {k: [] for k in point}
+    for _ in range(draws):
+        for k, (n, t) in tf_scopes(tf_truth(strata, tally, rng)).items():
+            if n:
+                samples[k].append(t / n)
+    for k, m in point.items():
+        vals = sorted(samples[k])
+        m["lo"], m["hi"] = quantile(vals, 0.025), quantile(vals, 0.975)
+    return point
+
+
+def fmt_pct(x):
+    return "  -  " if x is None else f"{100 * x:5.1f}"
+
+
+def fmt_ci(lo, hi):
+    return "(  -  ,  -  )" if lo is None else f"({100 * lo:4.0f},{100 * hi:4.0f})"
+
+
+def tag_text(counter):
+    return ", ".join(f"{k} {v}" for k, v in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))) if counter else ""
+
+
+def tf_print(strata, tally, tags, result):
+    print(f"\n{'rule':42} {'N':>5} {'n':>3} {'TP':>3} {'FP':>3} {'UNS':>3} {'precision %':>11} {'95% interval':14}  tags")
+    for row in strata:
+        t = tally.get(row["rule"], Counter())
+        m = result[("rule", row["rule"])]
+        note = tag_text(tags.get((row["rule"], "TP"), Counter()))
+        fp_note = tag_text(tags.get((row["rule"], "FP"), Counter()))
+        extra = "; ".join(x for x in (note and f"Yes: {note}", fp_note and f"No: {fp_note}") if x)
+        print(f"{row['rule']:42} {row['N']:5d} {row['n']:3d} {t['TP']:3d} {t['FP']:3d} {t['UNSURE']:3d} "
+              f"{fmt_pct(m['precision']):>11} {fmt_ci(m['lo'], m['hi']):14}  {extra}")
+    print(f"\n{'family / overall':42} {'N':>5} {'precision %':>11} {'95% interval':14}")
+    for key in sorted((k for k in result if k[0] == "family"), key=lambda k: k[1]):
+        m = result[key]
+        print(f"{key[1]:42} {m['N']:5d} {fmt_pct(m['precision']):>11} {fmt_ci(m['lo'], m['hi']):14}")
+    m = result[("all", "ALL")]
+    print(f"{'ALL RULES (repository-rule pairs)':42} {m['N']:5d} {fmt_pct(m['precision']):>11} {fmt_ci(m['lo'], m['hi']):14}")
+
+
+def tf_write(path: Path, strata, tally, result):
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["kind", "scope", "N", "n", "tp", "fp", "unsure", "est_true", "precision", "lo", "hi"])
+        by_rule = {r["rule"]: r for r in strata}
+        for (kind, scope), m in result.items():
+            t = tally.get(scope, Counter()) if kind == "rule" else Counter()
+            n = by_rule[scope]["n"] if kind == "rule" else ""
+            vals = [m["est_true"], m["precision"], m["lo"], m["hi"]]
+            w.writerow([kind, scope, m["N"], n, t["TP"], t["FP"], t["UNSURE"]] + ["" if v is None else f"{v:.6g}" for v in vals])
+
+
+# --- command line -------------------------------------------------------------
+
+
+def main_blocks_shared(items, strata_rows, final, args):
+    """Score and print the shared smells; returns the blocks for the CSV."""
+    strata, profiles = load_strata(strata_rows)
+    blocks = [("as labelled", score(strata, profiles, make_tally(items, final), args.draws, args.seed))]
+    for name, variant in VARIANTS.items():
+        blocks.append((name, score(strata, profiles, make_tally(items, final, variant), args.draws, args.seed)))
+    print("\n=== Shared smells ===")
+    print_results("As labelled", blocks[0][1], profiles)
+    for name, result in blocks[1:]:
+        scope = VARIANTS[name][0]
+        print_results(f"Variant, for reference only: {name} (smell {scope} only; other rows are unchanged from above)",
+                      {k: v for k, v in result.items() if k[0] == scope}, profiles)
+    if not args.no_strata:
+        print_strata(strata, make_tally(items, final))
+    print("\nRecall is relative to the pool of flagged sites plus cue-only candidates, so it is an upper bound on true recall.")
+    return blocks
+
+
+def main_terraform(items, strata_rows, final, args):
+    """Score and print the Terraform rules; returns (strata, tally, result) for the CSV."""
+    rule_items = [{**it, "rule": it["smell"]} for it in items]
+    strata = tf_strata_rows(strata_rows)
+    tally, tags = tf_tally(rule_items, final)
+    if args.allow_partial:
+        strata = [r for r in strata if r["rule"] in tally]
+    result = tf_score(strata, tally, args.draws, args.seed)
+    print("\n=== Terraform rules ===")
+    tf_print(strata, tally, tags, result)
+    print("Precision is per repository-rule pair; it says nothing about instances the rules miss.")
+    return strata, tally, result
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Score the smell rules against hand labels")
+    ap = argparse.ArgumentParser(description="Score the smell rules against hand labels (shared smells and Terraform rules)")
     ap.add_argument("--oracle-dir", type=Path, default=Path("oracle"))
     ap.add_argument("--labels", type=Path, nargs="+", required=True, help="one or two label CSVs from label.html")
+    ap.add_argument("--part", choices=("both",) + PARTS, default="both", help="score one part of the oracle (default: both)")
     ap.add_argument("--adjudicated", type=Path, help="labels that settle disagreements between two raters")
     ap.add_argument("--disagreements", type=Path, help="write the items two raters disagreed on")
-    ap.add_argument("--out-csv", type=Path, help="write all results as CSV")
+    ap.add_argument("--out-dir", type=Path, help="write the results as results_shared.csv and results_terraform.csv here")
     ap.add_argument("--draws", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=834)
     ap.add_argument("--allow-partial", action="store_true", help="score even if some items have no label")
-    ap.add_argument("--no-strata", action="store_true", help="skip the per-stratum table")
+    ap.add_argument("--no-strata", action="store_true", help="skip the per-stratum table of the shared smells")
     args = ap.parse_args(argv)
 
     if len(args.labels) > 2:
         print("error: at most two label files", file=sys.stderr)
         return 2
     try:
-        items = read_csv(args.oracle_dir / "items.csv")
-        strata, profiles = load_strata(args.oracle_dir / "strata.csv")
+        every_item = read_csv(args.oracle_dir / "items.csv")
+        every_stratum = read_csv(args.oracle_dir / "strata.csv")
+        every_item[0]["part"], every_stratum[0]["part"]
     except (OSError, KeyError, IndexError) as exc:
         print(f"error: cannot read the oracle files in {args.oracle_dir}: {exc}", file=sys.stderr)
         return 2
+    parts = PARTS if args.part == "both" else (args.part,)
+    items = [it for it in every_item if it["part"] in parts]
+    known = {it["item_id"] for it in every_item}       # labels for the other part are accepted and ignored
     ids = {it["item_id"] for it in items}
     try:
-        first = load_labels(args.labels[0], ids)
-        second = load_labels(args.labels[1], ids) if len(args.labels) == 2 else None
-        adjudicated = load_labels(args.adjudicated, ids) if args.adjudicated else None
+        first = load_labels(args.labels[0], known)
+        second = load_labels(args.labels[1], known) if len(args.labels) == 2 else None
+        adjudicated = load_labels(args.adjudicated, known) if args.adjudicated else None
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    first = {i: v for i, v in first.items() if i in ids}
+    second = {i: v for i, v in second.items() if i in ids} if second is not None else None
+    adjudicated = {i: v for i, v in adjudicated.items() if i in ids} if adjudicated is not None else None
 
-    print(f"items in sample: {len(items)}; labelled by rater 1: {len(first)}" + (f", rater 2: {len(second)}" if second is not None else ""))
+    print(f"items in sample: {len(items)} ({', '.join(f'{p} {sum(it['part'] == p for it in items)}' for p in parts)}); "
+          f"labelled by rater 1: {len(first)}" + (f", rater 2: {len(second)}" if second is not None else ""))
     if second is not None:
         pairs = [(first[i]["verdict"], second[i]["verdict"]) for i in ids if i in first and i in second]
         decided = [(a, b) for a, b in pairs if a != "UNSURE" and b != "UNSURE"]
@@ -299,32 +461,41 @@ def main(argv=None) -> int:
     final, info = combine([it["item_id"] for it in items], first, second, adjudicated)
     if info:
         print("labels used: " + ", ".join(f"{k}={v}" for k, v in sorted(info.items())))
-    if info["unlabelled"] and not args.allow_partial:
-        print(f"error: {info['unlabelled']} items have no label; finish labelling or pass --allow-partial", file=sys.stderr)
+    missing = {p: sum(1 for it in items if it["part"] == p and it["item_id"] not in final) for p in parts}
+    if any(missing.values()) and not args.allow_partial:
+        detail = ", ".join(f"{p} {n}" for p, n in missing.items() if n)
+        print(f"error: items without a label ({detail}); finish labelling, score one part with --part, or pass --allow-partial",
+              file=sys.stderr)
         return 2
     if info["disagreed_unresolved"]:
         print(f"note: {info['disagreed_unresolved']} disagreements are treated as UNSURE (left out); pass --adjudicated to settle them")
 
+    wrote = []
     try:
-        blocks = [("as labelled", score(strata, profiles, make_tally(items, final), args.draws, args.seed))]
-        for name, variant in VARIANTS.items():
-            blocks.append((name, score(strata, profiles, make_tally(items, final, variant), args.draws, args.seed)))
+        for part in parts:
+            part_items = [it for it in items if it["part"] == part]
+            part_strata = [r for r in every_stratum if r["part"] == part]
+            if not any(it["item_id"] in final for it in part_items):
+                print(f"\nnote: no labels for the {part} part; skipped")
+                continue
+            if part == "shared":
+                blocks = main_blocks_shared(part_items, part_strata, final, args)
+                if args.out_dir:
+                    args.out_dir.mkdir(parents=True, exist_ok=True)
+                    write_results(args.out_dir / "results_shared.csv", blocks)
+                    wrote.append(args.out_dir / "results_shared.csv")
+            else:
+                strata, tally, result = main_terraform(part_items, part_strata, final, args)
+                if args.out_dir:
+                    args.out_dir.mkdir(parents=True, exist_ok=True)
+                    tf_write(args.out_dir / "results_terraform.csv", strata, tally, result)
+                    wrote.append(args.out_dir / "results_terraform.csv")
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-
-    print_results("As labelled", blocks[0][1], profiles)
-    for name, result in blocks[1:]:
-        scope = VARIANTS[name][0]
-        print_results(f"Variant: {name} (smell {scope} only; other rows are unchanged from above)",
-                      {k: v for k, v in result.items() if k[0] == scope}, profiles)
-    if not args.no_strata:
-        print_strata(strata, make_tally(items, final))
-    print("\nRecall is relative to the pool of flagged sites plus cue-only candidates, so it is an upper bound on true recall.")
-    print(f"Intervals: 95% posterior intervals from {args.draws} draws (seed {args.seed}).")
-    if args.out_csv:
-        write_results(args.out_csv, blocks)
-        print(f"wrote {args.out_csv}")
+    print(f"\nIntervals: 95% posterior intervals from {args.draws} draws (seed {args.seed}).")
+    for path in wrote:
+        print(f"wrote {path}")
     return 0
 
 
