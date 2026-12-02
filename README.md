@@ -21,9 +21,9 @@ scripts/smell_statistics.py    occurrences, density, proportion (like GetSmellSt
 scripts/shared_smell_report.py every figure in docs/FULL_RUN.md from the whole-dataset CSVs (--exclude applies the repository list)
 docs/FULL_RUN.md               the whole-dataset run of the five shared smells: coverage, counts, caveats
 terrasmells/cues.py            loose near-miss candidates, for measuring what the rules miss
-scripts/make_oracle.py         stratified sample for hand labelling -> oracle/ (items, strata, label.html); oracle/ is the sample itself
-scripts/score_oracle.py        precision / recall / corrected counts from the hand labels, kappa for two raters
-docs/ORACLE.md                 codebook, labelling steps, estimator, limits
+scripts/make_oracle.py         the hand-labelling sample, both parts (five shared smells, Terraform rules) -> oracle/ (items, strata, label.html); oracle/ is the sample itself
+scripts/score_oracle.py        precision / recall / corrected counts from the hand labels, both parts, kappa for two raters
+docs/ORACLE.md                 codebook, labelling steps, estimators, limits
 scripts/detect_archive.py      whole-dataset run straight from TerraDS.tar.gz (parallel, resumable)
 terrasmells/resource_rules.py  54 resource-level rules for Terraform-specific smells (encryption, public access, logging, ...)
 scripts/detect_resource_smells.py  whole-dataset run of those rules (parallel, resumable)
@@ -31,16 +31,14 @@ scripts/tfspecific_tables.py   markdown tables from that run (explicit settings 
 terrasmells/repo_filter.py     word rules that spot deliberately vulnerable and tutorial repositories from their metadata
 scripts/exclude_repos.py       builds repoList/excluded_repos.csv (metadata rules + copies found by content)
 docs/EXCLUDED_REPOS.md         what is excluded and why, how, checks, effect on the numbers
-terrasmells/tf_codebook.py     what a rater sees for each Terraform-specific rule
-scripts/make_tf_oracle.py      hand-labelling sample for those rules -> oracle_tf/ (one instance per repository, per rule)
-scripts/score_tf_oracle.py     precision per rule with intervals from the hand labels
+terrasmells/tf_codebook.py     what a rater sees for each Terraform-specific rule (used by make_oracle.py)
 docs/TERRAFORM_SMELLS.md       Terraform-only smells: literature, measurement, results, limits
 docs/CHEF_SMELLS.md            the three Chef-only smells against Terraform
 tests/                         parser, extractor, detector, oracle and runner tests
 requirements.txt               pinned dependencies
 
 repoList/excluded_repos.csv    repositories left out of the analysis, with the reason for each
-oracle/, oracle_tf/            the two hand-labelling samples (five shared smells; Terraform-specific rules)
+oracle/                        the hand-labelling sample: 446 items, 163 for the five shared smells and 283 for the Terraform-specific rules
 ```
 
 ## Data
@@ -143,21 +141,15 @@ pieces and unreadable inner archives are counted in the summary, never skipped s
 ## Validating the rules
 
 The rule counts are detections until a person has judged a sample of them. `make_oracle.py` draws
-one (163 items, with near-misses the rules did not flag), `label.html` is the page to judge
-them in, and `score_oracle.py` turns the labels into precision, recall within the candidate pool and
-corrected counts per rule set. The sample is already drawn (`oracle/`, without the excluded
-repositories); `docs/ORACLE.md` says how it was made and how to draw it again.
+one sample with two parts (446 items, without the excluded repositories): 163 items for the five shared
+smells, with near-misses the rules did not flag, and 283 items for the Terraform-specific rules, six
+repositories per rule with one flagged instance each. `oracle/label.html` is the page to judge them in,
+and `score_oracle.py` turns the labels into precision, recall within the candidate pool and corrected
+counts for the shared smells and precision per rule for the Terraform rules. The sample is already drawn
+(`oracle/`); `docs/ORACLE.md` says how it was made and how to draw it again.
 
 ```
-python scripts/score_oracle.py --oracle-dir oracle --labels labels_<name>.csv
-```
-
-The Terraform-specific rules have their own sample, `oracle_tf/` (283 items, one flagged instance per
-sampled repository, 48 rules):
-
-```
-python3 -I scripts/make_tf_oracle.py --exclude repoList/excluded_repos.csv --out-dir oracle_tf
-python3 -I scripts/score_tf_oracle.py --oracle-dir oracle_tf --labels labels_<name>.csv
+python3 -I scripts/score_oracle.py --oracle-dir oracle --labels labels_<name>.csv    # --part shared|terraform for one part
 ```
 
 ## What changed relative to the Ansible detector (SLIC-Ansible)

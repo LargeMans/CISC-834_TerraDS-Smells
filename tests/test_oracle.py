@@ -1,24 +1,34 @@
+"""Tests for the oracle: make_oracle.py builds one labelling sample with two parts (the five shared smells and
+the Terraform resource rules) and score_oracle.py scores both parts from the same label files."""
 import csv
 import importlib.util
+import io
 import json
 import re
+import sys
+import tarfile
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+sys.path.insert(0, str(SCRIPTS))
 
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
 
+runner = load("detect_resource_smells")
 make_oracle = load("make_oracle")
 score_oracle = load("score_oracle")
+from terrasmells import resource_rules as rr  # noqa: E402
+from terrasmells import tf_codebook as book  # noqa: E402
 
 FIXTURE = (
     '# TODO tighten this\n'                                      # 1  comment, flagged by all
@@ -43,7 +53,16 @@ FIXTURE = (
     '  token = "abcdef"\n'                                       # 20 secret, adapted + adapted_tf
     '}\n'
 )
-HOSTILE = '# TODO </script><script>window.__pwned = 1</script>   end\nx = 1\n'
+HOSTILE = '# TODO </script><script>window.__pwned = 1</script>   end\nx = 1\n'
+SHARED_ITEMS = 11   # the sites of FIXTURE and HOSTILE; every stratum is small enough to be judged in full
+
+DB_BAD = 'resource "aws_db_instance" "main" {\n  engine = "mysql"\n  storage_encrypted = false\n  instance_class = "db.t3.micro"\n}\n'
+DB_GOOD = 'resource "aws_db_instance" "main" {\n  storage_encrypted = true\n}\n'
+IP_ONLY = 'resource "aws_subnet" "s" {\n  map_public_ip_on_launch = true\n}\n'
+ADMIN = 'resource "aws_iam_role_policy_attachment" "a" {\n  role = "x"\n  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"\n}\n'
+EBS_ABSENT = 'resource "aws_ebs_volume" "v" { size = 1 }\n'
+TF_RULES = {"enc_rest.db_instance", "iam.admin_policy_arn"}
+SMELLS = {"secret", "http", "ip", "comment", "integrity"}
 
 
 def make_tree(tmp_path, files):
@@ -59,6 +78,46 @@ def make_tree(tmp_path, files):
 @pytest.fixture
 def tree(tmp_path):
     return make_tree(tmp_path, {"repo-terrads/1/1/a.tf": FIXTURE, "repo-terrads/2/b.tf": HOSTILE})
+
+
+def inner(members):
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        for name, data in members:
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
+
+
+def write_archive(path, repos):
+    with tarfile.open(path, "w:gz") as tar:
+        for repo_id, files in repos.items():
+            data = inner([(f"{repo_id}/{name}", text.encode()) for name, text in files.items()])
+            info = tarfile.TarInfo(f"{repo_id}.tar.gz")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+
+
+@pytest.fixture
+def world(tmp_path):
+    """A small archive run through the resource rules: the inputs of the Terraform part."""
+    repos = {str(i): {"main.tf": DB_BAD} for i in range(101, 109)}       # eight repositories with an explicit database smell
+    repos["109"] = {"main.tf": DB_BAD, "subnet.tf": IP_ONLY}              # excluded below
+    repos["110"] = {"main.tf": DB_GOOD, "subnet.tf": IP_ONLY}             # only a public-IP finding
+    repos["111"] = {"iam.tf": ADMIN, "ebs.tf": EBS_ABSENT}                # a statement-level finding and an absent default
+    archive = tmp_path / "TerraDS.tar.gz"
+    write_archive(archive, repos)
+    out = tmp_path / "tf"
+    assert runner.main(["--archive", str(archive), "--out", str(out), "--workers", "1"]) == 0
+    excluded = tmp_path / "excluded.csv"
+    excluded.write_text("REPO_ID,CLASS\n109,tutorial\n")
+    return {"archive": archive, "instances": Path(f"{out}.instances.csv"), "excluded": excluded, "dir": tmp_path}
+
+
+def rows(path):
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
 
 
 def build(root, paths_file):
@@ -87,7 +146,7 @@ def test_item_id_is_stable_across_path_layouts(tmp_path):
     assert ids[0] == ids[1] and len(ids[0]) == len(set(ids[0]))
 
 
-# --- pool and strata ----------------------------------------------------------
+# --- shared part: pool and strata ---------------------------------------------
 
 
 def stratum_of(sites, smell, line):
@@ -132,7 +191,7 @@ def test_unparsable_and_missing_files_are_counted_not_sampled(tmp_path):
     assert sites == [] and stats["parse_failed"] == 1 and stats["missing_file"] == 1 and stats["unsafe_path"] == 1
 
 
-# --- sampling -----------------------------------------------------------------
+# --- shared part: sampling ----------------------------------------------------
 
 
 def many_sites(n_flagged, n_cue):
@@ -170,13 +229,123 @@ def test_items_are_shuffled_across_strata():
     assert order != sorted(order) and [i["order"] for i in items] == list(range(1, len(items) + 1))
 
 
-# --- the page -----------------------------------------------------------------
+# --- terraform part: the codebook ----------------------------------------------
 
 
-def run_cli(tree, out_dir, *extra):
+def test_codebook_covers_every_rule_that_can_flag_an_explicit_setting():
+    ids = set(rr.RULE_IDS) | {r[0] for r in rr.IAM_RULES}
+    skipped = {i for i in ids if i.startswith(book.SKIPPED_PREFIXES)}
+    assert skipped and all(i.startswith("publicip.") for i in skipped)
+    assert book.ABSENT_ONLY <= ids
+    assert set(book.BOOK) == ids - skipped - book.ABSENT_ONLY
+    for rid, (title, definition) in book.BOOK.items():
+        assert title and definition.endswith("."), rid
+    shown = book.codebook(["enc_rest.db_instance"])["enc_rest.db_instance"]
+    assert shown["tp"] == book.TP_TAGS and shown["fp"] == book.FP_TAGS
+
+
+def test_terraform_rule_ids_do_not_collide_with_the_shared_smells():
+    assert not SMELLS & set(book.BOOK) and set(book.BOOK) <= set(make_oracle.RULE_ORDER)   # every sampled rule has a place in the order
+    assert set(make_oracle.CODEBOOK) == SMELLS
+
+
+def test_absent_only_rules_never_yield_an_insecure_status():
+    """If one of them could, it would need a codebook entry; this guards the list."""
+    from terrasmells import parse_bytes
+    samples = [DB_BAD, EBS_ABSENT, 'resource "aws_s3_bucket" "b" { acl = "public-read" }\n', 'resource "aws_vpc" "v" { cidr_block = "10.0.0.0/16" }\n',
+               'resource "aws_security_group" "g" { name = "g" }\n', 'resource "aws_cloudwatch_log_group" "l" { name = "l" }\n',
+               'resource "aws_cloudfront_distribution" "d" { enabled = true }\n', 'resource "azurerm_key_vault_secret" "s" { name = "s" }\n']
+    for text in samples:
+        parsed = parse_bytes(text.encode(), "x.tf")
+        res = rr.build_resources(parsed, "x.tf")
+        for rule_id, _, status in rr.evaluate(res, rr.Context()):
+            if rule_id in book.ABSENT_ONLY:
+                assert status != rr.INSECURE, rule_id
+
+
+# --- terraform part: pool and sample -------------------------------------------
+
+
+def test_pool_is_explicit_only_without_skipped_rules_or_excluded_repos(world):
+    excluded = make_oracle.read_excluded(world["excluded"])
+    pool, stats = make_oracle.tf_build_pool(world["instances"], excluded)
+    assert set(pool) == TF_RULES
+    assert set(pool["enc_rest.db_instance"]) == {str(i) for i in range(101, 109)}   # 109 excluded
+    assert stats["excluded_repo"] >= 1 and stats["skipped_rule"] >= 2 and stats["not_explicit"] >= 1
+    path, line, resource = pool["enc_rest.db_instance"]["101"][0]
+    assert (path, line, resource) == ("main.tf", 1, "aws_db_instance.main")
+    assert pool["iam.admin_policy_arn"]["111"][0][2] == ""
+
+
+def test_pool_without_exclusions_keeps_the_excluded_repo(world):
+    pool, _ = make_oracle.tf_build_pool(world["instances"], set())
+    assert "109" in pool["enc_rest.db_instance"]
+
+
+def test_one_site_per_repo_n_per_rule_and_census_of_small_pools(world):
+    pool, _ = make_oracle.tf_build_pool(world["instances"], make_oracle.read_excluded(world["excluded"]))
+    cands = make_oracle.tf_draw_candidates(pool, seed=7, n=3, spare=2)
+    assert [len(c) for c in cands.values()] == [5, 1]
+    db = cands["enc_rest.db_instance"]
+    assert len({c["repo_id"] for c in db}) == len(db)
+    readable = {(c["repo_id"], c["path"]) for cs in cands.values() for c in cs}
+    items, strata, short = make_oracle.tf_select_items(cands, readable, pool, 3, 7)
+    by = {s["rule"]: s for s in strata}
+    assert (by["enc_rest.db_instance"]["N"], by["enc_rest.db_instance"]["n"]) == (8, 3)
+    assert (by["iam.admin_policy_arn"]["N"], by["iam.admin_policy_arn"]["n"]) == (1, 1)   # judged in full
+    assert not short and len(items) == 4
+    assert sorted(s["order"] for s in items) == [1, 2, 3, 4]
+    assert len({s["item_id"] for s in items}) == 4
+
+
+def test_terraform_sample_is_deterministic_and_seed_dependent(world):
+    pool, _ = make_oracle.tf_build_pool(world["instances"], set())
+    draw = lambda seed: [c["repo_id"] for c in make_oracle.tf_draw_candidates(pool, seed, 3, 0)["enc_rest.db_instance"]]  # noqa: E731
+    assert draw(1) == draw(1)
+    assert any(draw(s) != draw(1) for s in range(2, 8))
+
+
+def test_first_candidates_that_can_be_read_are_used(world):
+    pool, _ = make_oracle.tf_build_pool(world["instances"], set())
+    cands = make_oracle.tf_draw_candidates(pool, 3, 2, 2)
+    db = cands["enc_rest.db_instance"]
+    readable = {(c["repo_id"], c["path"]) for c in db[1:]} | {(c["repo_id"], c["path"]) for c in cands["iam.admin_policy_arn"]}
+    items, _, short = make_oracle.tf_select_items(cands, readable, pool, 2, 3)
+    chosen = [s["repo_id"] for s in items if s["rule"] == "enc_rest.db_instance"]
+    assert sorted(chosen) == sorted(c["repo_id"] for c in db[1:3]) and not short
+
+
+# --- terraform part: sources and block view ---------------------------------------
+
+
+def test_fetch_sources_reads_only_what_is_wanted(world):
+    got = make_oracle.fetch_sources(world["archive"], {"102": {"main.tf"}, "111": {"iam.tf", "missing.tf"}})
+    assert set(got) == {("102", "main.tf"), ("111", "iam.tf")}
+    assert got[("102", "main.tf")] == DB_BAD.encode()
+
+
+def test_block_view_marks_the_resource_and_the_iam_window():
+    item = {"line": 3, "path": "main.tf", "resource": "aws_db_instance.main", "rule": "enc_rest.db_instance"}
+    text = "# top\n# more\n" + DB_BAD + "\n# after\n# after 2\n# after 3\n# after 4\n"
+    view = make_oracle.block_view(item, text.encode())
+    assert view["text"] == "aws_db_instance.main" and view["end"] == 7 and view["start"] == 1
+    assert view["lines"][2].startswith("resource") and view["lines"][-1] == "# after 2"
+    assert view["marks"] == [5]   # the storage_encrypted = false line
+    iam = make_oracle.block_view({"line": 3, "path": "a.tf", "resource": ""}, b"a\nb\n  policy_arn = \"x\"\nd\n")
+    assert iam["text"] == 'policy_arn = "x"' and iam["end"] == 3 and iam["start"] == 1
+    gone = make_oracle.block_view({"line": 99, "path": "main.tf", "resource": "aws_db_instance.main", "rule": "enc_rest.db_instance"}, DB_BAD.encode())
+    assert gone["text"] == "aws_db_instance.main" and gone["end"] == 99 and gone["marks"] == []
+
+
+# --- the combined build --------------------------------------------------------
+
+
+def run_cli(tree, world, out_dir, *extra):
+    """Build the whole oracle (three Terraform repositories per rule); later options override the defaults."""
     root, paths = tree
-    code = make_oracle.main(["--paths", str(paths), "--root", str(root), "--out-dir", str(out_dir), *extra])
-    return code
+    args = ["--paths", str(paths), "--root", str(root), "--archive", str(world["archive"]), "--instances", str(world["instances"]),
+            "--exclude", str(world["excluded"]), "--out-dir", str(out_dir), "--tf-n", "3", "--tf-spare", "2"]
+    return make_oracle.main([*args, *extra])
 
 
 def embedded(html):
@@ -184,48 +353,114 @@ def embedded(html):
     return json.loads(match.group(1))
 
 
-def test_cli_writes_files_and_a_blinded_page(tree, tmp_path):
+@pytest.fixture
+def built(tree, world, tmp_path):
     out = tmp_path / "oracle"
-    assert run_cli(tree, out) == 0
-    assert sorted(p.name for p in out.iterdir()) == ["items.csv", "label.html", "oracle-info.json", "strata.csv"]
-    html = (out / "label.html").read_text(encoding="utf-8")
+    assert run_cli(tree, world, out) == 0
+    return out
+
+
+def test_cli_writes_one_oracle_with_both_parts(built):
+    assert sorted(p.name for p in built.iterdir()) == ["items.csv", "label.html", "oracle-info.json", "strata.csv"]
+    items = rows(built / "items.csv")
+    assert len(items) == SHARED_ITEMS + 4 and [int(i["order"]) for i in items] == list(range(1, len(items) + 1))
+    assert [i["part"] for i in items] == ["shared"] * SHARED_ITEMS + ["terraform"] * 4          # shared part first
+    assert len({i["item_id"] for i in items}) == len(items)
+    assert {i["smell"] for i in items if i["part"] == "shared"} <= SMELLS
+    assert {i["smell"] for i in items if i["part"] == "terraform"} == TF_RULES
+    shared = next(i for i in items if i["part"] == "shared")
+    assert shared["stratum"] and shared["flagged_by"] is not None and shared["family"] == "" and shared["repo_instances"] == ""
+    tf = next(i for i in items if i["part"] == "terraform")
+    assert tf["stratum"] == "" and tf["family"] and tf["repo_instances"] and tf["in_paper"] == ""
+
+    strata = rows(built / "strata.csv")
+    s_rows, t_rows = ([r for r in strata if r["part"] == p] for p in ("shared", "terraform"))
+    assert sum(int(r["N"]) for r in s_rows) == SHARED_ITEMS and all(r["n"] == r["N"] for r in s_rows)
+    by = {r["smell"]: r for r in t_rows}
+    assert set(by) == TF_RULES
+    assert (by["enc_rest.db_instance"]["N"], by["enc_rest.db_instance"]["n"], by["enc_rest.db_instance"]["instances"]) == ("8", "3", "8")
+    assert (by["iam.admin_policy_arn"]["N"], by["iam.admin_policy_arn"]["n"]) == ("1", "1")   # judged in full
+    assert by["enc_rest.db_instance"]["title"] and by["enc_rest.db_instance"]["stratum"] == ""
+
+    info = json.loads((built / "oracle-info.json").read_text())
+    assert info["items"] == len(items) and info["shared"]["items"] == SHARED_ITEMS and info["terraform"]["items"] == 4
+    assert info["terraform"]["rules"] == 2 and info["terraform"]["unreadable_candidates"] == 0 and info["excluded_repos"] == 1
+    assert info["terraform"]["pool_repo_rule_pairs"] == 9 and info["shared"]["pool_sites"] == SHARED_ITEMS
+
+
+def test_page_is_blinded_and_carries_both_parts(built):
+    html = (built / "label.html").read_text(encoding="utf-8")
     data = embedded(html)
-    assert len(data["items"]) == 11
+    info = json.loads((built / "oracle-info.json").read_text())
+    assert "__ORACLE_DATA__" not in html and data["set_id"] == info["set_id"] and info["set_id"] in html
     for hidden in ("cue_only", "adapted_tf", "paper+adapted", "in_paper", "flagged_by", "stratum"):
         assert hidden not in html
-    assert set(data["items"][0]) == {"id", "smell", "repo", "path", "line", "text", "start", "lines"}
-    with open(out / "strata.csv", newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    assert sum(int(r["N"]) for r in rows) == 11 and all(r["n"] == r["N"] for r in rows)
+    assert data["heading"] == "Security smell labelling"
+    assert set(data["parts"]) == {"shared", "terraform"} and "Yes = " in data["parts"]["terraform"]["general"]
+    assert "general" not in data["parts"]["shared"] and data["parts"]["shared"]["title"] != data["parts"]["terraform"]["title"]
+    assert set(data["codebook"]) == SMELLS | TF_RULES   # only the Terraform rules that are in the sample
+
+    page = data["items"]
+    assert [i["part"] for i in page] == ["shared"] * SHARED_ITEMS + ["terraform"] * 4
+    assert [i["id"] for i in page] == [r["item_id"] for r in rows(built / "items.csv")]
+    assert set(page[0]) == {"id", "part", "smell", "repo", "path", "line", "text", "start", "lines"}
+    assert set(page[-1]) == {"id", "part", "smell", "repo", "path", "line", "end", "marks", "text", "start", "lines"}
+    db = next(i for i in page if i["smell"] == "enc_rest.db_instance")
+    assert db["text"] == "aws_db_instance.main" and db["line"] == 1 and db["end"] == 5 and db["lines"][0].startswith("resource")
+    assert db["marks"] == [3] and "storage_encrypted = false" in db["lines"][2]
 
 
-def test_untrusted_file_text_cannot_break_out_of_the_page(tree, tmp_path):
-    out = tmp_path / "oracle"
-    run_cli(tree, out)
-    html = (out / "label.html").read_text(encoding="utf-8")
+def test_untrusted_file_text_cannot_break_out_of_the_page(built):
+    html = (built / "label.html").read_text(encoding="utf-8")
     assert "<script>window.__pwned" not in html and "</script><script>" not in html
-    assert " " not in html
+    assert "\u2028" not in html and "\u2029" not in html   # raw line separators would end a JS string early
     hostile = [i for i in embedded(html)["items"] if i["path"] == "b.tf"]
     assert hostile and "</script><script>window.__pwned = 1</script>" in hostile[0]["text"] + "".join(hostile[0]["lines"])
 
 
-def test_exclusion_list_leaves_a_repository_out_of_the_pool(tree, tmp_path):
+def test_build_is_deterministic_and_seed_dependent(tree, world, built, tmp_path):
+    again = tmp_path / "again"
+    assert run_cli(tree, world, again) == 0
+    for name in ("items.csv", "strata.csv"):
+        assert (again / name).read_text() == (built / name).read_text()
+    assert embedded((again / "label.html").read_text())["set_id"] == embedded((built / "label.html").read_text())["set_id"]
+    other = tmp_path / "other"
+    assert run_cli(tree, world, other, "--seed", "7") == 0
+    assert {r["item_id"] for r in rows(other / "items.csv") if r["part"] == "terraform"} != \
+        {r["item_id"] for r in rows(built / "items.csv") if r["part"] == "terraform"}
+
+
+def test_exclusion_list_applies_to_both_parts(tree, world, tmp_path):
     root, paths = tree
-    excl = tmp_path / "excluded.csv"
-    excl.write_text("REPO_ID,FULL_NAME,CLASS,SOURCE,REASON,EVIDENCE\n2,x/y,tutorial,metadata,workshop,x\n")
-    out = tmp_path / "oracle"
-    assert run_cli(tree, out, "--exclude", str(excl)) == 0
-    items = embedded((out / "label.html").read_text(encoding="utf-8"))["items"]
-    assert items and {i["repo"] for i in items} == {"1"}
+    excl = tmp_path / "excluded2.csv"
+    excl.write_text("REPO_ID,FULL_NAME,CLASS,SOURCE,REASON,EVIDENCE\n2,x/y,tutorial,metadata,workshop,x\n109,x/z,vulnerable,metadata,intended,x\n"
+                    "101,x/w,tutorial,metadata,workshop,x\n")
+    out = tmp_path / "o2"
+    assert run_cli(tree, world, out, "--exclude", str(excl)) == 0
+    items = rows(out / "items.csv")
+    assert {i["repo_id"] for i in items if i["part"] == "shared"} == {"1"} and "2" not in {i["repo_id"] for i in items}
+    assert "101" not in {i["repo_id"] for i in items}
     info = json.loads((out / "oracle-info.json").read_text())
-    assert info["files"]["excluded_repo"] == 1 and info["exclusion_list"] == str(excl)
-    assert make_oracle.main(["--paths", str(paths), "--root", str(root), "--exclude", str(tmp_path / "none.csv")]) == 2
+    assert info["shared"]["files"]["excluded_repo"] == 1 and info["exclusion_list"] == str(excl) and info["excluded_repos"] == 3
+    assert info["terraform"]["pool_repo_rule_pairs"] == 8   # seven database repositories and the policy attachment
+    assert make_oracle.main(["--paths", str(paths), "--root", str(root), "--archive", str(world["archive"]),
+                             "--instances", str(world["instances"]), "--exclude", str(tmp_path / "none.csv")]) == 2
 
 
-def test_cli_errors(tmp_path):
+def test_cli_errors(tree, world, tmp_path, capsys):
+    out = tmp_path / "o"
     assert make_oracle.main(["--paths", str(tmp_path / "nope.txt")]) == 2
-    root, paths = make_tree(tmp_path, {"repo-terrads/1/x.tf": 'x = 1\n'})
-    assert make_oracle.main(["--paths", str(paths), "--root", str(root), "--out-dir", str(tmp_path / "o")]) == 1  # no sites
+    assert run_cli(tree, world, out, "--archive", str(tmp_path / "nope.tar.gz")) == 2
+    assert run_cli(tree, world, out, "--instances", str(tmp_path / "nope.csv")) == 2
+    assert run_cli(tree, world, out, "--tf-n", "0") == 2
+    assert "error" in capsys.readouterr().err and not out.exists()
+    # nothing to sample in one part is an error, not an empty oracle
+    nothing = make_tree(tmp_path / "n", {"repo-terrads/1/x.tf": 'x = 1\n'})
+    assert run_cli(nothing, world, out) == 1
+    everything = tmp_path / "everything.csv"
+    everything.write_text("REPO_ID\n" + "\n".join(str(i) for i in range(101, 112)) + "\n")
+    assert run_cli(tree, world, out, "--exclude", str(everything)) == 1
+    assert not out.exists()
 
 
 # --- agreement ----------------------------------------------------------------
@@ -252,7 +487,7 @@ def test_combine_agreement_disagreement_and_adjudication():
     assert final["b"]["verdict"] == "UNSURE" and info["disagreed_unresolved"] == 1
 
 
-# --- estimation ---------------------------------------------------------------
+# --- estimation: shared smells ---------------------------------------------------
 
 PROFILES = ["paper", "adapted"]
 
@@ -327,89 +562,159 @@ def test_variant_recodes_tagged_true_positives():
     assert (t["TP"], t["FP"]) == (1, 1)
 
 
-# --- end to end ---------------------------------------------------------------
+# --- estimation: terraform rules ---------------------------------------------------
 
 
-def label_all(path, items, verdict="TP", rater="r"):
+def rule_stratum(rule, N, n, family="F"):
+    return {"rule": rule, "family": family, "title": rule, "N": N, "n": n}
+
+
+def test_rule_precision_is_scaled_to_the_pool_and_pooled_by_family():
+    strata = [rule_stratum("a", 100, 10), rule_stratum("b", 4, 4), rule_stratum("c", 10, 10, "G")]
+    tally = {"a": Counter(TP=8, FP=2), "b": Counter(TP=1, FP=3), "c": Counter(TP=10)}
+    res = score_oracle.tf_score(strata, tally, draws=500, seed=3)
+    a, b = res[("rule", "a")], res[("rule", "b")]
+    assert a["precision"] == pytest.approx(0.8) and a["lo"] < 0.8 < a["hi"]
+    assert (b["precision"], b["lo"], b["hi"]) == (0.25, 0.25, 0.25)       # judged in full: no sampling error
+    fam = res[("family", "F")]
+    assert fam["N"] == 104 and fam["est_true"] == pytest.approx(81) and fam["precision"] == pytest.approx(81 / 104)
+    assert res[("all", "ALL")]["N"] == 114 and res[("all", "ALL")]["est_true"] == pytest.approx(91)
+    assert score_oracle.tf_score(strata, tally, draws=500, seed=3)[("rule", "a")]["lo"] == a["lo"]   # same seed, same interval
+
+
+def test_rule_without_any_judgement_is_an_error():
+    with pytest.raises(ValueError, match="no TP/FP labels"):
+        score_oracle.tf_score([rule_stratum("a", 20, 5)], {"a": Counter(UNSURE=5)}, draws=10)
+
+
+# --- end to end: scoring -------------------------------------------------------------
+
+
+def label_all(path, items, verdict="TP", rater="r", tf_tag=""):
+    """Label every given item the same way (items.csv rows); ip sites get a direction, rules the tag ``tf_tag``."""
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["item_id", "rater", "verdict", "tag", "notes", "timestamp"])
         for it in items:
-            w.writerow([it["item_id"], rater, verdict, "ingress" if it["smell"] == "ip" else "", "", ""])
+            tag = "ingress" if it["smell"] == "ip" else (tf_tag if it["part"] == "terraform" else "")
+            w.writerow([it["item_id"], rater, verdict, tag, "", ""])
 
 
 def read_items(out):
-    with open(out / "items.csv", newline="") as fh:
-        return list(csv.DictReader(fh))
+    return rows(out / "items.csv")
 
 
-def test_score_cli_end_to_end(tree, tmp_path, capsys):
-    out = tmp_path / "oracle"
-    run_cli(tree, out)
-    items = read_items(out)
-    label_all(tmp_path / "l.csv", items)
-    assert score_oracle.main(["--oracle-dir", str(out), "--labels", str(tmp_path / "l.csv"),
-                              "--out-csv", str(tmp_path / "res.csv"), "--draws", "50"]) == 0
+def only(items, part):
+    return [i for i in items if i["part"] == part]
+
+
+def test_score_cli_end_to_end_scores_both_parts(built, tmp_path, capsys):
+    items = read_items(built)
+    labels = tmp_path / "l.csv"
+    verdicts = {i["item_id"]: ("TP" if i["part"] == "shared" or i["smell"] == "iam.admin_policy_arn" or n % 2 == 0 else "FP")
+                for n, i in enumerate(items)}
+    with open(labels, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["item_id", "rater", "verdict", "tag", "notes", "timestamp"])
+        for i in items:
+            w.writerow([i["item_id"], "r", verdicts[i["item_id"]], "ingress" if i["smell"] == "ip" else "", "", ""])
+    res = tmp_path / "res"
+    assert score_oracle.main(["--oracle-dir", str(built), "--labels", str(labels), "--out-dir", str(res), "--draws", "50"]) == 0
     printed = capsys.readouterr().out
-    assert "As labelled" in printed and "Variant: ip ingress/bind/other only" in printed
-    with open(tmp_path / "res.csv", newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    everything = [r for r in rows if r["variant"] == "as labelled" and r["smell"] == "ALL" and r["rule_set"] == "adapted"]
+    assert "=== Shared smells ===" in printed and "=== Terraform rules ===" in printed
+    assert "As labelled" in printed and "Variant, for reference only: ip ingress/bind/other only" in printed
+    assert f"items in sample: {len(items)} (shared {SHARED_ITEMS}, terraform 4)" in printed and "ALL RULES" in printed
+    assert sorted(p.name for p in res.iterdir()) == ["results_shared.csv", "results_terraform.csv"]
+
+    shared = rows(res / "results_shared.csv")
+    everything = [r for r in shared if r["variant"] == "as labelled" and r["smell"] == "ALL" and r["rule_set"] == "adapted"]
     assert everything and float(everything[0]["precision"]) == pytest.approx(1.0)
-    # every site was judged true: the adapted set flags 6 of the 11 sites, so recall is 6/11
+    # every shared site was judged true: the adapted set flags 6 of the 11 sites, so recall is 6/11
     assert float(everything[0]["recall"]) == pytest.approx(6 / 11)
 
+    tf = {(r["kind"], r["scope"]): r for r in rows(res / "results_terraform.csv")}
+    iam = tf[("rule", "iam.admin_policy_arn")]
+    assert (iam["N"], iam["n"], iam["tp"], iam["fp"]) == ("1", "1", "1", "0")
+    assert float(iam["precision"]) == 1.0 and float(iam["lo"]) == 1.0 and float(iam["hi"]) == 1.0   # judged in full
+    db_items = [i for i in only(items, "terraform") if i["smell"] == "enc_rest.db_instance"]
+    tp = sum(verdicts[i["item_id"]] == "TP" for i in db_items)
+    db = tf[("rule", "enc_rest.db_instance")]
+    assert (db["N"], db["n"], db["tp"], db["fp"]) == ("8", "3", str(tp), str(3 - tp))
+    assert float(db["precision"]) == pytest.approx(tp / 3)      # 8 pairs, 3 judged, the rest assumed at the sample rate
+    assert float(db["lo"]) <= float(db["precision"]) <= float(db["hi"]) and float(db["lo"]) < float(db["hi"])
+    allr = tf[("all", "ALL")]
+    assert allr["N"] == "9" and float(allr["precision"]) == pytest.approx((tp / 3 * 8 + 1) / 9)
 
-def test_score_cli_refuses_unlabelled_and_foreign_labels(tree, tmp_path, capsys):
-    out = tmp_path / "oracle"
-    run_cli(tree, out)
-    items = read_items(out)
+
+def test_part_option_scores_one_part_and_ignores_the_other_parts_labels(built, tmp_path, capsys):
+    items = read_items(built)
+    shared_only = tmp_path / "shared.csv"
+    label_all(shared_only, only(items, "shared"))
+    args = ["--oracle-dir", str(built), "--draws", "20", "--no-strata"]
+    # the Terraform items have no label: scoring both parts is refused and says which part is short
+    assert score_oracle.main([*args, "--labels", str(shared_only)]) == 2
+    assert "terraform 4" in capsys.readouterr().err
+    assert score_oracle.main([*args, "--labels", str(shared_only), "--part", "shared"]) == 0
+    printed = capsys.readouterr().out
+    assert "=== Shared smells ===" in printed and "Terraform rules" not in printed
+    # allowed to be partial, a part without labels is skipped with a note
+    assert score_oracle.main([*args, "--labels", str(shared_only), "--allow-partial"]) == 0
+    printed = capsys.readouterr().out
+    assert "no labels for the terraform part" in printed and "=== Shared smells ===" in printed
+    both = tmp_path / "both.csv"
+    label_all(both, items)
+    assert score_oracle.main([*args, "--labels", str(both), "--part", "terraform"]) == 0
+    printed = capsys.readouterr().out
+    assert f"items in sample: 4 (terraform 4)" in printed and "=== Shared smells ===" not in printed and "=== Terraform rules ===" in printed
+
+
+def test_score_cli_refuses_unlabelled_and_foreign_labels(built, tmp_path, capsys):
+    items = read_items(built)
     # the two comment sites share a stratum, so leaving one out still leaves every stratum judged
     shared = [i for i in items if i["smell"] == "comment" and i["stratum"] == "paper+adapted+adapted_tf"]
     assert len(shared) == 2
     part = tmp_path / "part.csv"
     label_all(part, [i for i in items if i is not shared[0]])
-    args = ["--oracle-dir", str(out), "--labels", str(part), "--draws", "20"]
-    assert score_oracle.main(args) == 2 and "no label" in capsys.readouterr().err
+    args = ["--oracle-dir", str(built), "--labels", str(part), "--draws", "20"]
+    assert score_oracle.main(args) == 2 and "without a label" in capsys.readouterr().err
     assert score_oracle.main(args + ["--allow-partial"]) == 0
     # a stratum with nothing judged cannot be estimated, even with --allow-partial
     label_all(part, [i for i in items if i["smell"] != "ip"])
-    assert score_oracle.main(["--oracle-dir", str(out), "--labels", str(part), "--allow-partial"]) == 2
+    assert score_oracle.main(["--oracle-dir", str(built), "--labels", str(part), "--allow-partial"]) == 2
     assert "no TP/FP labels" in capsys.readouterr().err
     foreign = tmp_path / "foreign.csv"
     foreign.write_text("item_id,rater,verdict,tag,notes,timestamp\nffffffffff,r,TP,,,\n")
-    assert score_oracle.main(["--oracle-dir", str(out), "--labels", str(foreign)]) == 2
+    assert score_oracle.main(["--oracle-dir", str(built), "--labels", str(foreign)]) == 2
     assert "different sample" in capsys.readouterr().err
+    assert score_oracle.main(["--oracle-dir", str(built), "--labels", str(part), str(part), str(part)]) == 2
+    assert score_oracle.main(["--oracle-dir", str(tmp_path / "missing"), "--labels", str(part)]) == 2
 
 
-def test_score_cli_two_raters_reports_kappa_and_disagreements(tree, tmp_path, capsys):
-    out = tmp_path / "oracle"
-    run_cli(tree, out)
-    items = read_items(out)
-    label_all(tmp_path / "a.csv", items, "TP", "a")
+def test_score_cli_two_raters_reports_kappa_tags_and_disagreements(built, tmp_path, capsys):
+    items = read_items(built)
+    label_all(tmp_path / "a.csv", items, "TP", "a", tf_tag="plain")
     label_all(tmp_path / "b.csv", items, "TP", "b")
     shared = next(n for n, i in enumerate(items) if i["smell"] == "comment" and i["stratum"] == "paper+adapted+adapted_tf")
-    rows = list(csv.reader(open(tmp_path / "b.csv", newline="")))
-    rows[shared + 1][2] = "FP"  # rater b disagrees on one item (row 0 is the header)
+    lines = list(csv.reader(open(tmp_path / "b.csv", newline="")))
+    lines[shared + 1][2] = "FP"  # rater b disagrees on one item (row 0 is the header)
     with open(tmp_path / "b.csv", "w", newline="") as fh:
-        csv.writer(fh).writerows(rows)
-    code = score_oracle.main(["--oracle-dir", str(out), "--labels", str(tmp_path / "a.csv"), str(tmp_path / "b.csv"),
+        csv.writer(fh).writerows(lines)
+    code = score_oracle.main(["--oracle-dir", str(built), "--labels", str(tmp_path / "a.csv"), str(tmp_path / "b.csv"),
                               "--disagreements", str(tmp_path / "dis.csv"), "--draws", "20", "--no-strata"])
     printed = capsys.readouterr().out
     assert code == 0 and "Cohen's kappa" in printed and "wrote 1 disagreements" in printed
-    assert "disagreed_unresolved=1" in printed
-    with open(tmp_path / "dis.csv", newline="") as fh:
-        assert len(list(csv.DictReader(fh))) == 1
+    assert "disagreed_unresolved=1" in printed and "Yes: plain" in printed
+    assert len(rows(tmp_path / "dis.csv")) == 1
 
 
 # --- the page in a real browser -------------------------------------------------
 
 
 @pytest.fixture
-def browser_page(tree, tmp_path):
+def browser_page(tree, world, tmp_path):
     sync_api = pytest.importorskip("playwright.sync_api")
     out = tmp_path / "oracle"
-    run_cli(tree, out)
+    run_cli(tree, world, out)
     with sync_api.sync_playwright() as p:
         try:
             browser = p.chromium.launch()
@@ -434,15 +739,32 @@ def test_page_labels_exports_and_does_not_run_file_text(browser_page, tmp_path):
     for key in ("1", "2", "3"):
         page.keyboard.press(key)
         page.keyboard.press("ArrowRight")
-    assert page.inner_text("#count").startswith("3 of 11")
+    assert page.inner_text("#count").startswith(f"3 of {len(items)}")
     with page.expect_download() as dl:
         page.click("#export")
     saved = tmp_path / "labels.csv"
     dl.value.save_as(str(saved))
-    with open(saved, newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    assert [r["verdict"] for r in rows] == ["TP", "FP", "UNSURE"]
-    assert [r["item_id"] for r in rows] == [i["id"] for i in items[:3]] and {r["rater"] for r in rows} == {"tester"}
+    got = rows(saved)
+    assert [r["verdict"] for r in got] == ["TP", "FP", "UNSURE"]
+    assert [r["item_id"] for r in got] == [i["id"] for i in items[:3]] and {r["rater"] for r in got} == {"tester"}
+    assert errors == []
+
+
+def test_page_names_the_part_and_shows_the_rule_instructions_on_terraform_items(browser_page):
+    page, errors, out = browser_page
+    items = embedded((out / "label.html").read_text(encoding="utf-8"))["items"]
+    first_tf = next(n for n, i in enumerate(items) if i["part"] == "terraform")
+    assert first_tf == SHARED_ITEMS
+    page.fill("#rater", "t")
+    page.press("#rater", "Enter")
+    eyebrow = page.locator(".eyebrow").first   # the page upper-cases it with CSS, so read the text, not the rendering
+    assert eyebrow.text_content().startswith("Shared smells") and f"Item 1 of {len(items)}" in eyebrow.text_content()
+    how = page.locator("summary", has_text="How to answer")   # the general instructions, shown for the Terraform part only
+    assert how.count() == 0
+    for _ in range(first_tf):
+        page.keyboard.press("ArrowRight")
+    assert eyebrow.text_content().startswith("Terraform rules") and f"Item {first_tf + 1} of {len(items)}" in eyebrow.text_content()
+    assert how.count() == 1 and "Yes = " in page.locator("details", has=how).text_content()
     assert errors == []
 
 
