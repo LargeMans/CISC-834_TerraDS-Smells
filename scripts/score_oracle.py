@@ -30,7 +30,8 @@ from pathlib import Path
 
 SMELL_ORDER = ["secret", "http", "ip", "comment", "integrity"]
 VERDICTS = ("TP", "FP", "UNSURE")
-# variants answer the open questions without relabelling: (smell, tags that turn a TP into a FP)
+# sensitivity variants, printed beside the headline (which counts placeholders and every direction, as the
+# original study does): (smell, tags that turn a TP into a FP)
 VARIANTS = {
     "ip ingress/bind/other only": ("ip", {"egress", "route"}),
     "secret without placeholders": ("secret", {"placeholder"}),

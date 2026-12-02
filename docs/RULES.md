@@ -71,7 +71,7 @@ Running both on the same files shows how much the definitions matter, so `paper`
   exists for YAML nesting.
 - **Value:** literal string or heredoc, non-empty. Empty strings are not counted here (empty
   password is out of scope). Numbers and booleans are not counted.
-- **Open:** placeholders such as `changeme` are counted (the original does); the value class is
+- **Decided (2026-12-02):** placeholders such as `changeme` are counted, as the original does; the value class is
   recorded so analysis can split them out.
 - **Data limit:** the dataset dropped `.tfvars`, so secrets kept there cannot be seen.
 
@@ -100,7 +100,7 @@ Running both on the same files shows how much the definitions matter, so `paper`
   `(?<![\d.])0\.0\.0\.0(?!\d)`. A plain substring test would flag `10.0.0.0/16`, a normal VPC
   CIDR, which contains `0.0.0.0`.
 - **Not copied:** `0x0y0z0` matching.
-- **Direction:** every occurrence counts, because the rule has no notion of direction. The
+- **Direction:** every occurrence counts (decided 2026-12-02), because the rule has no notion of direction. The
   enclosing block (`ingress`, `egress`, other) is recorded so results can be split later.
 - **Open:** IPv6 `::/0` is not in the original and is not counted.
 

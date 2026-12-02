@@ -54,7 +54,8 @@ CODEBOOK = {
         "definition": (
             "A password, login/user name, token, API or secret key, or private key is written into the code "
             "as a literal value (a quoted string, not a variable, reference or function call). Obvious dummy "
-            "values (changeme, password, xxx) still count: tag them placeholder. Not a smell: an empty value; "
+            "values (changeme, password, xxx) still count, as in the original study: tag them placeholder. Not a "
+            "smell: an empty value; "
             "a reference such as var.x or data.x; a name, ID or path that is not a credential (owner, "
             "key = \"terraform.tfstate\", a policy name, a length)."),
         "tp": ["username", "password", "token-or-key", "placeholder"],
@@ -75,8 +76,9 @@ CODEBOOK = {
         "definition": (
             "The all-addresses value (0.0.0.0, 0.0.0.0/0, ::/0, or a bare wildcard source such as * or any) "
             "opens access to, or binds on, every address. Tag where it is used: ingress, egress, route, bind "
-            "or other. A direction tag is required when you answer yes. Not a smell: part of a longer "
-            "address, or a mention in text."),
+            "or other. Every occurrence counts, as in the original study: whichever way it points, in an egress "
+            "rule or a route, and in test or example code. The direction tag is required when you answer yes; "
+            "it only records where it is used. Not a smell: part of a longer address, or a mention in text."),
         "tp": ["ingress", "egress", "route", "bind", "other"],
         "fp": ["not-an-address", "other"],
     },

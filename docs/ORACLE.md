@@ -18,8 +18,9 @@ themselves are no longer in the tree: they are in commit `8c32b33` and earlier, 
 - **Recall**, relative to a pool (see Limits), and a **corrected count** of real smells, so density
   can be reported as "estimated real smells per KLOC" next to the raw detections.
 - Which of the open choices in `docs/RULES.md` matter: the Terraform credential names
-  (`access_key`, `secret_key`, `api_key`, `private_key`), placeholder values, ingress versus egress
-  `0.0.0.0`, and the paper's definitions versus the adapted ones.
+  (`access_key`, `secret_key`, `api_key`, `private_key`) and the paper's definitions versus the adapted
+  ones. Two choices are settled (2026-12-02), to keep the results comparable with the original study:
+  placeholder values count as hard-coded secrets, and `0.0.0.0` counts as a smell in every direction.
 
 ## Three rule sets, one pool
 
@@ -61,7 +62,8 @@ whether a rule would fire.
 
 **Hard-coded secret.** A password, login/user name, token, API or secret key, or private key is
 written into the code as a literal value (a quoted string, not a variable, reference or function
-call). Obvious dummy values (`changeme`, `password`, `xxx`) still count: tag them `placeholder`.
+call). Obvious dummy values (`changeme`, `password`, `xxx`) still count, as in the original study: tag
+them `placeholder`.
 Not a smell: an empty value; a reference such as `var.x` or `data.x`; a name, ID or path that is not a
 credential (`owner`, `key = "terraform.tfstate"`, a policy name, a length).
 Tags, yes: `username`, `password`, `token-or-key`, `placeholder`. No: `not-a-credential`,
@@ -75,8 +77,10 @@ Tags, yes: `external`, `loopback`, `metadata-endpoint`, `listener-protocol`. No:
 `docs-or-description`, `xml-namespace`, `redirect-to-https`, `not-a-request`.
 
 **Unrestricted address.** The all-addresses value (`0.0.0.0`, `0.0.0.0/0`, `::/0`, or a bare wildcard
-source such as `*` or `any`) opens access to, or binds on, every address. A direction tag is
-**required** when the answer is yes. Not a smell: part of a longer address, or a mention in text.
+source such as `*` or `any`) opens access to, or binds on, every address. Every occurrence counts, as
+in the original study: whichever way it points, in an egress rule or a route, and in test or example
+code. A direction tag is **required** when the answer is yes; it only records where the value is used.
+Not a smell: part of a longer address, or a mention in text.
 Tags, yes: `ingress`, `egress`, `route`, `bind`, `other`. No: `not-an-address`, `other`.
 
 **Suspicious comment.** A comment that admits unfinished, broken or hacky code: TODO, FIXME, a bug
@@ -135,9 +139,10 @@ Intervals are 95% posterior intervals (2,000 draws, seed 834): each sampled `p_h
 Beta(tp + ½, fp + ½), which does not collapse to a point when a stratum is all yes or all no. A
 stratum judged in full has no spread. The `ALL` rows add the five smells, matching `TOTAL`.
 
-Two variants are printed without relabelling: **ip ingress/bind/other only** (egress and route
-answered yes are recoded to no) and **secret without placeholders**. They show how much the open
-choices in `docs/RULES.md` move the numbers.
+The headline counts placeholders and every direction. Two variants are printed beside it for
+reference, without relabelling: **ip ingress/bind/other only** (egress and route answered yes are
+recoded to no) and **secret without placeholders**. They show how much the two settled choices move the
+numbers; neither is the result.
 
 ## Limits
 
