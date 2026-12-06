@@ -1,9 +1,9 @@
 # Hand-labelled sample (the oracle)
 
-Status: **sample built and tooling implemented; labelling not done yet.** Until a person has judged the
-sample, the rule counts in `docs/RULES.md` and `docs/TERRAFORM_SMELLS.md` are detections, not validated
-results: nobody knows yet how many are real smells (precision), or, for the five shared smells, how
-many real smells the rules miss (recall).
+Status: **labelled by one rater and scored (2026-12-06); see "Results" below.** The rule counts in
+`docs/RULES.md`, `docs/TERRAFORM_SMELLS.md` and `docs/FULL_RUN.md` are detections. This sample measures how
+many of them are real smells (precision) and, for the five shared smells, how many real smells the rules miss
+(recall within a pool), from a single rater and a small sample.
 
 There is one oracle, `oracle/`: **446 items, set `11a9c96e`**, built by `scripts/make_oracle.py`, labelled
 on one page (`label.html`) and scored by `scripts/score_oracle.py`. It has two parts, drawn differently
@@ -202,11 +202,75 @@ judged no (Unsure left out): `p = tp / (tp + fp)`, the rule is right in about
 `T = tp + (N − tp − fp) · p` of its `N` repositories, and precision = `T / N`. Family and overall rows pool
 the rules by repository–rule pair. The output also lists how often each tag was used per rule.
 
-**Intervals** are 95% posterior intervals (2,000 draws, seed 834): each sampled `p` is drawn from
-Beta(tp + ½, fp + ½), which does not collapse to a point when everything judged is yes or no. A stratum
-or rule judged in full has no spread.
+**Intervals** are 95%. For the shared smells and for each single Terraform rule they are posterior intervals
+(2,000 draws, seed 834): each sampled `p` is drawn from Beta(tp + ½, fp + ½), which does not collapse to a point
+when everything judged is yes or no, and the interval is widened if need be to contain the estimate itself (it
+sits on the edge when every judged item agrees). A stratum or rule judged in full has no spread.
+
+The Terraform **family and overall** rows use a design-based interval instead. Drawing every rule from the same
+weak prior pulls each rule towards 93% when six repositories were judged, and a pool of 48 rules inherits the
+pull: the first scoring printed 99.1% with an interval of 87–96%, which excluded its own estimate. The pool is a
+stratified sample (rule = stratum), so the variance of the estimated number of right repositories is
+Σ N_r² (1 − m_r/N_r) q_r (1 − q_r) / m_r, with m_r judged repositories in rule r and q_r = (tp_r + ½)/(m_r + 1)
+(so a rule with no failures still contributes spread). The Wilson interval is taken at the effective sample size
+n_eff = q (1 − q) / (variance of the pooled rate), where q is the pooled smoothed rate; it always contains the
+pooled estimate, also when every judged repository is yes, and a pool of rules all judged in full has none. In a
+simulation with the real rule sizes and six repositories judged per rule, the overall interval contained the true
+pooled precision 95% of the time when every rule was 95–99% precise, and about 91–93% of the time when many rules were
+much weaker (70–85%), so it is slightly narrow in that regime.
+
+## Results
+
+One rater (LC) labelled all 446 items (export timestamps 2026-12-02 to 2026-12-06 UTC): 399 yes, 47 no, no unsure. The labels are
+`oracle/labels_LC.csv` (as exported from `label.html`) and the scores are in `oracle/results/`
+(`results_shared.csv`, `results_terraform.csv`, and `scores.txt`, the printed output with the per-stratum table):
+
+```
+python3 -I scripts/score_oracle.py --oracle-dir oracle --labels oracle/labels_LC.csv --out-dir oracle/results > oracle/results/scores.txt
+```
+
+Eighteen items were marked yes by rule before labelling, following the decisions of 2026-12-02 (every hard-coded
+password counts, every `0.0.0.0` counts): 4 passwords and 14 `0.0.0.0/0` items. The rater kept all of them. For those
+cases the result records the decision, not an independent check that the rule is right.
+
+**Shared smells, `adapted` rule set** (pilot pool, 95% interval; recall is within the pool, see Limits):
+
+| Smell | Precision | Recall |
+|---|---:|---:|
+| Hard-coded secret | 81.6% (61–91) | 71.0% (57–84) |
+| Use of HTTP without TLS | 50.0% (21–77) | 96.4% (56–97) |
+| Unrestricted address | 100% (84–100) | 64.8% (60–71) |
+| Suspicious comment | 75.0% (53–89) | 79.3% (73–84) |
+| No integrity check | 67.3% (52–78) | 66.3% (60–71) |
+| **All five** | **87.1% (76–90)** | **68.9% (64–73)** |
+
+`paper` is tighter and misses more: 92.4% precision and 54.7% recall over all five. The two reference variants in
+`scores.txt` show what the settled choices are worth: counting only ingress, bind and other directions takes the
+unrestricted-address precision from 100% to 50%, and not counting placeholders takes the secret precision from
+81.6% to 67.9%.
+
+**Terraform rules.** 282 of the 283 judged repository–rule pairs are yes; the one no is `iam.admin_policy_arn`
+(`wrong-resource`). Pooled over the 17,039 repository–rule pairs, weighted by pool size, precision is 99.1%
+(94–100); the unweighted 282 of 283 has an exact 95% interval of 98.1–100%. Of the 282 yes answers, 41 (14.5%) were
+tagged `deliberate` or `non-production`. Per-rule intervals are wide (a rule at 6 of 6 has a lower bound of 65–80% for most rules).
+
+Read these before quoting a number:
+
+- **Secret recall rests on four answers.** The only cue-only secret sites answered yes are `secret_name`,
+  `vm1b_private_ip`, `default = 540s` and `secret_suffix = state`. Each stands for 35 sites (12 judged of 422), and
+  together they are 24% of the estimated true secrets in the pool. If those four were no, the adapted recall would
+  be 94% instead of 71% (97% instead of 74% for `adapted_tf`); precision does not change.
+- **Unrestricted-address recall is low because of `::/0` and bare `*`.** 11 of the 12 cue-only items were answered
+  yes, and no rule set flags them.
+- **One rater.** There is no agreement figure; a few answers differ between similar items (for example
+  `private_key_extension` is no while `private_key_path` is yes, and some tags look swapped). The labels were not
+  changed after being flagged.
 
 ## Limits
+
+Both parts:
+
+- **One rater.** The labels are a single person's judgement, with no second rater and so no kappa.
 
 Shared smells:
 

@@ -140,13 +140,15 @@ pieces and unreadable inner archives are counted in the summary, never skipped s
 
 ## Validating the rules
 
-The rule counts are detections until a person has judged a sample of them. `make_oracle.py` draws
+The rule counts are detections; a person has judged a sample of them (one rater, scored 2026-12-06: about 87% precision
+over the five shared smells, 99% over the Terraform rules, `docs/ORACLE.md`). `make_oracle.py` draws
 one sample with two parts (446 items, without the excluded repositories): 163 items for the five shared
 smells, with near-misses the rules did not flag, and 283 items for the Terraform-specific rules, six
 repositories per rule with one flagged instance each. `oracle/label.html` is the page to judge them in,
 and `score_oracle.py` turns the labels into precision, recall within the candidate pool and corrected
 counts for the shared smells and precision per rule for the Terraform rules. The sample is already drawn
-(`oracle/`); `docs/ORACLE.md` says how it was made and how to draw it again.
+and labelled (`oracle/`, labels in `oracle/labels_LC.csv`, scores in `oracle/results/`); `docs/ORACLE.md` says how it
+was made and how to draw it again.
 
 ```
 python3 -I scripts/score_oracle.py --oracle-dir oracle --labels labels_<name>.csv    # --part shared|terraform for one part
