@@ -27,6 +27,8 @@ docs/ORACLE.md                 codebook, labelling steps, estimators, limits
 baselines/                     the Ansible and Chef occurrence tables of the original paper, with how they were checked
 scripts/rq1_density.py         RQ1: full-run densities corrected with the oracle's precisions, beside the baselines
 docs/RQ1.md                    RQ1 answer, tables, checks, limits
+scripts/all_smells_table.py    one table of every smell (shared and Terraform-specific) from the two whole-dataset runs
+docs/ALL_SMELLS.md             that table, how to read it, and the check that the stored runs are current
 scripts/detect_archive.py      whole-dataset run straight from TerraDS.tar.gz (parallel, resumable)
 terrasmells/resource_rules.py  54 resource-level rules for Terraform-specific smells (encryption, public access, logging, ...)
 scripts/detect_resource_smells.py  whole-dataset run of those rules (parallel, resumable)
@@ -132,6 +134,7 @@ python scripts/smell_statistics.py smellsList/full_adapted.csv --exclude repoLis
 python scripts/smell_statistics.py smellsList/full_adapted.noscript.csv   # script text left out
 python3 -I scripts/shared_smell_report.py --prefix smellsList/full --exclude repoList/excluded_repos.csv   # docs/FULL_RUN.md
 python3 -I scripts/rq1_density.py --prefix smellsList/full --exclude repoList/excluded_repos.csv --labels oracle/labels_LC.csv   # docs/RQ1.md
+python3 -I scripts/all_smells_table.py --exclude repoList/excluded_repos.csv --labels oracle/labels_LC.csv   # docs/ALL_SMELLS.md
 ```
 
 Output files per rule set (`paper`, `adapted`): `full_<set>.csv`, `full_<set>.noscript.csv`,
