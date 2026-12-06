@@ -4,9 +4,9 @@ Security-smell detection for Terraform, replicating *Security Smells in Ansible 
 Chef Scripts* (Rahman et al.) on the TerraDS dataset (CISC-834).
 
 **Status:** parser, the five shared smell rules and the Terraform-specific rules, both run over the whole
-dataset with deliberately vulnerable and tutorial repositories left out, and the tooling for two
-hand-labelled validation samples. The hand labelling, the comparison with the Ansible and Chef baselines
-and the repository-metadata analysis come next.
+dataset with deliberately vulnerable and tutorial repositories left out, the hand-labelled validation samples
+(scored) and RQ1, the comparison of the shared smells with the Ansible and Chef baselines (`docs/RQ1.md`). The
+repository-metadata analysis (RQ3) comes next.
 
 ## Layout
 
@@ -24,6 +24,9 @@ terrasmells/cues.py            loose near-miss candidates, for measuring what th
 scripts/make_oracle.py         the hand-labelling sample, both parts (five shared smells, Terraform rules) -> oracle/ (items, strata, label.html); oracle/ is the sample itself
 scripts/score_oracle.py        precision / recall / corrected counts from the hand labels, both parts, kappa for two raters
 docs/ORACLE.md                 codebook, labelling steps, estimators, limits
+baselines/                     the Ansible and Chef occurrence tables of the original paper, with how they were checked
+scripts/rq1_density.py         RQ1: full-run densities corrected with the oracle's precisions, beside the baselines
+docs/RQ1.md                    RQ1 answer, tables, checks, limits
 scripts/detect_archive.py      whole-dataset run straight from TerraDS.tar.gz (parallel, resumable)
 terrasmells/resource_rules.py  54 resource-level rules for Terraform-specific smells (encryption, public access, logging, ...)
 scripts/detect_resource_smells.py  whole-dataset run of those rules (parallel, resumable)
@@ -128,6 +131,7 @@ python scripts/detect_archive.py --archive data/TerraDS.tar.gz --out smellsList/
 python scripts/smell_statistics.py smellsList/full_adapted.csv --exclude repoList/excluded_repos.csv
 python scripts/smell_statistics.py smellsList/full_adapted.noscript.csv   # script text left out
 python3 -I scripts/shared_smell_report.py --prefix smellsList/full --exclude repoList/excluded_repos.csv   # docs/FULL_RUN.md
+python3 -I scripts/rq1_density.py --prefix smellsList/full --exclude repoList/excluded_repos.csv --labels oracle/labels_LC.csv   # docs/RQ1.md
 ```
 
 Output files per rule set (`paper`, `adapted`): `full_<set>.csv`, `full_<set>.noscript.csv`,
