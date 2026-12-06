@@ -24,8 +24,16 @@ insecure:
 A rule judged in full has no sampling error. Family and overall rows pool the rules by repository-rule pairs
 (sum T / sum N). The estimates describe repositories, not instances, and say nothing about what the rules miss.
 
-In both parts the intervals are 95% posterior intervals: each non-census p is drawn from Beta(tp+0.5, fp+0.5),
-which stays honest when every judged item is true or false. UNSURE items are left out of p and reported.
+Intervals are 95%. In the shared part, and for each single Terraform rule, they are posterior intervals: each
+non-census p is drawn from Beta(tp+0.5, fp+0.5), which stays honest when every judged item is true or false. The
+interval is widened, if need be, to contain the estimate itself (which sits on the edge when every judged item
+agrees). The pooled Terraform rows (family, overall) do not use those draws: drawing every rule from the same weak
+prior pulls each one towards 93% when six repositories were judged, and a pool of 48 rules inherits the pull, so its
+interval ended up below its own estimate. They use a design-based interval instead: the pool is a stratified sample
+(rule = stratum), the variance of the estimated total is sum N_r^2 (1 - m_r/N_r) q_r (1 - q_r) / m_r, with m_r judged
+repositories and q_r = (tp_r + 0.5)/(m_r + 1) so that a rule with no failures still contributes spread, and the
+Wilson interval is taken at the effective sample size n_eff = q (1 - q) / variance of the pooled rate. UNSURE items
+are left out of p and reported.
 
     python3 -I scripts/score_oracle.py --oracle-dir oracle --labels labels_ab.csv [labels_cd.csv]
 """
@@ -33,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import random
 import sys
 from collections import Counter
@@ -184,6 +193,14 @@ def aggregate(truth, profiles):
     return res
 
 
+def bracket(point, lo, hi):
+    """(lo, hi) widened to contain ``point``: draws from Beta(tp+.5, fp+.5) never reach 0 or 1, so when every
+    judged item agrees the observed rate would otherwise sit just outside its own interval."""
+    if point is None or lo is None:
+        return lo, hi
+    return min(lo, point), max(hi, point)
+
+
 def quantile(sorted_values, q):
     if not sorted_values:
         return None
@@ -207,7 +224,7 @@ def score(strata, profiles, tally, draws=2000, seed=834):
     for k, m in point.items():
         for name in ("precision", "recall", "est_true", "f1"):
             vals = sorted(samples[k][name])
-            m[name + "_ci"] = (quantile(vals, 0.025), quantile(vals, 0.975)) if vals else (None, None)
+            m[name + "_ci"] = bracket(m[name], quantile(vals, 0.025), quantile(vals, 0.975)) if vals else (None, None)
     return point
 
 
@@ -315,17 +332,73 @@ def tf_scopes(rows_t):
     return res
 
 
+Z95 = 1.959964
+
+
+def wilson(p, n, z=Z95):
+    """Wilson score interval for a rate ``p`` seen on ``n`` (effective) observations."""
+    d = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / d
+    half = z * math.sqrt(max(p * (1 - p), 0.0) / n + z * z / (4 * n * n)) / d
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def tf_pooled_ci(strata, tally):
+    """{("family", f) or ("all", "ALL"): (lo, hi)}: design-based intervals for the pooled precision (see the docstring).
+
+    The pool is a stratified sample, one stratum per rule. The estimated total of true repositories in a rule is
+    N * p_hat, with variance N^2 (1 - m/N) q (1 - q) / m for m judged repositories (q is p smoothed so that a rule
+    with no failures still has spread). The rate's variance gives an effective sample size, and the Wilson interval
+    at that size always contains the pooled estimate, also when every judged repository is true.
+    """
+    acc = {}
+    for row in strata:
+        n_pop = row["N"]
+        if not n_pop:
+            continue
+        t = tally.get(row["rule"], Counter())
+        tp, m = t["TP"], t["TP"] + t["FP"]
+        if m == 0:
+            raise ValueError(f"rule {row['rule']} has no TP/FP labels (all unsure or unlabelled)")
+        q = (tp + 0.5) / (m + 1)
+        total = tp + (n_pop - m) * tp / m                       # the estimate, as in tf_truth
+        smooth = tp + (n_pop - m) * q                           # the same with the smoothed rate, for n_eff
+        var = n_pop * n_pop * max(1 - m / n_pop, 0.0) * q * (1 - q) / m
+        for key in (("family", row["family"]), ("all", "ALL")):
+            a = acc.setdefault(key, [0, 0.0, 0.0, 0.0])
+            a[0] += n_pop
+            a[1] += total
+            a[2] += smooth
+            a[3] += var
+    out = {}
+    for key, (n_pop, total, smooth, var) in acc.items():
+        rate = total / n_pop
+        if var == 0:                                            # every rule judged in full: nothing was sampled
+            out[key] = (rate, rate)
+            continue
+        q = smooth / n_pop
+        n_eff = q * (1 - q) * n_pop * n_pop / var
+        out[key] = bracket(rate, *wilson(rate, n_eff))
+    return out
+
+
 def tf_score(strata, tally, draws=2000, seed=834):
+    """Point estimates for every rule, family and ALL; posterior-draw intervals for the rules, design-based
+    intervals (``tf_pooled_ci``) for the pooled rows."""
     point = {k: {"N": n, "est_true": t, "precision": t / n if n else None} for k, (n, t) in tf_scopes(tf_truth(strata, tally)).items()}
     rng = random.Random(seed)
-    samples = {k: [] for k in point}
+    samples = {k: [] for k in point if k[0] == "rule"}
     for _ in range(draws):
-        for k, (n, t) in tf_scopes(tf_truth(strata, tally, rng)).items():
-            if n:
-                samples[k].append(t / n)
+        for row, t in tf_truth(strata, tally, rng):
+            if row["N"]:
+                samples[("rule", row["rule"])].append(t / row["N"])
+    for k, vals in samples.items():
+        vals.sort()
+        point[k]["lo"], point[k]["hi"] = bracket(point[k]["precision"], quantile(vals, 0.025), quantile(vals, 0.975))
+    pooled = tf_pooled_ci(strata, tally)
     for k, m in point.items():
-        vals = sorted(samples[k])
-        m["lo"], m["hi"] = quantile(vals, 0.025), quantile(vals, 0.975)
+        if k[0] != "rule":
+            m["lo"], m["hi"] = pooled.get(k, (None, None))
     return point
 
 
@@ -470,7 +543,7 @@ def main(argv=None) -> int:
     if info["disagreed_unresolved"]:
         print(f"note: {info['disagreed_unresolved']} disagreements are treated as UNSURE (left out); pass --adjudicated to settle them")
 
-    wrote = []
+    wrote, scored = [], []
     try:
         for part in parts:
             part_items = [it for it in items if it["part"] == part]
@@ -478,6 +551,7 @@ def main(argv=None) -> int:
             if not any(it["item_id"] in final for it in part_items):
                 print(f"\nnote: no labels for the {part} part; skipped")
                 continue
+            scored.append(part)
             if part == "shared":
                 blocks = main_blocks_shared(part_items, part_strata, final, args)
                 if args.out_dir:
@@ -493,7 +567,12 @@ def main(argv=None) -> int:
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    print(f"\nIntervals: 95% posterior intervals from {args.draws} draws (seed {args.seed}).")
+    posterior = f"posterior intervals from {args.draws} draws (seed {args.seed})"
+    if "terraform" in scored:
+        print(f"\nIntervals: 95%. {'Shared smells and single' if 'shared' in scored else 'Single'} Terraform rules: {posterior}; "
+              "family and overall rows: design-based (docs/ORACLE.md).")
+    elif scored:
+        print(f"\nIntervals: 95% {posterior}.")
     for path in wrote:
         print(f"wrote {path}")
     return 0

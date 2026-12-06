@@ -580,11 +580,73 @@ def test_rule_precision_is_scaled_to_the_pool_and_pooled_by_family():
     assert fam["N"] == 104 and fam["est_true"] == pytest.approx(81) and fam["precision"] == pytest.approx(81 / 104)
     assert res[("all", "ALL")]["N"] == 114 and res[("all", "ALL")]["est_true"] == pytest.approx(91)
     assert score_oracle.tf_score(strata, tally, draws=500, seed=3)[("rule", "a")]["lo"] == a["lo"]   # same seed, same interval
+    for m in res.values():
+        assert m["lo"] <= m["precision"] <= m["hi"]
 
 
 def test_rule_without_any_judgement_is_an_error():
     with pytest.raises(ValueError, match="no TP/FP labels"):
         score_oracle.tf_score([rule_stratum("a", 20, 5)], {"a": Counter(UNSURE=5)}, draws=10)
+
+
+def test_wilson_interval_known_values():
+    lo, hi = score_oracle.wilson(0.5, 100)
+    assert (lo, hi) == pytest.approx((0.4038, 0.5962), abs=1e-4)
+    lo, hi = score_oracle.wilson(1.0, 50)          # all successes: the upper end is exactly 1
+    assert hi == pytest.approx(1.0) and lo == pytest.approx(50 / (50 + score_oracle.Z95 ** 2))
+    assert score_oracle.wilson(0.0, 50)[0] == 0.0
+
+
+def test_every_interval_contains_its_estimate_also_when_all_judged_items_agree():
+    """The draws from Beta(tp+.5, fp+.5) never reach 1, and the pooled rows used to inherit the shrinkage."""
+    strata = [rule_stratum(f"r{i}", 40 + 30 * i, 6, "F" if i % 2 else "G") for i in range(10)]
+    for tally in ({r["rule"]: Counter(TP=6) for r in strata},
+                  {r["rule"]: Counter(TP=6) if i else Counter(TP=5, FP=1) for i, r in enumerate(strata)},
+                  {r["rule"]: Counter(FP=6) for r in strata}):
+        for (kind, scope), m in score_oracle.tf_score(strata, tally, draws=300, seed=1).items():
+            assert m["lo"] <= m["precision"] <= m["hi"], (kind, scope)
+    res = score_oracle.tf_score(strata, {r["rule"]: Counter(TP=6) for r in strata}, draws=300, seed=1)
+    assert res[("rule", "r3")]["hi"] == 1.0 and res[("all", "ALL")]["hi"] == 1.0
+
+
+def test_pooled_interval_does_not_inherit_the_per_rule_shrinkage():
+    # 20 rules, 6 of 6 judged in each: the pooled rate is 100% and the interval reflects about 120 judged
+    # repositories, not 20 independent Jeffreys priors (which gave an upper bound near 96%)
+    strata = [rule_stratum(f"r{i}", 100, 6) for i in range(20)]
+    res = score_oracle.tf_score(strata, {s["rule"]: Counter(TP=6) for s in strata}, draws=300, seed=1)
+    all_ = res[("all", "ALL")]
+    assert all_["precision"] == 1.0 and all_["hi"] == 1.0 and 0.95 < all_["lo"] < 1.0
+    # the same with two failures among the 120: the estimate drops and the interval still contains it
+    tally = {s["rule"]: Counter(TP=6) for s in strata}
+    tally["r0"], tally["r1"] = Counter(TP=5, FP=1), Counter(TP=5, FP=1)
+    pooled = score_oracle.tf_score(strata, tally, draws=300, seed=1)[("all", "ALL")]
+    assert pooled["precision"] == pytest.approx(1 - 2 / 120) and pooled["lo"] < pooled["precision"] < pooled["hi"] < 1.0
+
+
+def test_pooled_interval_has_no_spread_when_every_rule_was_judged_in_full():
+    strata = [rule_stratum("a", 5, 5), rule_stratum("b", 3, 3)]
+    res = score_oracle.tf_score(strata, {"a": Counter(TP=4, FP=1), "b": Counter(TP=3)}, draws=50, seed=1)
+    all_ = res[("all", "ALL")]
+    assert all_["precision"] == pytest.approx(7 / 8) and (all_["lo"], all_["hi"]) == (all_["precision"], all_["precision"])
+
+
+def test_pooled_interval_narrows_with_more_judged_repositories_and_has_nominal_coverage():
+    import random
+    strata = [rule_stratum(f"r{i}", 200, 6) for i in range(30)]
+    wide = score_oracle.tf_pooled_ci(strata, {s["rule"]: Counter(TP=5, FP=1) for s in strata})[("all", "ALL")]
+    more = [rule_stratum(f"r{i}", 200, 12) for i in range(30)]
+    narrow = score_oracle.tf_pooled_ci(more, {s["rule"]: Counter(TP=10, FP=2) for s in more})[("all", "ALL")]
+    assert narrow[1] - narrow[0] < wide[1] - wide[0]
+    # coverage of the true pooled precision when every rule is 97% precise, 6 repositories judged per rule
+    rng, covered, sims = random.Random(5), 0, 400
+    for _ in range(sims):
+        tally = {}
+        for s in strata:
+            tp = sum(rng.random() < 0.97 for _ in range(6))
+            tally[s["rule"]] = Counter(TP=tp, FP=6 - tp)
+        lo, hi = score_oracle.tf_pooled_ci(strata, tally)[("all", "ALL")]
+        covered += lo <= 0.97 <= hi
+    assert covered / sims >= 0.93
 
 
 # --- end to end: scoring -------------------------------------------------------------

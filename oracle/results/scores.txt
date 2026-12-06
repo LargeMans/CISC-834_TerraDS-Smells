@@ -1,0 +1,134 @@
+items in sample: 446 (shared 163, terraform 283); labelled by rater 1: 446
+labels used: single_rater=446
+
+=== Shared smells ===
+
+As labelled
+smell      rule set    flagged  est.true  precision %                 recall %                  F1 %
+secret     paper           195       193         99.1 (  76,  99)         33.2 (  25,  41)      49.8
+secret     adapted         506       413         81.6 (  61,  91)         71.0 (  57,  84)      75.9
+secret     adapted_tf      522       429         82.2 (  62,  92)         73.7 (  60,  87)      77.7
+http       paper           110        56         50.9 (  22,  77)        100.0 (  59, 100)      67.5
+http       adapted         108        54         50.0 (  21,  77)         96.4 (  56,  97)      65.9
+http       adapted_tf      108        54         50.0 (  21,  77)         96.4 (  56,  97)      65.9
+ip         paper           851       851        100.0 (  84, 100)         64.8 (  60,  71)      78.6
+ip         adapted         851       851        100.0 (  84, 100)         64.8 (  60,  71)      78.6
+ip         adapted_tf      851       851        100.0 (  84, 100)         64.8 (  60,  71)      78.6
+comment    paper           161       124         77.0 (  48,  94)         45.5 (  34,  56)      57.2
+comment    adapted         288       216         75.0 (  53,  89)         79.3 (  73,  84)      77.1
+comment    adapted_tf      288       216         75.0 (  53,  89)         79.3 (  73,  84)      77.1
+integrity  paper            24        15         62.5 (  41,  79)         37.9 (  29,  45)      47.2
+integrity  adapted          39        26         67.3 (  52,  78)         66.3 (  60,  71)      66.8
+integrity  adapted_tf       39        26         67.3 (  52,  78)         66.3 (  60,  71)      66.8
+ALL        paper          1341      1239         92.4 (  80,  94)         54.7 (  50,  59)      68.8
+ALL        adapted        1792      1560         87.1 (  76,  90)         68.9 (  64,  73)      76.9
+ALL        adapted_tf     1808      1576         87.2 (  76,  90)         69.6 (  65,  74)      77.4
+
+Variant, for reference only: ip ingress/bind/other only (smell ip only; other rows are unchanged from above)
+smell      rule set    flagged  est.true  precision %                 recall %                  F1 %
+ip         paper           851       426         50.0 (  27,  74)         55.8 (  40,  71)      52.8
+ip         adapted         851       426         50.0 (  27,  74)         55.8 (  40,  71)      52.8
+ip         adapted_tf      851       426         50.0 (  27,  74)         55.8 (  40,  71)      52.8
+
+Variant, for reference only: secret without placeholders (smell secret only; other rows are unchanged from above)
+smell      rule set    flagged  est.true  precision %                 recall %                  F1 %
+secret     paper           195       171         87.6 (  60,  97)         35.8 (  25,  46)      50.8
+secret     adapted         506       344         67.9 (  48,  83)         72.0 (  57,  85)      69.9
+secret     adapted_tf      522       360         68.9 (  49,  83)         75.3 (  60,  89)      72.0
+
+Per stratum (judged sites; UNSURE left out of p)
+smell      stratum                           N    n   TP   FP  UNS    p %
+secret     cue_only                        422   12    4    8    0     33
+secret     adapted_tf                       15    8    8    0    0    100
+secret     adapted+adapted_tf              326   14   10    4    0     71
+secret     paper                            14    8    7    1    0     88
+secret     paper+adapted_tf                  1    1    1    0    0    100
+secret     paper+adapted+adapted_tf        180    8    8    0    0    100
+http       cue_only                        181   12    0   12    0      0
+http       paper                             2    2    2    0    0    100
+http       paper+adapted+adapted_tf        108    8    4    4    0     50
+ip         cue_only                        505   12   11    1    0     92
+ip         paper+adapted+adapted_tf        851   14   14    0    0    100
+comment    cue_only                         58   12    9    3    0     75
+comment    adapted+adapted_tf              140    8    6    2    0     75
+comment    paper                            13    8    8    0    0    100
+comment    paper+adapted+adapted_tf        148    8    6    2    0     75
+integrity  cue_only                         20   12    8    4    0     67
+integrity  adapted+adapted_tf               15    8    6    2    0     75
+integrity  paper+adapted+adapted_tf         24    8    5    3    0     62
+
+Recall is relative to the pool of flagged sites plus cue-only candidates, so it is an upper bound on true recall.
+
+=== Terraform rules ===
+
+rule                                           N   n  TP  FP UNS precision % 95% interval    tags
+enc_rest.ebs_volume                           40   6   6   0   0       100.0 (  73, 100)     Yes: plain 6
+enc_rest.db_instance                          84   6   6   0   0       100.0 (  69, 100)     Yes: plain 5, deliberate 1
+enc_rest.rds_cluster                          20   6   6   0   0       100.0 (  76, 100)     Yes: plain 4, deliberate 2
+enc_rest.efs                                  32   6   6   0   0       100.0 (  73, 100)     Yes: plain 5, deliberate 1
+enc_rest.redshift                              5   5   5   0   0       100.0 ( 100, 100)     Yes: plain 4, non-production 1
+enc_rest.elasticache                          17   6   6   0   0       100.0 (  78, 100)     Yes: plain 4, deliberate 2
+enc_rest.root_device                         106   6   6   0   0       100.0 (  69, 100)     Yes: plain 6
+enc_rest.dynamodb                             20   6   6   0   0       100.0 (  77, 100)     Yes: plain 3, deliberate 2, non-production 1
+transit.tls_version                         1413   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+transit.lb_listener_http                    2997   6   6   0   0       100.0 (  68, 100)     Yes: plain 5, deliberate 1
+transit.cloudfront_allow_all                 333   6   6   0   0       100.0 (  67, 100)     Yes: plain 6
+transit.azure_storage_https                   63   6   6   0   0       100.0 (  73, 100)     Yes: plain 5, deliberate 1
+transit.azure_app_https                       25   6   6   0   0       100.0 (  75, 100)     Yes: plain 6
+transit.elasticache                           19   6   6   0   0       100.0 (  78, 100)     Yes: plain 5, deliberate 1
+transit.db_ssl                               152   6   6   0   0       100.0 (  65, 100)     Yes: plain 4, deliberate 2
+access.s3_acl                                854   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+access.s3_public_block                       768   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+access.db_public                             464   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+access.redshift_public                        18   6   6   0   0       100.0 (  79, 100)     Yes: plain 5, non-production 1
+access.eks_public                            587   6   6   0   0       100.0 (  65, 100)     Yes: plain 5, deliberate 1
+access.azure_public_network                  580   6   6   0   0       100.0 (  69, 100)     Yes: plain 3, deliberate 2, non-production 1
+access.azure_blob_public                      97   6   6   0   0       100.0 (  72, 100)     Yes: plain 5, non-production 1
+logging.cloudtrail_validation                  9   6   6   0   0       100.0 (  89, 100)     Yes: plain 4, deliberate 2
+logging.lb_access                             18   6   6   0   0       100.0 (  79, 100)     Yes: plain 5, deliberate 1
+keys.kms_rotation                             70   6   6   0   0       100.0 (  69, 100)     Yes: plain 4, deliberate 2
+integrity.ecr_mutable                       1032   6   6   0   0       100.0 (  67, 100)     Yes: plain 5, deliberate 1
+integrity.gce_shielded                         5   5   5   0   0       100.0 ( 100, 100)     Yes: plain 4, deliberate 1
+auth.azure_vm_password                       942   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+auth.azure_vm_password_legacy                617   6   6   0   0       100.0 (  67, 100)     Yes: plain 6
+auth.gke_client_cert                          66   6   6   0   0       100.0 (  70, 100)     Yes: plain 4, deliberate 2
+network.gce_ip_forward                       263   6   6   0   0       100.0 (  67, 100)     Yes: plain 4, deliberate 2
+network.gce_serial_port                       66   6   6   0   0       100.0 (  70, 100)     Yes: plain 6
+network.gce_auto_subnets                     303   6   6   0   0       100.0 (  67, 100)     Yes: plain 5, deliberate 1
+network.azure_default_allow                  297   6   6   0   0       100.0 (  65, 100)     Yes: plain 5, deliberate 1
+network.alb_invalid_headers                   16   6   6   0   0       100.0 (  79, 100)     Yes: plain 5, non-production 1
+policy.iam_password                           52   6   6   0   0       100.0 (  70, 100)     Yes: plain 5, deliberate 1
+policy.keyvault_purge                       1021   6   6   0   0       100.0 (  66, 100)     Yes: plain 6
+threats.ecr_scan                             200   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+threats.github_alerts                          8   6   6   0   0       100.0 (  92, 100)     Yes: plain 5, deliberate 1
+dns.dnssec                                     3   3   3   0   0       100.0 ( 100, 100)     Yes: plain 3
+dns.route53_ip                               119   6   6   0   0       100.0 (  66, 100)     Yes: plain 5, deliberate 1
+versioning.s3                                173   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+outdated.imds_v1                             107   6   6   0   0       100.0 (  69, 100)     Yes: plain 5, deliberate 1
+outdated.minor_upgrade                       110   6   6   0   0       100.0 (  69, 100)     Yes: plain 4, deliberate 1, non-production 1
+iam.admin_policy_arn                         888   6   5   1   0        83.3 (  46,  98)     Yes: plain 5; No: wrong-resource 1
+iam.statement_all_actions_all_resources      162   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+iam.principal_wildcard                       792   6   6   0   0       100.0 (  67, 100)     Yes: plain 6
+iam.principal_wildcard_json                 1006   6   6   0   0       100.0 (  68, 100)     Yes: plain 6
+
+family / overall                               N precision % 95% interval  
+Authentication                              1625       100.0 (  76, 100)   
+DNS                                          122       100.0 (  62, 100)   
+Encryption in transit                       5002       100.0 (  78, 100)   
+Firewall and network                         945       100.0 (  85, 100)   
+IAM                                         2848        94.8 (  76,  99)   
+Integrity                                   1037       100.0 (  61, 100)   
+Key management                                70       100.0 (  61, 100)   
+Logging                                       27       100.0 (  73, 100)   
+Missing encryption                           324       100.0 (  88, 100)   
+Outdated feature                             217       100.0 (  76, 100)   
+Public access                               3368       100.0 (  89, 100)   
+Threat detection                             208       100.0 (  62, 100)   
+Versioning                                   173       100.0 (  61, 100)   
+Weak password policy                        1073       100.0 (  63, 100)   
+ALL RULES (repository-rule pairs)          17039        99.1 (  94, 100)   
+Precision is per repository-rule pair; it says nothing about instances the rules miss.
+
+Intervals: 95%. Shared smells and single Terraform rules: posterior intervals from 2000 draws (seed 834); family and overall rows: design-based (docs/ORACLE.md).
+wrote oracle/results/results_shared.csv
+wrote oracle/results/results_terraform.csv

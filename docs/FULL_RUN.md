@@ -1,8 +1,9 @@
 # Full-dataset run (TerraDS v2)
 
 Raw detections from the five shared smell rules over every `.tf` file in the archive. **These are
-detection counts, not validated results**: precision and recall are unmeasured until the hand
-labels (`docs/ORACLE.md`) are scored.
+detection counts, not validated results**: the hand-labelled sample (`docs/ORACLE.md`, "Results") puts the
+precision of the `adapted` rules at 87% over the five smells (secret 82%, HTTP 50%, unrestricted address 100%,
+comment 75%, integrity 67%) and their recall within the candidate pool at 69%, from one rater and a sample of 163 sites.
 
 The primary result is the `adapted` rule set (decided 2026-11-19, `docs/RULES.md`); `paper` is shown
 beside it as a sensitivity check.
@@ -78,8 +79,9 @@ point, and the order of the five smells does not change.
 
 ## Read these before using the numbers
 
-- **Precision is unknown.** The `owner` key alone is 18.5% of secret detections, then `user` 12.7% and
-  `username` 11.1%. Whether those are real smells is what the labelled sample decides.
+- **Precision is measured only on a small sample.** The `owner` key alone is 18.5% of secret detections, then `user`
+  12.7% and `username` 11.1%. The labelled sample judged most of the literal user-name sites to be smells (one `owner`
+  value was not), and 82% of the adapted secret sites real overall (`docs/ORACLE.md`).
 - **Unrestricted address counts every direction**, as the original does (decided 2026-12-02). Instance contexts: ingress 34,332, egress 33,884,
   route 16,319 (`aws_route` 8,357 more), plus variables 16,323, locals and module arguments. The paper's
   rule has no notion of direction; the oracle's ingress/egress/route tags allow a split.
@@ -113,4 +115,5 @@ digit (407,993 adapted and 320,127 paper occurrences).
 ## Not done yet
 
 Comparison with the Ansible and Chef baselines (RQ1), the repository-metadata analysis from
-`TerraDS.sqlite` (RQ3), triage of the 10,822 syntax failures, and scoring of the hand labels.
+`TerraDS.sqlite` (RQ3), and triage of the 10,822 syntax failures. The hand labels are scored
+(`docs/ORACLE.md`); applying their precisions to these densities is not done yet.

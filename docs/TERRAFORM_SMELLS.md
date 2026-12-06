@@ -5,8 +5,8 @@ and how common are they?
 
 Status: **measured with 51 resource-level rules and 4 IAM patterns, counting explicit settings only, with
 deliberately vulnerable and tutorial repositories left out.** No rule has been checked against hand labels
-yet: the sample for that (the Terraform part of `oracle/`, 283 items) is built and waiting for labels
-(`docs/ORACLE.md`). Counts are detections.
+yet beyond a sample: the Terraform part of `oracle/` (283 items, one rater) found 282 of 283 judged repository–rule
+pairs right, 99.1% pooled (94–100%; `docs/ORACLE.md`, "Results"). Counts are detections.
 
 ## Answer in brief
 
@@ -249,7 +249,8 @@ name or description says tutorial).
 
 ## 4. Limits
 
-- **Detections, not validated smells.** Precision is unknown until the Terraform part of `oracle/` is labelled. Before the
+- **Detections, not validated smells.** Precision was measured on a sample of six repositories per rule (282 of 283 right;
+  per-rule intervals are wide, `docs/ORACLE.md`), by one rater. Before the
   exclusion I read 30 flagged resources in their source (8 chosen by hand, 22 at random with a fixed
   seed). For the 25 whose relevant lines were in view the finding matched the rule's definition, and several
   were demonstration code; the other 5 excerpts stopped before the attribute. That is a check for gross
@@ -277,10 +278,10 @@ name or description says tutorial).
 
 ## 5. What to do with it
 
-1. **Label the Terraform part of `oracle/`.** 283 items: 48 rules, six repositories per rule drawn at random (all of them
-   for the three rules with five or fewer), one flagged instance each, with the flagged attribute
-   highlighted. `docs/ORACLE.md` has the steps and the scoring command. The result is a precision per
-   rule with an interval; rules that turn out unreliable should leave the headline.
+1. **Labelling is done** (`docs/ORACLE.md`, "Results"): one rater judged 283 items, 48 rules, six repositories per rule
+   (all of them for the three rules with five or fewer). 47 rules were right in every sampled repository and
+   `iam.admin_policy_arn` in 5 of 6, so no rule has to leave the headline on this evidence; six repositories cannot
+   separate a good rule from a very good one.
 2. **Candidate core set** (clear rationale, explicit form, enough volume, low design-intent noise):
    `enc_rest.db_instance`, `enc_rest.ebs_volume`, `transit.tls_version`, `transit.lb_listener_http`,
    `access.s3_acl`, `access.db_public`, `integrity.ecr_mutable`, `auth.azure_vm_password`,
