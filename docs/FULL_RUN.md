@@ -112,6 +112,12 @@ under `modules/data/s3/` that the pilot had lost to a `.gitignore` rule (fixed; 
 Run with no exclusion list, `shared_smell_report.py` gives the all-repository totals above to the last
 digit (407,993 adapted and 320,127 paper occurrences).
 
+## Re-run check
+
+On 2026-12-06 the whole run was done a second time (both detectors, all 82,749 archive members, fresh output directory, same code). Every output file
+was byte-identical to the stored one, and the archive's MD5 matched. Checksums of the nine outputs, which are not in the repository, are in
+`docs/FULL_RUN.sha256` (`cd smellsList && sha256sum -c ../docs/FULL_RUN.sha256`). Details in `docs/ALL_SMELLS.md`.
+
 ## Not done yet
 
 The repository-metadata analysis from `TerraDS.sqlite` (RQ3), and triage of the 10,822 syntax failures.

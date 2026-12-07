@@ -171,3 +171,14 @@ def test_broad_file_lists_what_loose_words_add(world, tmp_path):
         extra = {r["REPO_ID"]: r["REASON"] for r in csv.DictReader(fh)}
     assert extra == {"9": "broad:demo"}
     assert "9" not in read(world)
+
+
+def test_content_step_gives_the_same_answer_whatever_the_set_order():
+    """Equally common source repositories and tied class votes are resolved by rule, not by hash order."""
+    for round_ in range(40):                                       # new strings each round, so a new hash order each round
+        tag = f"r{round_}"
+        fp1, fp2 = ("a.tf", f"{tag}.one", "res", "s1"), ("b.tf", f"{tag}.two", "res", "s2")
+        seeds = {"3": "tutorial", "4": "tutorial", "5": "tutorial", "1": "vulnerable", "2": "vulnerable", "6": "vulnerable"}
+        fps = {rid: {fp1} for rid in ("3", "4", "5")} | {rid: {fp2} for rid in ("1", "2", "6")} | {"9": {fp1, fp2}}
+        found, _ = excl.content_pass(seeds, fps, min_seeds=3, min_hits=2, min_share=0.5)
+        assert found["9"] == ("vulnerable", 2, 2, ["1", "2"]), (round_, found["9"])
