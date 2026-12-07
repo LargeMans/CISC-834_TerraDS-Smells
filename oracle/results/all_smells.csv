@@ -1,0 +1,24 @@
+group,smell,rules,occurrences,per_kloc,repositories,repositories_pct,precision,precision_lo,precision_hi
+shared,Hard-coded secret,,90423,1.37088,21505,28.17,0.815923,0.607442,0.912647
+shared,Use of HTTP without TLS,,26501,0.401773,7124,9.332,0.5,0.20878,0.770097
+shared,Unrestricted address,,166690,2.52714,27831,36.46,1,0.844642,1
+shared,Suspicious comment,,54206,0.8218,11797,15.45,0.75,0.53057,0.887221
+shared,No integrity check,,4010,0.0607944,1715,2.247,0.673077,0.520783,0.783302
+shared,All five shared smells,,341830,5.18238,44263,57.98,0.869064,0.759102,0.897159
+terraform,Missing encryption,8,484,0.00733777,265,0.3471,1,0.875854,1
+terraform,Encryption in transit,7,6949,0.105352,4498,5.892,1,0.777642,1
+terraform,Public access,8,4479,0.0679047,2965,3.884,1,0.888178,1
+terraform,Logging,5,38,0.000576106,27,0.03537,1,0.729157,1
+terraform,Key management,2,88,0.00133414,70,0.0917,1,0.611228,1
+terraform,Integrity,2,1585,0.0240297,1037,1.358,1,0.611009,1
+terraform,Authentication,3,3818,0.0578835,1568,2.054,1,0.763762,1
+terraform,Firewall and network,5,1662,0.0251971,883,1.157,1,0.84511,1
+terraform,Weak password policy,3,1289,0.0195421,1071,1.403,1,0.631454,1
+terraform,Threat detection,2,1028,0.0155852,208,0.2725,1,0.622318,1
+terraform,DNS,2,247,0.00374469,122,0.1598,1,0.616912,1
+terraform,Versioning,1,239,0.0036234,173,0.2266,1,0.6103,1
+terraform,Naming,1,0,0,0,0,,,
+terraform,Outdated feature,2,307,0.00465433,214,0.2803,1,0.758248,1
+terraform,IAM,4,4420,0.0670102,2647,3.468,0.948034,0.764729,0.990328
+terraform,All Terraform-specific smells,55,26633,0.403775,11886,15.57,0.991314,0.944143,0.998704
+both,Everything,,368463,5.58615,46415,60.8,,,

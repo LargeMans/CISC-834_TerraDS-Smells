@@ -114,6 +114,6 @@ digit (407,993 adapted and 320,127 paper occurrences).
 
 ## Not done yet
 
-Comparison with the Ansible and Chef baselines (RQ1), the repository-metadata analysis from
-`TerraDS.sqlite` (RQ3), and triage of the 10,822 syntax failures. The hand labels are scored
-(`docs/ORACLE.md`); applying their precisions to these densities is not done yet.
+The repository-metadata analysis from `TerraDS.sqlite` (RQ3), and triage of the 10,822 syntax failures.
+The hand labels are scored (`docs/ORACLE.md`) and their precisions are applied to these densities in the
+comparison with the Ansible and Chef baselines (`docs/RQ1.md`).
