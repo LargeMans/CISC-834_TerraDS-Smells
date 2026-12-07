@@ -91,11 +91,14 @@ def content_pass(seeds: dict[str, str], fps: dict[str, set[tuple]], min_seeds: i
             continue
         votes = Counter()
         sources = Counter()
-        for fp in hit:
+        for fp in sorted(hit):
             for s in template[fp]:
                 votes[seeds[s]] += 1
                 sources[s] += 1
-        found[rid] = (votes.most_common(1)[0][0], len(hit), len(items), [s for s, _ in sources.most_common(2)])
+        # ties are broken the same way on every run: a class tie goes to "vulnerable" (as in the metadata step), and
+        # equally common source repositories are named in order of id (set order changes from one run to the next)
+        cls = max(votes, key=lambda c: (votes[c], c == "vulnerable"))
+        found[rid] = (cls, len(hit), len(items), sorted(sources, key=lambda s: (-sources[s], s))[:2])
     return found, len(template)
 
 
