@@ -120,6 +120,6 @@ was byte-identical to the stored one, and the archive's MD5 matched. Checksums o
 
 ## Not done yet
 
-The repository-metadata analysis from `TerraDS.sqlite` (RQ3), and triage of the 10,822 syntax failures.
+Triage of the 10,822 syntax failures. The repository-metadata analysis (RQ3) is in `docs/RQ3.md`.
 The hand labels are scored (`docs/ORACLE.md`) and their precisions are applied to these densities in the
 comparison with the Ansible and Chef baselines (`docs/RQ1.md`).

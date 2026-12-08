@@ -1,0 +1,4 @@
+# Only for scripts/rq3_characteristics.py (regression and bootstrap); everything else is standard library.
+numpy>=2
+pandas>=2.2
+statsmodels>=0.14

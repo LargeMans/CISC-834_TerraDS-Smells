@@ -115,8 +115,8 @@ direction: 18.47 (Ansible) and 29.07 (Chef) per KLOC against 5.18, and unrestric
 ## Limits
 
 - **Different populations.** The baselines are curated, active repositories with ten or more developers. TerraDS repositories are every public Terraform repository in the dataset
-  apart from the exclusion list, and the kept set probably includes many small, personal or short-lived ones (not measured here). Whether that explains part of the gap is open: the repository metadata (RQ3) can
-  restrict the full run to repositories that pass a comparable filter, and that check is not done.
+  apart from the exclusion list, and the kept set probably includes many small, personal or short-lived ones (not measured here). The metadata has no contributor or commit counts, so that filter cannot be applied, but restricting to repositories with 10 or more stars, or with a commit in the last
+  year, lowers Terraform's density (4.50 and 4.39 per KLOC, 3.75 for both) and widens the gap to Ansible and Chef (`docs/RQ3.md`), so the gap does not close in the subsets nearest the paper's population.
 - **Different tools, different rules.** The Terraform rules are an adaptation of SLAC's, not SLAC. Terraform has variables and references where Ansible and Chef have
   literal strings, so a literal secret may well be rarer, but this was not tested. `.tfvars` files are not in TerraDS, so secrets kept there are invisible to the Terraform
   count, which pushes it down.
