@@ -36,7 +36,6 @@ from posixpath import dirname
 from typing import Callable
 
 INSECURE, ABSENT, COVERED, DYNAMIC, SECURE, UNSET = "insecure", "absent", "covered", "dynamic", "secure", "unset"
-STATUSES = (INSECURE, ABSENT, COVERED, DYNAMIC, SECURE, UNSET)
 SMELL_STATUSES = (INSECURE, ABSENT)
 
 

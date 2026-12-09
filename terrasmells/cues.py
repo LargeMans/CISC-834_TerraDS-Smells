@@ -19,7 +19,6 @@ from .detector import (
     INTEGRITY,
     IP,
     SECRET,
-    SCRIPT_KEYS,
     Instance,
     _INTEGRITY_IN_SCRIPT,
     _URL_WHOLE,

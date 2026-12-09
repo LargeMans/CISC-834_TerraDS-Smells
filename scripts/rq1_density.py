@@ -3,7 +3,7 @@
 beside the Ansible and Chef baselines. Standard library only.
 
     python3 -I scripts/rq1_density.py --prefix smellsList/full --exclude repoList/excluded_repos.csv \\
-        --oracle-dir oracle --labels oracle/labels_LC.csv --baselines baselines [--csv-out oracle/results/rq1_density.csv]
+        --oracle-dir oracle --labels oracle/labels_LC.csv --baselines baselines [--csv-out results/rq1/rq1_density.csv]
 
 *Raw density* is occurrences per 1,000 non-blank lines of the parsed files of the kept repositories (the figures
 of docs/FULL_RUN.md, read from the per-file CSVs of scripts/detect_archive.py). *Corrected density* is the raw
@@ -162,7 +162,7 @@ def pct_text(m, name):
 
 def table_profile(profile, stats, raw, corr):
     s = stats[profile]
-    lines = [f"| Smell | Occurrences | Per KLOC | Precision | Corrected per KLOC | Recall in pool | With unflagged candidates per KLOC |",
+    lines = ["| Smell | Occurrences | Per KLOC | Precision | Corrected per KLOC | Recall in pool | With unflagged candidates per KLOC |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for k, col, name in SMELLS + [("ALL", "TOTAL", "**Five smells**")]:
         occ = s["occurrences"][col] if k != "ALL" else sum(s["occurrences"][c] for _, c, _ in SMELLS)
@@ -175,8 +175,8 @@ def table_profile(profile, stats, raw, corr):
 
 def table_compare(profile, stats, raw, corr, sizes, smells, dataset):
     s = stats[profile]
-    lines = [f"| Smell | Terraform | Terraform, corrected | Ansible | Chef | Terraform / Ansible | Terraform / Chef | "
-             f"Files with it (Terraform) | Scripts with it (Ansible) | Scripts with it (Chef) |",
+    lines = ["| Smell | Terraform | Terraform, corrected | Ansible | Chef | Terraform / Ansible | Terraform / Chef | "
+             "Files with it (Terraform) | Scripts with it (Ansible) | Scripts with it (Chef) |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for k, col, name in SMELLS:
         a, c = smells[("ansible", dataset, k)], smells[("chef", dataset, k)]

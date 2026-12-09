@@ -1,0 +1,87 @@
+outcome,model,term,label,ratio,lo,hi,p,n,events
+any_shared,logit,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",2.01341,1.9667,2.06124,0,76331,44263
+any_shared,logit,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",1.05125,0.94726,1.16665,0.347007,76331,44263
+any_shared,logit,span_years,"Development span, per year (creation to last commit)",0.900122,0.874199,0.926813,1.6933e-12,76331,44263
+any_shared,logit,inactive_years,"Time since last commit, per year",1.06793,1.05002,1.08614,2.57666e-14,76331,44263
+any_shared,logit,archived,Archived (against not archived),0.75938,0.622493,0.926369,0.00664538,76331,44263
+any_shared,logit,prov_azure,Main provider Azure (against AWS),0.516056,0.474291,0.561498,2.87115e-53,76331,44263
+any_shared,logit,prov_google,Main provider Google (against AWS),0.446501,0.402718,0.495044,6.28155e-53,76331,44263
+any_shared,logit,prov_other,Main provider other (against AWS),0.560357,0.505755,0.620855,1.70738e-28,76331,44263
+any_shared,logit,prov_none,No managed resources (against AWS),0.327401,0.23224,0.461554,1.85843e-10,76331,44263
+any_tf,logit,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",2.02429,1.9819,2.06759,0,45011,10460
+any_tf,logit,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",1.01167,0.918469,1.11432,0.814028,45011,10460
+any_tf,logit,span_years,"Development span, per year (creation to last commit)",0.894558,0.86708,0.922908,2.56207e-12,45011,10460
+any_tf,logit,inactive_years,"Time since last commit, per year",0.940249,0.927254,0.953426,4.08453e-18,45011,10460
+any_tf,logit,archived,Archived (against not archived),0.841805,0.709079,0.999374,0.0491702,45011,10460
+any_tf,logit,prov_azure,Main provider Azure (against AWS),3.40937,3.12951,3.71425,2.49817e-173,45011,10460
+any_tf,logit,prov_google,Main provider Google (against AWS),0.807951,0.704266,0.926902,0.00234082,45011,10460
+any_tf,logit,prov_other,Main provider other (against AWS),0.955574,0.800816,1.14024,0.614184,45011,10460
+shared,poisson,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",0.897567,0.884101,0.911239,1.32689e-44,76331,44263
+shared,poisson,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",1.04494,0.973238,1.12192,0.225501,76331,44263
+shared,poisson,span_years,"Development span, per year (creation to last commit)",1.01736,0.993745,1.04153,0.150932,76331,44263
+shared,poisson,inactive_years,"Time since last commit, per year",1.0786,1.06786,1.08945,1.14968e-49,76331,44263
+shared,poisson,archived,Archived (against not archived),0.883898,0.764906,1.0214,0.0943445,76331,44263
+shared,poisson,prov_azure,Main provider Azure (against AWS),0.56516,0.522685,0.611085,1.74989e-46,76331,44263
+shared,poisson,prov_google,Main provider Google (against AWS),0.381785,0.350466,0.415904,9.93656e-108,76331,44263
+shared,poisson,prov_other,Main provider other (against AWS),0.686152,0.628783,0.748756,2.79093e-17,76331,44263
+shared,poisson,prov_none,No managed resources (against AWS),0.575268,0.385743,0.857911,0.00669735,76331,44263
+tf,poisson,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",1.03391,0.968925,1.10324,0.314034,45011,10460
+tf,poisson,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",0.962625,0.840568,1.10241,0.581884,45011,10460
+tf,poisson,span_years,"Development span, per year (creation to last commit)",0.964117,0.919174,1.01126,0.133519,45011,10460
+tf,poisson,inactive_years,"Time since last commit, per year",0.982631,0.965631,0.99993,0.0490922,45011,10460
+tf,poisson,archived,Archived (against not archived),0.840477,0.661825,1.06735,0.154054,45011,10460
+tf,poisson,prov_azure,Main provider Azure (against AWS),2.7181,2.48458,2.97358,1.6119e-105,45011,10460
+tf,poisson,prov_google,Main provider Google (against AWS),0.897401,0.75385,1.06829,0.223523,45011,10460
+tf,poisson,prov_other,Main provider other (against AWS),3.02323,1.01679,8.98901,0.0466006,45011,10460
+any_shared_noip,logit,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",1.87802,1.84327,1.91341,0,76331,31012
+any_shared_noip,logit,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",1.14881,1.04103,1.26776,0.0057818,76331,31012
+any_shared_noip,logit,span_years,"Development span, per year (creation to last commit)",1.00513,0.977895,1.03312,0.715202,76331,31012
+any_shared_noip,logit,inactive_years,"Time since last commit, per year",1.0774,1.06394,1.09103,3.06813e-31,76331,31012
+any_shared_noip,logit,archived,Archived (against not archived),0.849139,0.711076,1.01401,0.0708677,76331,31012
+any_shared_noip,logit,prov_azure,Main provider Azure (against AWS),1.84207,1.69232,2.00507,2.80465e-45,76331,31012
+any_shared_noip,logit,prov_google,Main provider Google (against AWS),0.8283,0.766869,0.894652,1.65666e-06,76331,31012
+any_shared_noip,logit,prov_other,Main provider other (against AWS),1.47549,1.35636,1.60507,1.34223e-19,76331,31012
+any_shared_noip,logit,prov_none,No managed resources (against AWS),0.944689,0.651457,1.36991,0.76412,76331,31012
+shared_noip,poisson,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",0.930495,0.915492,0.945745,3.77251e-18,76331,31012
+shared_noip,poisson,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",1.04721,0.952098,1.15182,0.342361,76331,31012
+shared_noip,poisson,span_years,"Development span, per year (creation to last commit)",1.05525,1.02174,1.08987,0.00109042,76331,31012
+shared_noip,poisson,inactive_years,"Time since last commit, per year",1.07401,1.05778,1.09049,3.96429e-20,76331,31012
+shared_noip,poisson,archived,Archived (against not archived),0.94789,0.804568,1.11674,0.522276,76331,31012
+shared_noip,poisson,prov_azure,Main provider Azure (against AWS),1.20634,1.10266,1.31975,4.28416e-05,76331,31012
+shared_noip,poisson,prov_google,Main provider Google (against AWS),0.603841,0.54849,0.664778,8.34355e-25,76331,31012
+shared_noip,poisson,prov_other,Main provider other (against AWS),1.16573,1.06192,1.2797,0.00127174,76331,31012
+shared_noip,poisson,prov_none,No managed resources (against AWS),1.03607,0.613819,1.7488,0.894449,76331,31012
+any_shared_forks,logit,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",2.02027,1.97351,2.06812,0,76331,44263
+any_shared_forks,logit,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",0.931196,0.839806,1.03253,0.176197,76331,44263
+any_shared_forks,logit,span_years,"Development span, per year (creation to last commit)",0.913115,0.887285,0.939696,5.35789e-10,76331,44263
+any_shared_forks,logit,inactive_years,"Time since last commit, per year",1.07145,1.05343,1.08978,1.51427e-15,76331,44263
+any_shared_forks,logit,archived,Archived (against not archived),0.766591,0.627284,0.936834,0.00938696,76331,44263
+any_shared_forks,logit,prov_azure,Main provider Azure (against AWS),0.51639,0.474274,0.562247,2.40444e-52,76331,44263
+any_shared_forks,logit,prov_google,Main provider Google (against AWS),0.447176,0.404038,0.494918,1.59863e-54,76331,44263
+any_shared_forks,logit,prov_other,Main provider other (against AWS),0.560664,0.506094,0.621118,1.65237e-28,76331,44263
+any_shared_forks,logit,prov_none,No managed resources (against AWS),0.326794,0.231517,0.461281,2.02039e-10,76331,44263
+any_tf_forks,logit,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",2.02628,1.98402,2.06945,0,45011,10460
+any_tf_forks,logit,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",0.961419,0.870277,1.06211,0.438779,45011,10460
+any_tf_forks,logit,span_years,"Development span, per year (creation to last commit)",0.901058,0.874116,0.92883,1.73517e-11,45011,10460
+any_tf_forks,logit,inactive_years,"Time since last commit, per year",0.941362,0.928197,0.954715,4.13895e-17,45011,10460
+any_tf_forks,logit,archived,Archived (against not archived),0.847888,0.71446,1.00623,0.0589166,45011,10460
+any_tf_forks,logit,prov_azure,Main provider Azure (against AWS),3.4152,3.13533,3.72006,2.10267e-174,45011,10460
+any_tf_forks,logit,prov_google,Main provider Google (against AWS),0.808953,0.704724,0.928598,0.00259031,45011,10460
+any_tf_forks,logit,prov_other,Main provider other (against AWS),0.958021,0.802723,1.14336,0.634603,45011,10460
+shared_forks,poisson,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",0.897453,0.884108,0.910999,1.73982e-45,76331,44263
+shared_forks,poisson,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",1.0669,0.982214,1.15888,0.124871,76331,44263
+shared_forks,poisson,span_years,"Development span, per year (creation to last commit)",1.01354,0.990626,1.03698,0.249007,76331,44263
+shared_forks,poisson,inactive_years,"Time since last commit, per year",1.07752,1.06656,1.08861,2.07975e-46,76331,44263
+shared_forks,poisson,archived,Archived (against not archived),0.882265,0.763928,1.01893,0.0882464,76331,44263
+shared_forks,poisson,prov_azure,Main provider Azure (against AWS),0.563816,0.521736,0.609291,1.64071e-47,76331,44263
+shared_forks,poisson,prov_google,Main provider Google (against AWS),0.381424,0.3499,0.415789,2.68445e-106,76331,44263
+shared_forks,poisson,prov_other,Main provider other (against AWS),0.68589,0.628449,0.74858,2.93358e-17,76331,44263
+shared_forks,poisson,prov_none,No managed resources (against AWS),0.576684,0.385925,0.861734,0.00722882,76331,44263
+tf_forks,poisson,log2_size,"Size, per doubling (lines; judged resource-rule pairs for Terraform-specific)",1.0348,0.969753,1.10421,0.301745,45011,10460
+tf_forks,poisson,log10_popularity,"Popularity, per 10-fold (1 + stars; 1 + forks in the sensitivity run)",0.93272,0.786055,1.10675,0.424899,45011,10460
+tf_forks,poisson,span_years,"Development span, per year (creation to last commit)",0.968667,0.920255,1.01962,0.223604,45011,10460
+tf_forks,poisson,inactive_years,"Time since last commit, per year",0.983648,0.96642,1.00118,0.0674313,45011,10460
+tf_forks,poisson,archived,Archived (against not archived),0.843312,0.665029,1.06939,0.159625,45011,10460
+tf_forks,poisson,prov_azure,Main provider Azure (against AWS),2.72277,2.48842,2.9792,1.77178e-105,45011,10460
+tf_forks,poisson,prov_google,Main provider Google (against AWS),0.898285,0.755268,1.06838,0.225379,45011,10460
+tf_forks,poisson,prov_other,Main provider other (against AWS),3.01105,1.01819,8.90439,0.0463099,45011,10460

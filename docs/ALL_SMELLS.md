@@ -52,7 +52,7 @@ Repositories with at least one smell of either kind: 46,415 (60.8%); shared only
 A second whole-dataset run on 2026-12-06 (both detectors, all 82,749 archive members, same code as the first, written to a fresh directory) gave
 output files **byte-identical** to the stored run: the six shared-smell files, and the Terraform-specific instance, inventory and
 repository-rule files. The archive's MD5 matched the recorded one, the counts of files, parsed files and syntax failures matched
-(1,513,377; 1,502,551; 10,822), and this table, `oracle/results/rq1_density.csv` and `docs/tfspecific_tables.md` rebuilt from the second run
+(1,513,377; 1,502,551; 10,822), and this table, `results/rq1/rq1_density.csv` and `docs/tfspecific_tables.md` rebuilt from the second run
 matched the committed ones. The checksums of the outputs are in `docs/FULL_RUN.sha256`
 (`cd smellsList && sha256sum -c ../docs/FULL_RUN.sha256`).
 
@@ -64,7 +64,7 @@ and the list is the same on every run.
 
 ```
 python3 -I scripts/all_smells_table.py --exclude repoList/excluded_repos.csv --labels oracle/labels_LC.csv \
-    --csv-out oracle/results/all_smells.csv
+    --csv-out results/all_smells/all_smells.csv
 ```
 
 About six seconds, from `smellsList/full_adapted.csv`, `smellsList/full_tfspecific.*` and `oracle/`.

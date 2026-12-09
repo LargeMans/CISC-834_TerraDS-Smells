@@ -46,7 +46,7 @@ none. The five-smell precision (86.9%) is weighted by the full run's counts, so 
 oracle's pooled 87.1%, which is weighted by the pilot's. **With unflagged candidates** divides by the oracle's recall as well
 (precision over recall), adding the real smells among the cue-only near-misses; recall is relative to the
 candidate pool, so this is a lower bound on the real density, and it counts things the original rules do not look for (`::/0`, a bare
-`*`). It is in `oracle/results/rq1_density.csv` and is not for comparison with the baselines.
+`*`). It is in `results/rq1/rq1_density.csv` and is not for comparison with the baselines.
 
 ## Terraform, raw and corrected (`adapted`)
 
@@ -61,7 +61,7 @@ candidate pool, so this is a lower bound on the real density, and it counts thin
 
 Precision and recall are the oracle's (`docs/ORACLE.md`). The `paper` rule set (sensitivity) gives 4.00 per KLOC raw and 3.67
 (3.19-3.76) corrected for all five, and 1.47 and 1.14 without the address; every comparison below has the same direction under it
-(`oracle/results/rq1_density.txt`).
+(`results/rq1/rq1_density.txt`).
 
 ## Against Ansible and Chef, GitHub datasets (primary)
 
@@ -115,8 +115,8 @@ direction: 18.47 (Ansible) and 29.07 (Chef) per KLOC against 5.18, and unrestric
 ## Limits
 
 - **Different populations.** The baselines are curated, active repositories with ten or more developers. TerraDS repositories are every public Terraform repository in the dataset
-  apart from the exclusion list, and the kept set probably includes many small, personal or short-lived ones (not measured here). Whether that explains part of the gap is open: the repository metadata (RQ3) can
-  restrict the full run to repositories that pass a comparable filter, and that check is not done.
+  apart from the exclusion list, and the kept set probably includes many small, personal or short-lived ones (not measured here). The metadata has no contributor or commit counts, so that filter cannot be applied, but restricting to repositories with 10 or more stars, or with a commit in the last
+  year, lowers Terraform's density (4.50 and 4.39 per KLOC, 3.75 for both) and widens the gap to Ansible and Chef (`docs/RQ3.md`), so the gap does not close in the subsets nearest the paper's population.
 - **Different tools, different rules.** The Terraform rules are an adaptation of SLAC's, not SLAC. Terraform has variables and references where Ansible and Chef have
   literal strings, so a literal secret may well be rarer, but this was not tested. `.tfvars` files are not in TerraDS, so secrets kept there are invisible to the Terraform
   count, which pushes it down.
@@ -135,7 +135,7 @@ direction: 18.47 (Ansible) and 29.07 (Chef) per KLOC against 5.18, and unrestric
 ```
 python3 -I scripts/rq1_density.py --prefix smellsList/full --exclude repoList/excluded_repos.csv \
     --oracle-dir oracle --labels oracle/labels_LC.csv --baselines baselines \
-    --csv-out oracle/results/rq1_density.csv > oracle/results/rq1_density.txt
+    --csv-out results/rq1/rq1_density.csv > results/rq1/rq1_density.txt
 ```
 
 About 15 seconds. The per-file outputs (`smellsList/full_*.csv`) are from `docs/FULL_RUN.md`.
