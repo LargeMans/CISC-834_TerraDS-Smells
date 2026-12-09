@@ -3,7 +3,7 @@
 family. Standard library only; reads the outputs of the two whole-dataset runs and the oracle results.
 
     python3 -I scripts/all_smells_table.py --exclude repoList/excluded_repos.csv --labels oracle/labels_LC.csv \\
-        [--csv-out oracle/results/all_smells.csv] > docs/ALL_SMELLS_table.md
+        [--csv-out results/all_smells/all_smells.csv] > table.md
 
 Scope is the one used everywhere else: parsed files of the kept repositories, `adapted` rules for the shared smells,
 explicit insecure settings only for the Terraform-specific rules (public-IP rules out). Density is occurrences per

@@ -24,7 +24,6 @@ Needs numpy, pandas and statsmodels (requirements-analysis.txt); the rest of the
 from __future__ import annotations
 
 import argparse
-import csv
 import sqlite3
 import sys
 import warnings
@@ -255,10 +254,6 @@ def fit(df: pd.DataFrame, outcome: str, kind: str, label: str | None = None, pop
 
 
 # --- output ----------------------------------------------------------------------------------
-
-
-def fmt_p(p: float) -> str:
-    return "<0.001" if p < 0.001 else f"{p:.3f}"
 
 
 def bands_markdown(tab: pd.DataFrame) -> str:

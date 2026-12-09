@@ -45,6 +45,7 @@ tests/                         parser, extractor, detector, oracle and runner te
 requirements.txt               pinned dependencies
 
 repoList/excluded_repos.csv    repositories left out of the analysis, with the reason for each
+results/                       machine-readable outputs of the analyses: rq1/, all_smells/, rq3/ (oracle scores are in oracle/results/)
 oracle/                        the hand-labelling sample: 446 items, 163 for the five shared smells and 283 for the Terraform-specific rules
 ```
 

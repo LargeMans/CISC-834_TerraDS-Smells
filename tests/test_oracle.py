@@ -727,7 +727,7 @@ def test_part_option_scores_one_part_and_ignores_the_other_parts_labels(built, t
     label_all(both, items)
     assert score_oracle.main([*args, "--labels", str(both), "--part", "terraform"]) == 0
     printed = capsys.readouterr().out
-    assert f"items in sample: 4 (terraform 4)" in printed and "=== Shared smells ===" not in printed and "=== Terraform rules ===" in printed
+    assert "items in sample: 4 (terraform 4)" in printed and "=== Shared smells ===" not in printed and "=== Terraform rules ===" in printed
 
 
 def test_score_cli_refuses_unlabelled_and_foreign_labels(built, tmp_path, capsys):

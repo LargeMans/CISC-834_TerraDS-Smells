@@ -6,8 +6,13 @@ implemented (`docs/RULES.md`). This note covers the other three, which exist onl
 original study, and says what a Terraform version would be, how often its signal occurs in TerraDS,
 and what it would cost.
 
-Status: **evaluation only. Nothing here is implemented in the detector.** Counts are text searches over
-every `.tf` file in the archive, not parser output and not hand-judged (see Limits).
+Status: **evaluation only, and parked. Nothing here is implemented in the detector**, and the study now
+covers the five shared smells and the Terraform-only smells. Counts are text searches over every `.tf`
+file in the archive, not parser output and not hand-judged (see Limits), and they were made before the
+repository exclusion list (`docs/EXCLUDED_REPOS.md`), so they include the deliberately vulnerable and
+tutorial repositories and are not comparable with the figures of `docs/RQ1.md`. The scan scripts and
+their JSON output were removed from the tree; they are in commit `01b9e6e` (`scripts/chef_scans/`,
+`docs/chef_scans/`).
 
 ## Verdicts
 
@@ -102,7 +107,7 @@ are enough to show that a literal port gives about 14,000 hits of which perhaps 
 the situation the paper cares about. If the rule is limited to the paper's own caveat (a weak hash
 applied to something that looks like a password or secret) it finds about 120, 0.002 per KLOC, against
 Chef's 0.05. That 120 is also an upper bound: of the ten example lines kept in
-`docs/chef_scans/context.json`, some are the real thing (`admin_password = sha1(each.key)`,
+`docs/chef_scans/context.json` (commit `01b9e6e`), some are the real thing (`admin_password = sha1(each.key)`,
 `user_password_hash = SHA1('${var.rackadmin_password}')`) and some only contain the word
 (`filemd5(".../onepassword-vault-read.sh")`).
 
@@ -196,13 +201,7 @@ Rule choices to settle first, because they change the numbers:
 
 ## Reproducing
 
-```
-python3 -I scripts/chef_scans/scan_candidates.py . data/TerraDS.tar.gz docs/chef_scans/candidates.json
-python3 -I scripts/chef_scans/scan_context.py    . data/TerraDS.tar.gz docs/chef_scans/context.json
-python3 -I scripts/chef_scans/scan_case.py       . data/TerraDS.tar.gz docs/chef_scans/shell_case.json
-```
-
-Each takes about 4-5 minutes with two workers and reads the archive in a stream, as
-`scripts/detect_archive.py` does. The JSON files hold the counts above and a few example lines per
-pattern. The admin-user figures in Reading A come from `smellsList/full_adapted.instances.csv` (the
-full-run output, not committed).
+The three scans (`scripts/chef_scans/scan_candidates.py`, `scan_context.py`, `scan_case.py`) and the JSON files they wrote
+(`docs/chef_scans/`) are in commit `01b9e6e`: `git show 01b9e6e:scripts/chef_scans/scan_candidates.py`, or check the commit out. Each took
+about 4-5 minutes with two workers and read the archive in a stream, as `scripts/detect_archive.py` does. The admin-user figures in
+Reading A come from `smellsList/full_adapted.instances.csv` (the full-run output, not committed).

@@ -1,7 +1,5 @@
 from collections import Counter
 
-import pytest
-
 from terrasmells import parse_text
 from terrasmells import resource_rules as rr
 
