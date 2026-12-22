@@ -1,4 +1,5 @@
-# Only for scripts/rq3_characteristics.py (regression and bootstrap); everything else is standard library.
+# Only for scripts/rq3_characteristics.py (regression and bootstrap) and scripts/rq3_forest.py (forest and boosting); everything else is standard library.
 numpy>=2
 pandas>=2.2
 statsmodels>=0.14
+scikit-learn>=1.4

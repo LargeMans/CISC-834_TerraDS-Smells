@@ -6,7 +6,7 @@ Chef Scripts* (Rahman et al.) on the TerraDS dataset (CISC-834).
 **Status:** parser, the five shared smell rules and the Terraform-specific rules, both run over the whole
 dataset with deliberately vulnerable and tutorial repositories left out, the hand-labelled validation samples
 (scored), RQ1, the comparison of the shared smells with the Ansible and Chef baselines (`docs/RQ1.md`), and RQ3,
-how smells relate to repository characteristics (`docs/RQ3.md`).
+how smells relate to repository characteristics (`docs/RQ3.md`, with a random-forest robustness check in `docs/RQ3_FOREST.md`).
 
 ## Layout
 
@@ -31,9 +31,12 @@ scripts/all_smells_table.py    one table of every smell (shared and Terraform-sp
 docs/ALL_SMELLS.md             that table, how to read it, and the check that the stored runs are current
 scripts/rq3_characteristics.py RQ3: smells by repository characteristic (bands and regressions); needs requirements-analysis.txt
 docs/RQ3.md                    RQ3 answer, tables, limits; full results in results/rq3/
+scripts/rq3_forest.py          RQ3 robustness check: random forest and boosted trees against the regressions, cross-validated by owner; needs requirements-analysis.txt
+docs/RQ3_FOREST.md             that check: answer, method, limits; results in results/rq3_forest/
 scripts/detect_archive.py      whole-dataset run straight from TerraDS.tar.gz (parallel, resumable)
 terrasmells/resource_rules.py  54 resource-level rules for Terraform-specific smells (encryption, public access, logging, ...)
 scripts/detect_resource_smells.py  whole-dataset run of those rules (parallel, resumable)
+scripts/detect_both.py         one pass for both runs (shares each file's parse; writes the shared outputs and the Terraform-specific rule table only)
 scripts/tfspecific_tables.py   markdown tables from that run (explicit settings only; --exclude applies the repository list)
 terrasmells/repo_filter.py     word rules that spot deliberately vulnerable and tutorial repositories from their metadata
 scripts/exclude_repos.py       builds repoList/excluded_repos.csv (metadata rules + copies found by content)
@@ -45,7 +48,7 @@ tests/                         parser, extractor, detector, oracle and runner te
 requirements.txt               pinned dependencies
 
 repoList/excluded_repos.csv    repositories left out of the analysis, with the reason for each
-results/                       machine-readable outputs of the analyses: rq1/, all_smells/, rq3/ (oracle scores are in oracle/results/)
+results/                       machine-readable outputs of the analyses: rq1/, all_smells/, rq3/, rq3_forest/ (oracle scores are in oracle/results/)
 oracle/                        the hand-labelling sample: 446 items, 163 for the five shared smells and 283 for the Terraform-specific rules
 ```
 
@@ -139,6 +142,7 @@ python3 -I scripts/shared_smell_report.py --prefix smellsList/full --exclude rep
 python3 -I scripts/rq1_density.py --prefix smellsList/full --exclude repoList/excluded_repos.csv --labels oracle/labels_LC.csv   # docs/RQ1.md
 python3 -I scripts/all_smells_table.py --exclude repoList/excluded_repos.csv --labels oracle/labels_LC.csv   # docs/ALL_SMELLS.md
 python3 -I scripts/rq3_characteristics.py --exclude repoList/excluded_repos.csv --out-dir results/rq3   # docs/RQ3.md (pip install -r requirements-analysis.txt first)
+python3 -I scripts/rq3_forest.py --exclude repoList/excluded_repos.csv --out results/rq3_forest   # docs/RQ3_FOREST.md (about 20 minutes on two cores)
 ```
 
 Output files per rule set (`paper`, `adapted`): `full_<set>.csv`, `full_<set>.noscript.csv`,
