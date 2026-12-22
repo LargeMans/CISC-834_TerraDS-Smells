@@ -1,0 +1,1021 @@
+tag,target,model,rep,fold,feature,drop
+main,any,linear,0,0,Size,0.2800663757195772
+main,any,linear,0,0,Popularity,8.247065604838344e-05
+main,any,linear,0,0,Development span,0.0013839782097777031
+main,any,linear,0,0,Time since last commit,0.0026954118321391163
+main,any,linear,0,0,Archived,0.0002752578634817593
+main,any,linear,0,0,Main provider,0.027348305192375744
+main,any,flex,0,0,Size,0.2817345918811251
+main,any,flex,0,0,Popularity,0.000673040356436061
+main,any,flex,0,0,Development span,0.004678356999101407
+main,any,flex,0,0,Time since last commit,0.0028439755793246424
+main,any,flex,0,0,Archived,-0.000492331210834418
+main,any,flex,0,0,Main provider,0.025767343388425956
+main,any,inter,0,0,Size,0.2802880893022661
+main,any,inter,0,0,Popularity,0.0009705489329360217
+main,any,inter,0,0,Development span,0.009892421321962941
+main,any,inter,0,0,Time since last commit,0.008965607167485956
+main,any,inter,0,0,Archived,-0.0010556154307811427
+main,any,inter,0,0,Main provider,0.02914625964393347
+main,any,forest,0,0,Size,0.28442947916492195
+main,any,forest,0,0,Popularity,0.0004737882027660567
+main,any,forest,0,0,Development span,0.012016299626891047
+main,any,forest,0,0,Time since last commit,0.014565299705044221
+main,any,forest,0,0,Archived,5.472787705257387e-05
+main,any,forest,0,0,Main provider,0.03734978773635744
+main,any,boost,0,0,Size,0.2806060373308413
+main,any,boost,0,0,Popularity,0.000130648403800393
+main,any,boost,0,0,Development span,0.009336781161193408
+main,any,boost,0,0,Time since last commit,0.011494674408629724
+main,any,boost,0,0,Archived,-0.0010344407143627055
+main,any,boost,0,0,Main provider,0.032340158284121234
+main,any,linear,0,1,Size,0.25839778604183256
+main,any,linear,0,1,Popularity,1.4383585895116902e-06
+main,any,linear,0,1,Development span,0.005500729633147627
+main,any,linear,0,1,Time since last commit,0.004444764588389938
+main,any,linear,0,1,Archived,0.0006446288256523602
+main,any,linear,0,1,Main provider,0.02356981754440368
+main,any,flex,0,1,Size,0.2573736938025286
+main,any,flex,0,1,Popularity,0.00042674229863881585
+main,any,flex,0,1,Development span,0.008731210534797584
+main,any,flex,0,1,Time since last commit,0.006266157688663787
+main,any,flex,0,1,Archived,1.7096246257897185e-05
+main,any,flex,0,1,Main provider,0.02378926451879909
+main,any,inter,0,1,Size,0.25656643507440086
+main,any,inter,0,1,Popularity,0.0008090404614466973
+main,any,inter,0,1,Development span,0.012625644628825594
+main,any,inter,0,1,Time since last commit,0.017095086414447458
+main,any,inter,0,1,Archived,0.0009420829080573068
+main,any,inter,0,1,Main provider,0.029224005159472377
+main,any,forest,0,1,Size,0.2672419935695832
+main,any,forest,0,1,Popularity,0.0011224958062499013
+main,any,forest,0,1,Development span,0.01783643245559624
+main,any,forest,0,1,Time since last commit,0.017831022395968066
+main,any,forest,0,1,Archived,0.0004920636180280047
+main,any,forest,0,1,Main provider,0.03778183053220929
+main,any,boost,0,1,Size,0.26322279617520244
+main,any,boost,0,1,Popularity,6.660325171314874e-05
+main,any,boost,0,1,Development span,0.015425041449145305
+main,any,boost,0,1,Time since last commit,0.022308689914000757
+main,any,boost,0,1,Archived,0.0004136787978162304
+main,any,boost,0,1,Main provider,0.029621820044782365
+main,any,linear,0,2,Size,0.26658961679405446
+main,any,linear,0,2,Popularity,-9.611825444594269e-05
+main,any,linear,0,2,Development span,0.004024664968675096
+main,any,linear,0,2,Time since last commit,0.002952580063721788
+main,any,linear,0,2,Archived,0.00012859536519965742
+main,any,linear,0,2,Main provider,0.029042238167012457
+main,any,flex,0,2,Size,0.2621413788007132
+main,any,flex,0,2,Popularity,0.0008572720837163872
+main,any,flex,0,2,Development span,0.006299049925902023
+main,any,flex,0,2,Time since last commit,0.004690342705641837
+main,any,flex,0,2,Archived,-4.775002678886198e-05
+main,any,flex,0,2,Main provider,0.02815741061821797
+main,any,inter,0,2,Size,0.26762156656508984
+main,any,inter,0,2,Popularity,0.0005775817170494135
+main,any,inter,0,2,Development span,0.012854993462405817
+main,any,inter,0,2,Time since last commit,0.013417862957231241
+main,any,inter,0,2,Archived,0.0004317006888001629
+main,any,inter,0,2,Main provider,0.03318064730327347
+main,any,forest,0,2,Size,0.2755638375302943
+main,any,forest,0,2,Popularity,0.0012351413743919015
+main,any,forest,0,2,Development span,0.015624197896353553
+main,any,forest,0,2,Time since last commit,0.01381475270719279
+main,any,forest,0,2,Archived,0.0003911486287155874
+main,any,forest,0,2,Main provider,0.04195936321285043
+main,any,boost,0,2,Size,0.2716103710911255
+main,any,boost,0,2,Popularity,0.0005126131187783711
+main,any,boost,0,2,Development span,0.015068981632437473
+main,any,boost,0,2,Time since last commit,0.013959186474493346
+main,any,boost,0,2,Archived,0.0003032730525186489
+main,any,boost,0,2,Main provider,0.034720940294064195
+main,any,linear,0,3,Size,0.27182832546211255
+main,any,linear,0,3,Popularity,5.679536078018188e-05
+main,any,linear,0,3,Development span,0.004187828628370638
+main,any,linear,0,3,Time since last commit,0.0025120347882598426
+main,any,linear,0,3,Archived,0.000977112936607627
+main,any,linear,0,3,Main provider,0.03234848622883807
+main,any,flex,0,3,Size,0.2705216442788548
+main,any,flex,0,3,Popularity,0.00041088492115143316
+main,any,flex,0,3,Development span,0.00782250793832151
+main,any,flex,0,3,Time since last commit,0.004166524773578428
+main,any,flex,0,3,Archived,0.0005578238337105024
+main,any,flex,0,3,Main provider,0.029626540839589155
+main,any,inter,0,3,Size,0.27047848457863494
+main,any,inter,0,3,Popularity,0.00024170227785358378
+main,any,inter,0,3,Development span,0.011736305540004821
+main,any,inter,0,3,Time since last commit,0.010051640066619238
+main,any,inter,0,3,Archived,0.00031343122312066374
+main,any,inter,0,3,Main provider,0.031123947219590442
+main,any,forest,0,3,Size,0.27835606725827866
+main,any,forest,0,3,Popularity,0.0010140366345144924
+main,any,forest,0,3,Development span,0.015618122495056563
+main,any,forest,0,3,Time since last commit,0.016865437334124267
+main,any,forest,0,3,Archived,0.0004092886239085991
+main,any,forest,0,3,Main provider,0.04270186625746286
+main,any,boost,0,3,Size,0.27144565671091714
+main,any,boost,0,3,Popularity,0.00027969017392215356
+main,any,boost,0,3,Development span,0.013859500222307974
+main,any,boost,0,3,Time since last commit,0.012355345632467096
+main,any,boost,0,3,Archived,0.001127015690776334
+main,any,boost,0,3,Main provider,0.03306744159919184
+main,any,linear,0,4,Size,0.25020664511470536
+main,any,linear,0,4,Popularity,-3.2805834953131274e-05
+main,any,linear,0,4,Development span,0.005042967250851849
+main,any,linear,0,4,Time since last commit,0.0014214149592772785
+main,any,linear,0,4,Archived,0.001556619211258381
+main,any,linear,0,4,Main provider,0.02509038688595816
+main,any,flex,0,4,Size,0.2558406310608012
+main,any,flex,0,4,Popularity,0.00045713529891333593
+main,any,flex,0,4,Development span,0.007935379705639956
+main,any,flex,0,4,Time since last commit,0.002926218104087719
+main,any,flex,0,4,Archived,0.0008709575396275149
+main,any,flex,0,4,Main provider,0.023700443147070704
+main,any,inter,0,4,Size,0.2547916056688189
+main,any,inter,0,4,Popularity,0.0002613367939751088
+main,any,inter,0,4,Development span,0.01790161625034037
+main,any,inter,0,4,Time since last commit,0.014873857368136456
+main,any,inter,0,4,Archived,0.0011037537616868098
+main,any,inter,0,4,Main provider,0.02913368655214843
+main,any,forest,0,4,Size,0.2734226552794235
+main,any,forest,0,4,Popularity,0.0013732450047808653
+main,any,forest,0,4,Development span,0.01903659357198284
+main,any,forest,0,4,Time since last commit,0.019943342630689698
+main,any,forest,0,4,Archived,0.000643738263647331
+main,any,forest,0,4,Main provider,0.04002447618900873
+main,any,boost,0,4,Size,0.26301617479469874
+main,any,boost,0,4,Popularity,-5.8012163612952694e-05
+main,any,boost,0,4,Development span,0.017024448854634777
+main,any,boost,0,4,Time since last commit,0.015595113347760092
+main,any,boost,0,4,Archived,0.00012195900504358148
+main,any,boost,0,4,Main provider,0.03139254233892724
+main,any,linear,1,0,Size,0.25928421703710197
+main,any,linear,1,0,Popularity,-2.139870469558547e-05
+main,any,linear,1,0,Development span,0.0027884760616404547
+main,any,linear,1,0,Time since last commit,0.0025995327801414114
+main,any,linear,1,0,Archived,0.000757087362728226
+main,any,linear,1,0,Main provider,0.027445434631000687
+main,any,flex,1,0,Size,0.26383582181082
+main,any,flex,1,0,Popularity,0.0006046038472865556
+main,any,flex,1,0,Development span,0.006205743421498711
+main,any,flex,1,0,Time since last commit,0.004080801215860463
+main,any,flex,1,0,Archived,0.0005982570455086433
+main,any,flex,1,0,Main provider,0.026238571498123253
+main,any,inter,1,0,Size,0.26126312785118383
+main,any,inter,1,0,Popularity,0.000555510007560045
+main,any,inter,1,0,Development span,0.010869708566951408
+main,any,inter,1,0,Time since last commit,0.012654359622720324
+main,any,inter,1,0,Archived,0.0006401431897095078
+main,any,inter,1,0,Main provider,0.02923272789789927
+main,any,forest,1,0,Size,0.27344041954026593
+main,any,forest,1,0,Popularity,0.001088984798558068
+main,any,forest,1,0,Development span,0.014478286666115114
+main,any,forest,1,0,Time since last commit,0.01772921378457215
+main,any,forest,1,0,Archived,0.00017401501757713378
+main,any,forest,1,0,Main provider,0.038044085306437825
+main,any,boost,1,0,Size,0.265841699663625
+main,any,boost,1,0,Popularity,0.00035118053993277165
+main,any,boost,1,0,Development span,0.012693250955692681
+main,any,boost,1,0,Time since last commit,0.012834396317308983
+main,any,boost,1,0,Archived,0.0008823611406775789
+main,any,boost,1,0,Main provider,0.029282627680708606
+main,any,linear,1,1,Size,0.26284859327782184
+main,any,linear,1,1,Popularity,-0.00014049971658991467
+main,any,linear,1,1,Development span,0.004414550304783715
+main,any,linear,1,1,Time since last commit,0.003337653669962637
+main,any,linear,1,1,Archived,0.0007862963685415503
+main,any,linear,1,1,Main provider,0.027262906795219366
+main,any,flex,1,1,Size,0.2693082396561412
+main,any,flex,1,1,Popularity,0.0005171937030411522
+main,any,flex,1,1,Development span,0.006333190128240407
+main,any,flex,1,1,Time since last commit,0.004641866960938101
+main,any,flex,1,1,Archived,0.0006203691764843366
+main,any,flex,1,1,Main provider,0.021223971295797284
+main,any,inter,1,1,Size,0.2646268175689566
+main,any,inter,1,1,Popularity,0.0009812135612221606
+main,any,inter,1,1,Development span,0.012406993220809182
+main,any,inter,1,1,Time since last commit,0.013957698048235156
+main,any,inter,1,1,Archived,0.0008691643006294991
+main,any,inter,1,1,Main provider,0.029718248112527434
+main,any,forest,1,1,Size,0.2771851434910132
+main,any,forest,1,1,Popularity,0.0010419448574065515
+main,any,forest,1,1,Development span,0.015476519997467797
+main,any,forest,1,1,Time since last commit,0.018373966477395975
+main,any,forest,1,1,Archived,0.0005619873866865022
+main,any,forest,1,1,Main provider,0.03981289464819493
+main,any,boost,1,1,Size,0.2720396097082645
+main,any,boost,1,1,Popularity,0.0006103665548332082
+main,any,boost,1,1,Development span,0.012770171805703001
+main,any,boost,1,1,Time since last commit,0.015054190484692087
+main,any,boost,1,1,Archived,0.0008095924514078812
+main,any,boost,1,1,Main provider,0.03328977333186878
+main,any,linear,1,2,Size,0.2712959689823175
+main,any,linear,1,2,Popularity,-3.343638184494235e-05
+main,any,linear,1,2,Development span,0.0034485196545498975
+main,any,linear,1,2,Time since last commit,0.0023575771272589807
+main,any,linear,1,2,Archived,0.00035178699332816254
+main,any,linear,1,2,Main provider,0.027401230740845606
+main,any,flex,1,2,Size,0.27648331645400326
+main,any,flex,1,2,Popularity,0.00026275759106586527
+main,any,flex,1,2,Development span,0.005921683936759348
+main,any,flex,1,2,Time since last commit,0.0038643292621518
+main,any,flex,1,2,Archived,3.474563776695305e-07
+main,any,flex,1,2,Main provider,0.028243213220181418
+main,any,inter,1,2,Size,0.27102386531825395
+main,any,inter,1,2,Popularity,0.0008518170055021868
+main,any,inter,1,2,Development span,0.00968770822204662
+main,any,inter,1,2,Time since last commit,0.009783565897468816
+main,any,inter,1,2,Archived,0.0004894703596546313
+main,any,inter,1,2,Main provider,0.02962711182979194
+main,any,forest,1,2,Size,0.278886032696753
+main,any,forest,1,2,Popularity,0.0013708060504541986
+main,any,forest,1,2,Development span,0.015391063663676652
+main,any,forest,1,2,Time since last commit,0.01208143591937555
+main,any,forest,1,2,Archived,0.00022904928683825654
+main,any,forest,1,2,Main provider,0.038932537466875805
+main,any,boost,1,2,Size,0.2764411735203192
+main,any,boost,1,2,Popularity,-9.519297626503498e-05
+main,any,boost,1,2,Development span,0.014010931682623462
+main,any,boost,1,2,Time since last commit,0.01094056542130245
+main,any,boost,1,2,Archived,0.00020595099112685755
+main,any,boost,1,2,Main provider,0.033205731237557046
+main,any,linear,1,3,Size,0.26904622882100093
+main,any,linear,1,3,Popularity,-1.7747804382239885e-05
+main,any,linear,1,3,Development span,0.004947058261604909
+main,any,linear,1,3,Time since last commit,0.003162583843680733
+main,any,linear,1,3,Archived,0.0010940687103214164
+main,any,linear,1,3,Main provider,0.03131556946238462
+main,any,flex,1,3,Size,0.26824488511501116
+main,any,flex,1,3,Popularity,0.0007790167405405946
+main,any,flex,1,3,Development span,0.00908626908121235
+main,any,flex,1,3,Time since last commit,0.004046489918507534
+main,any,flex,1,3,Archived,0.00066139961384859
+main,any,flex,1,3,Main provider,0.03233394454546823
+main,any,inter,1,3,Size,0.2727549084340335
+main,any,inter,1,3,Popularity,0.0010344258484786817
+main,any,inter,1,3,Development span,0.01693128213210593
+main,any,inter,1,3,Time since last commit,0.013213003346029928
+main,any,inter,1,3,Archived,0.0014096136746680754
+main,any,inter,1,3,Main provider,0.03325566899191973
+main,any,forest,1,3,Size,0.2827348771167434
+main,any,forest,1,3,Popularity,0.0010310602124983248
+main,any,forest,1,3,Development span,0.01748244531675852
+main,any,forest,1,3,Time since last commit,0.016088958252803154
+main,any,forest,1,3,Archived,0.00040762118024506577
+main,any,forest,1,3,Main provider,0.041121857107497106
+main,any,boost,1,3,Size,0.2759082296682688
+main,any,boost,1,3,Popularity,0.00043712500889758754
+main,any,boost,1,3,Development span,0.01888434173033271
+main,any,boost,1,3,Time since last commit,0.01590218915754016
+main,any,boost,1,3,Archived,0.0006865233753941546
+main,any,boost,1,3,Main provider,0.036090084366160013
+main,any,linear,1,4,Size,0.2567268238375863
+main,any,linear,1,4,Popularity,2.850841674340021e-05
+main,any,linear,1,4,Development span,0.0038763711582672777
+main,any,linear,1,4,Time since last commit,0.0043388728251334
+main,any,linear,1,4,Archived,-0.00031041355589883635
+main,any,linear,1,4,Main provider,0.0280388908101169
+main,any,flex,1,4,Size,0.25538293993387473
+main,any,flex,1,4,Popularity,0.0003176077281917822
+main,any,flex,1,4,Development span,0.00631742669795704
+main,any,flex,1,4,Time since last commit,0.00483767175158567
+main,any,flex,1,4,Archived,-0.00021552112670419898
+main,any,flex,1,4,Main provider,0.02902510496963584
+main,any,inter,1,4,Size,0.2557819459881039
+main,any,inter,1,4,Popularity,0.0006278782054620624
+main,any,inter,1,4,Development span,0.011584647319765329
+main,any,inter,1,4,Time since last commit,0.01554712051398427
+main,any,inter,1,4,Archived,0.00031516197788461486
+main,any,inter,1,4,Main provider,0.032785689747729496
+main,any,forest,1,4,Size,0.27054394935503023
+main,any,forest,1,4,Popularity,0.0008040705941368409
+main,any,forest,1,4,Development span,0.015427712456024811
+main,any,forest,1,4,Time since last commit,0.016451802211251587
+main,any,forest,1,4,Archived,0.00030165893231309804
+main,any,forest,1,4,Main provider,0.04309672265524178
+main,any,boost,1,4,Size,0.2651418190000979
+main,any,boost,1,4,Popularity,-1.2939673471545898e-05
+main,any,boost,1,4,Development span,0.012189199237562565
+main,any,boost,1,4,Time since last commit,0.01646671368707342
+main,any,boost,1,4,Archived,-5.200013907236123e-05
+main,any,boost,1,4,Main provider,0.032667788486577254
+main,any,linear,2,0,Size,0.2661935438470266
+main,any,linear,2,0,Popularity,9.832882206239901e-07
+main,any,linear,2,0,Development span,0.004233860298632097
+main,any,linear,2,0,Time since last commit,0.0038028608085457494
+main,any,linear,2,0,Archived,0.0007099724052717082
+main,any,linear,2,0,Main provider,0.02882346814592257
+main,any,flex,2,0,Size,0.2646373689229979
+main,any,flex,2,0,Popularity,0.0002827655983225208
+main,any,flex,2,0,Development span,0.007775247316993916
+main,any,flex,2,0,Time since last commit,0.0049049566375855
+main,any,flex,2,0,Archived,0.00038874363655033717
+main,any,flex,2,0,Main provider,0.025801044475139367
+main,any,inter,2,0,Size,0.26221952278153665
+main,any,inter,2,0,Popularity,0.0004967350744681243
+main,any,inter,2,0,Development span,0.013569079479450796
+main,any,inter,2,0,Time since last commit,0.01138430669956586
+main,any,inter,2,0,Archived,0.0007123178243610417
+main,any,inter,2,0,Main provider,0.03358678019982053
+main,any,forest,2,0,Size,0.26939349573656435
+main,any,forest,2,0,Popularity,0.0009127043017523317
+main,any,forest,2,0,Development span,0.019970626328886354
+main,any,forest,2,0,Time since last commit,0.015204245223875368
+main,any,forest,2,0,Archived,0.0001409464916173886
+main,any,forest,2,0,Main provider,0.04060858185354266
+main,any,boost,2,0,Size,0.27218542558110376
+main,any,boost,2,0,Popularity,0.000642721450298922
+main,any,boost,2,0,Development span,0.015132792946504992
+main,any,boost,2,0,Time since last commit,0.013656502741254295
+main,any,boost,2,0,Archived,0.0002789175786190312
+main,any,boost,2,0,Main provider,0.03412028855107896
+main,any,linear,2,1,Size,0.26853669217478326
+main,any,linear,2,1,Popularity,4.398341445754905e-05
+main,any,linear,2,1,Development span,0.0030393048734941863
+main,any,linear,2,1,Time since last commit,0.002235873504019603
+main,any,linear,2,1,Archived,0.00021366012197993056
+main,any,linear,2,1,Main provider,0.02725957501155618
+main,any,flex,2,1,Size,0.26691792974502443
+main,any,flex,2,1,Popularity,0.0007128778683648807
+main,any,flex,2,1,Development span,0.005732105531591425
+main,any,flex,2,1,Time since last commit,0.0038597044130784797
+main,any,flex,2,1,Archived,4.22456501270041e-06
+main,any,flex,2,1,Main provider,0.028013465116857872
+main,any,inter,2,1,Size,0.2616934411540864
+main,any,inter,2,1,Popularity,0.001000832409088881
+main,any,inter,2,1,Development span,0.011674245849229992
+main,any,inter,2,1,Time since last commit,0.010929803589086573
+main,any,inter,2,1,Archived,0.0004238996446290777
+main,any,inter,2,1,Main provider,0.02965173744673999
+main,any,forest,2,1,Size,0.27798469712745166
+main,any,forest,2,1,Popularity,0.0012972161055359588
+main,any,forest,2,1,Development span,0.015212998173589676
+main,any,forest,2,1,Time since last commit,0.01576280583503714
+main,any,forest,2,1,Archived,-0.0001144827156965289
+main,any,forest,2,1,Main provider,0.04034748715083075
+main,any,boost,2,1,Size,0.26867276211808
+main,any,boost,2,1,Popularity,0.0005143932228310888
+main,any,boost,2,1,Development span,0.011771475761004235
+main,any,boost,2,1,Time since last commit,0.011276732258415079
+main,any,boost,2,1,Archived,4.0997256210040245e-05
+main,any,boost,2,1,Main provider,0.03285660931498424
+main,any,linear,2,2,Size,0.26680372639652034
+main,any,linear,2,2,Popularity,-0.0004547015053097403
+main,any,linear,2,2,Development span,0.005540448761558403
+main,any,linear,2,2,Time since last commit,0.004162219595746142
+main,any,linear,2,2,Archived,0.0002799954490613765
+main,any,linear,2,2,Main provider,0.028619430563642967
+main,any,flex,2,2,Size,0.26277321452022107
+main,any,flex,2,2,Popularity,2.1676359349076524e-05
+main,any,flex,2,2,Development span,0.009115748653863442
+main,any,flex,2,2,Time since last commit,0.006315460875512935
+main,any,flex,2,2,Archived,4.92295518185748e-05
+main,any,flex,2,2,Main provider,0.026079461601421994
+main,any,inter,2,2,Size,0.27064788402113293
+main,any,inter,2,2,Popularity,0.0008657296606813247
+main,any,inter,2,2,Development span,0.01361320086740525
+main,any,inter,2,2,Time since last commit,0.01841091158060293
+main,any,inter,2,2,Archived,0.0006889310637095969
+main,any,inter,2,2,Main provider,0.03313364841596522
+main,any,forest,2,2,Size,0.27825224029266143
+main,any,forest,2,2,Popularity,0.0016733955351189156
+main,any,forest,2,2,Development span,0.017319318305583364
+main,any,forest,2,2,Time since last commit,0.020245677443690102
+main,any,forest,2,2,Archived,0.0005289613879997934
+main,any,forest,2,2,Main provider,0.04565697307301719
+main,any,boost,2,2,Size,0.27756109856092925
+main,any,boost,2,2,Popularity,0.000385229997057146
+main,any,boost,2,2,Development span,0.015766572930967393
+main,any,boost,2,2,Time since last commit,0.020793383102726826
+main,any,boost,2,2,Archived,-3.1936559025669276e-06
+main,any,boost,2,2,Main provider,0.03627226965370767
+main,any,linear,2,3,Size,0.2546779651443045
+main,any,linear,2,3,Popularity,-1.2709357029183632e-05
+main,any,linear,2,3,Development span,0.00394777875493163
+main,any,linear,2,3,Time since last commit,0.002838541127461125
+main,any,linear,2,3,Archived,0.0012777376381863381
+main,any,linear,2,3,Main provider,0.02627301533332388
+main,any,flex,2,3,Size,0.2584988364967327
+main,any,flex,2,3,Popularity,0.0003113588141638868
+main,any,flex,2,3,Development span,0.0050688403072695065
+main,any,flex,2,3,Time since last commit,0.003273315562936918
+main,any,flex,2,3,Archived,0.0005152307045715454
+main,any,flex,2,3,Main provider,0.02381994142162447
+main,any,inter,2,3,Size,0.259530632865135
+main,any,inter,2,3,Popularity,0.0005719029035999856
+main,any,inter,2,3,Development span,0.01005109897115497
+main,any,inter,2,3,Time since last commit,0.01223198649566104
+main,any,inter,2,3,Archived,0.0013271492934886497
+main,any,inter,2,3,Main provider,0.028944105346629834
+main,any,forest,2,3,Size,0.2634832519825506
+main,any,forest,2,3,Popularity,0.0006729193615589435
+main,any,forest,2,3,Development span,0.013500742673253185
+main,any,forest,2,3,Time since last commit,0.014619497561292827
+main,any,forest,2,3,Archived,7.776364718858897e-05
+main,any,forest,2,3,Main provider,0.03749078696484026
+main,any,boost,2,3,Size,0.26642626502374045
+main,any,boost,2,3,Popularity,-0.00011004332533082195
+main,any,boost,2,3,Development span,0.012650491682749732
+main,any,boost,2,3,Time since last commit,0.013346400495769462
+main,any,boost,2,3,Archived,0.0011390925836928245
+main,any,boost,2,3,Main provider,0.031456462347065395
+main,any,linear,2,4,Size,0.27474499443660555
+main,any,linear,2,4,Popularity,5.9984780013677685e-06
+main,any,linear,2,4,Development span,0.004501645626560302
+main,any,linear,2,4,Time since last commit,0.0020181845023815592
+main,any,linear,2,4,Archived,0.0008884635428199616
+main,any,linear,2,4,Main provider,0.02784271795444726
+main,any,flex,2,4,Size,0.2730527622110811
+main,any,flex,2,4,Popularity,0.0004973080381666661
+main,any,flex,2,4,Development span,0.007831202336390342
+main,any,flex,2,4,Time since last commit,0.0033789358158110017
+main,any,flex,2,4,Archived,0.0006189243286571777
+main,any,flex,2,4,Main provider,0.027743362175475295
+main,any,inter,2,4,Size,0.2755933981818527
+main,any,inter,2,4,Popularity,0.0005107418919416684
+main,any,inter,2,4,Development span,0.015282935936674735
+main,any,inter,2,4,Time since last commit,0.01354138390571219
+main,any,inter,2,4,Archived,0.0010420610722973178
+main,any,inter,2,4,Main provider,0.031002547387109558
+main,any,forest,2,4,Size,0.2803970477890669
+main,any,forest,2,4,Popularity,0.0008734194512241
+main,any,forest,2,4,Development span,0.016202012244412645
+main,any,forest,2,4,Time since last commit,0.016849387148959283
+main,any,forest,2,4,Archived,0.00021733192843964577
+main,any,forest,2,4,Main provider,0.04038174934375738
+main,any,boost,2,4,Size,0.2802460549219003
+main,any,boost,2,4,Popularity,0.00025180835181182193
+main,any,boost,2,4,Development span,0.01741361813066844
+main,any,boost,2,4,Time since last commit,0.014291316818551725
+main,any,boost,2,4,Archived,0.00022036537929198685
+main,any,boost,2,4,Main provider,0.031713538089532534
+main,count,linear,0,0,Size,1.1976663480733847
+main,count,linear,0,0,Popularity,-0.00030690206290229227
+main,count,linear,0,0,Development span,0.005280833067828006
+main,count,linear,0,0,Time since last commit,0.25058804587547145
+main,count,linear,0,0,Archived,-0.03104081122961322
+main,count,linear,0,0,Main provider,0.716665172735623
+main,count,flex,0,0,Size,1.1972233766049212
+main,count,flex,0,0,Popularity,-0.0018879396605777643
+main,count,flex,0,0,Development span,0.011065971137739883
+main,count,flex,0,0,Time since last commit,0.27567947780140534
+main,count,flex,0,0,Archived,-0.03284243012391119
+main,count,flex,0,0,Main provider,0.6928075468971606
+main,count,inter,0,0,Size,1.2173226106508177
+main,count,inter,0,0,Popularity,0.00843989514637844
+main,count,inter,0,0,Development span,0.23532706461484976
+main,count,inter,0,0,Time since last commit,1.0254793421711903
+main,count,inter,0,0,Archived,-0.0454713225105019
+main,count,inter,0,0,Main provider,0.7236527308565139
+main,count,forest,0,0,Size,1.4004321964875923
+main,count,forest,0,0,Popularity,0.00350204577043689
+main,count,forest,0,0,Development span,0.1662963400192119
+main,count,forest,0,0,Time since last commit,0.3806035716086158
+main,count,forest,0,0,Archived,-0.004444131518156258
+main,count,forest,0,0,Main provider,0.8343789101733958
+main,count,boost,0,0,Size,1.1849978458997943
+main,count,boost,0,0,Popularity,0.003761767046935649
+main,count,boost,0,0,Development span,0.12607050143146203
+main,count,boost,0,0,Time since last commit,0.2952237930967052
+main,count,boost,0,0,Archived,-0.012237438629044473
+main,count,boost,0,0,Main provider,0.89011471297172
+main,count,linear,0,1,Size,1.681893913963198
+main,count,linear,0,1,Popularity,-0.005681585425383773
+main,count,linear,0,1,Development span,0.019662164537723292
+main,count,linear,0,1,Time since last commit,0.31291728539043273
+main,count,linear,0,1,Archived,0.0007336887293609706
+main,count,linear,0,1,Main provider,0.941841614572875
+main,count,flex,0,1,Size,1.8192663431607459
+main,count,flex,0,1,Popularity,-0.002424019771812169
+main,count,flex,0,1,Development span,0.025141562961525032
+main,count,flex,0,1,Time since last commit,0.2989619954435172
+main,count,flex,0,1,Archived,0.005767079045758017
+main,count,flex,0,1,Main provider,1.0305488127370035
+main,count,inter,0,1,Size,1.5395045728575605
+main,count,inter,0,1,Popularity,0.5006991480443141
+main,count,inter,0,1,Development span,0.23626710101428872
+main,count,inter,0,1,Time since last commit,1.1328984339368215
+main,count,inter,0,1,Archived,0.02404893360976157
+main,count,inter,0,1,Main provider,1.0159822037440551
+main,count,forest,0,1,Size,1.9152203764640876
+main,count,forest,0,1,Popularity,0.01995931385315375
+main,count,forest,0,1,Development span,0.2001395220427371
+main,count,forest,0,1,Time since last commit,0.5306810120207994
+main,count,forest,0,1,Archived,0.0016191297839687202
+main,count,forest,0,1,Main provider,1.1716566271861568
+main,count,boost,0,1,Size,2.3087310616558856
+main,count,boost,0,1,Popularity,-0.04893763035328247
+main,count,boost,0,1,Development span,0.10155308520539696
+main,count,boost,0,1,Time since last commit,0.5060855213497493
+main,count,boost,0,1,Archived,0.00925798456362914
+main,count,boost,0,1,Main provider,1.1048409083859334
+main,count,linear,0,2,Size,1.460335792224953
+main,count,linear,0,2,Popularity,-0.0002055423122633293
+main,count,linear,0,2,Development span,0.004244303379589365
+main,count,linear,0,2,Time since last commit,0.25587361984986057
+main,count,linear,0,2,Archived,0.009499067985588638
+main,count,linear,0,2,Main provider,0.9740343683024566
+main,count,flex,0,2,Size,1.2753528602773945
+main,count,flex,0,2,Popularity,0.008945119482007158
+main,count,flex,0,2,Development span,0.023486558339001817
+main,count,flex,0,2,Time since last commit,0.29061097047054085
+main,count,flex,0,2,Archived,0.009388121768099111
+main,count,flex,0,2,Main provider,0.8659462658698378
+main,count,inter,0,2,Size,1.1300463804150422
+main,count,inter,0,2,Popularity,0.007853074059751552
+main,count,inter,0,2,Development span,0.2191027743419376
+main,count,inter,0,2,Time since last commit,1.1199814310865222
+main,count,inter,0,2,Archived,-0.008121725896688137
+main,count,inter,0,2,Main provider,0.7157095306325205
+main,count,forest,0,2,Size,1.6570322821042454
+main,count,forest,0,2,Popularity,0.02463935994095845
+main,count,forest,0,2,Development span,0.1508883907599583
+main,count,forest,0,2,Time since last commit,0.4278823486727297
+main,count,forest,0,2,Archived,0.0024651545468583613
+main,count,forest,0,2,Main provider,1.1235972761176116
+main,count,boost,0,2,Size,1.318087019188344
+main,count,boost,0,2,Popularity,0.03596761946016169
+main,count,boost,0,2,Development span,0.10315831258934116
+main,count,boost,0,2,Time since last commit,0.33841861548738095
+main,count,boost,0,2,Archived,0.003190507478312732
+main,count,boost,0,2,Main provider,1.3756599041794981
+main,count,linear,0,3,Size,1.2506572459472114
+main,count,linear,0,3,Popularity,0.001487492092620446
+main,count,linear,0,3,Development span,0.006833566161341231
+main,count,linear,0,3,Time since last commit,0.20691636663718338
+main,count,linear,0,3,Archived,0.0168496330506942
+main,count,linear,0,3,Main provider,1.0031739671461577
+main,count,flex,0,3,Size,1.4119722391484073
+main,count,flex,0,3,Popularity,0.016770688726671423
+main,count,flex,0,3,Development span,0.022947522828839606
+main,count,flex,0,3,Time since last commit,0.271907249296095
+main,count,flex,0,3,Archived,0.010685851155815218
+main,count,flex,0,3,Main provider,0.8393975012893184
+main,count,inter,0,3,Size,1.249544043312627
+main,count,inter,0,3,Popularity,0.032841917493804385
+main,count,inter,0,3,Development span,0.2694039834318511
+main,count,inter,0,3,Time since last commit,0.7677094455568301
+main,count,inter,0,3,Archived,0.011407297228745339
+main,count,inter,0,3,Main provider,0.7393931862890208
+main,count,forest,0,3,Size,1.4050895059668034
+main,count,forest,0,3,Popularity,0.006029193180181025
+main,count,forest,0,3,Development span,0.09668913782722832
+main,count,forest,0,3,Time since last commit,0.39628357043847817
+main,count,forest,0,3,Archived,-0.0008130452619967699
+main,count,forest,0,3,Main provider,1.0730211645207093
+main,count,boost,0,3,Size,1.2866107170571266
+main,count,boost,0,3,Popularity,0.009395675622572153
+main,count,boost,0,3,Development span,0.08953346173955135
+main,count,boost,0,3,Time since last commit,0.32539429895074434
+main,count,boost,0,3,Archived,0.009000079760432378
+main,count,boost,0,3,Main provider,0.9106971634654162
+main,count,linear,0,4,Size,1.3240470073727617
+main,count,linear,0,4,Popularity,1.650189779534017e-05
+main,count,linear,0,4,Development span,0.011995012658127635
+main,count,linear,0,4,Time since last commit,0.24556516520136906
+main,count,linear,0,4,Archived,0.006205635377455554
+main,count,linear,0,4,Main provider,0.8044122621244885
+main,count,flex,0,4,Size,1.311617068231505
+main,count,flex,0,4,Popularity,0.003320607655661334
+main,count,flex,0,4,Development span,0.023642151630549613
+main,count,flex,0,4,Time since last commit,0.3408494740713972
+main,count,flex,0,4,Archived,0.00038085913485375045
+main,count,flex,0,4,Main provider,0.5940108037271208
+main,count,inter,0,4,Size,1.054085280567862
+main,count,inter,0,4,Popularity,0.023355995114798578
+main,count,inter,0,4,Development span,0.25006970378255167
+main,count,inter,0,4,Time since last commit,0.8723174855360218
+main,count,inter,0,4,Archived,0.027103717680967865
+main,count,inter,0,4,Main provider,0.8096191019585137
+main,count,forest,0,4,Size,1.1287409863491895
+main,count,forest,0,4,Popularity,-0.03145848903219495
+main,count,forest,0,4,Development span,0.11456554115698436
+main,count,forest,0,4,Time since last commit,0.37210524782027177
+main,count,forest,0,4,Archived,0.003877028992112397
+main,count,forest,0,4,Main provider,1.0601449325186483
+main,count,boost,0,4,Size,1.1276719772205817
+main,count,boost,0,4,Popularity,-0.023889914588195005
+main,count,boost,0,4,Development span,0.16110509220820246
+main,count,boost,0,4,Time since last commit,0.46287262384053074
+main,count,boost,0,4,Archived,0.01687242069751882
+main,count,boost,0,4,Main provider,0.9168442575127549
+main,count,linear,1,0,Size,1.2443806905148245
+main,count,linear,1,0,Popularity,-0.004483484420336747
+main,count,linear,1,0,Development span,0.006091081550608113
+main,count,linear,1,0,Time since last commit,0.21878748376222834
+main,count,linear,1,0,Archived,0.007886466436708872
+main,count,linear,1,0,Main provider,0.9060712759629146
+main,count,flex,1,0,Size,1.7950526257059383
+main,count,flex,1,0,Popularity,-0.00021138660005970422
+main,count,flex,1,0,Development span,0.013752467554034364
+main,count,flex,1,0,Time since last commit,0.2155653466086731
+main,count,flex,1,0,Archived,0.002024942610463931
+main,count,flex,1,0,Main provider,0.5629633151829685
+main,count,inter,1,0,Size,1.144582499651488
+main,count,inter,1,0,Popularity,0.02017183104339093
+main,count,inter,1,0,Development span,0.17001199793157884
+main,count,inter,1,0,Time since last commit,0.5745215048039012
+main,count,inter,1,0,Archived,0.012288140116862856
+main,count,inter,1,0,Main provider,0.7840549793043818
+main,count,forest,1,0,Size,1.28075528126324
+main,count,forest,1,0,Popularity,-0.016686664552033825
+main,count,forest,1,0,Development span,0.14002615560786857
+main,count,forest,1,0,Time since last commit,0.3580676094220827
+main,count,forest,1,0,Archived,0.0009941941352824557
+main,count,forest,1,0,Main provider,0.9222964923067627
+main,count,boost,1,0,Size,1.2580803174772917
+main,count,boost,1,0,Popularity,-0.029437269491844553
+main,count,boost,1,0,Development span,0.16387443216890896
+main,count,boost,1,0,Time since last commit,0.338552011741478
+main,count,boost,1,0,Archived,0.016481813607508666
+main,count,boost,1,0,Main provider,0.8374892049336315
+main,count,linear,1,1,Size,1.4424792130964752
+main,count,linear,1,1,Popularity,0.007439021423224279
+main,count,linear,1,1,Development span,-0.0015824284893861673
+main,count,linear,1,1,Time since last commit,0.16022096485131598
+main,count,linear,1,1,Archived,0.006820407710455889
+main,count,linear,1,1,Main provider,0.8345834494910265
+main,count,flex,1,1,Size,1.635066535859024
+main,count,flex,1,1,Popularity,0.0002078855209539654
+main,count,flex,1,1,Development span,0.015884468977858113
+main,count,flex,1,1,Time since last commit,0.2427886687216474
+main,count,flex,1,1,Archived,0.0010479847905999762
+main,count,flex,1,1,Main provider,0.7392998661413701
+main,count,inter,1,1,Size,1.1580971944375733
+main,count,inter,1,1,Popularity,0.023923246709775636
+main,count,inter,1,1,Development span,0.2670548583174046
+main,count,inter,1,1,Time since last commit,0.887733031553561
+main,count,inter,1,1,Archived,0.028167025831494552
+main,count,inter,1,1,Main provider,0.8934991800933485
+main,count,forest,1,1,Size,1.3464503547075966
+main,count,forest,1,1,Popularity,-0.007624101753652024
+main,count,forest,1,1,Development span,0.11554946898152041
+main,count,forest,1,1,Time since last commit,0.5111251315404783
+main,count,forest,1,1,Archived,0.0017814566081413297
+main,count,forest,1,1,Main provider,1.0327719313172663
+main,count,boost,1,1,Size,1.0125733804766965
+main,count,boost,1,1,Popularity,-0.015918740291722244
+main,count,boost,1,1,Development span,0.09605558804937431
+main,count,boost,1,1,Time since last commit,0.3228265458600932
+main,count,boost,1,1,Archived,0.0011324726475949731
+main,count,boost,1,1,Main provider,0.9718400678580852
+main,count,linear,1,2,Size,1.2862604400119935
+main,count,linear,1,2,Popularity,0.0044426719003851645
+main,count,linear,1,2,Development span,0.010451360648151997
+main,count,linear,1,2,Time since last commit,0.19629198666124203
+main,count,linear,1,2,Archived,-0.005834595174570634
+main,count,linear,1,2,Main provider,0.8298373936465682
+main,count,flex,1,2,Size,1.1880905327034448
+main,count,flex,1,2,Popularity,0.01803809552684088
+main,count,flex,1,2,Development span,0.0029057951363853363
+main,count,flex,1,2,Time since last commit,0.251456231025565
+main,count,flex,1,2,Archived,0.0030527508517503854
+main,count,flex,1,2,Main provider,0.7983587482712249
+main,count,inter,1,2,Size,1.159773488639222
+main,count,inter,1,2,Popularity,0.009195153206742912
+main,count,inter,1,2,Development span,0.12448876605090309
+main,count,inter,1,2,Time since last commit,0.6919110033471254
+main,count,inter,1,2,Archived,0.004693423681969122
+main,count,inter,1,2,Main provider,0.710234156449252
+main,count,forest,1,2,Size,1.401188489020679
+main,count,forest,1,2,Popularity,0.02063839467972839
+main,count,forest,1,2,Development span,0.16756709437244277
+main,count,forest,1,2,Time since last commit,0.4036129660287848
+main,count,forest,1,2,Archived,0.0005379679867547615
+main,count,forest,1,2,Main provider,1.0848646089183158
+main,count,boost,1,2,Size,1.3323042081184422
+main,count,boost,1,2,Popularity,-0.029720321461418564
+main,count,boost,1,2,Development span,0.08343946396577184
+main,count,boost,1,2,Time since last commit,0.3490647267581428
+main,count,boost,1,2,Archived,0.0011603602953171865
+main,count,boost,1,2,Main provider,1.0245284260766292
+main,count,linear,1,3,Size,1.3546913453683076
+main,count,linear,1,3,Popularity,0.0005275596454086262
+main,count,linear,1,3,Development span,-0.03539801974966217
+main,count,linear,1,3,Time since last commit,0.2933306017863595
+main,count,linear,1,3,Archived,0.00762252928556606
+main,count,linear,1,3,Main provider,0.815767542596296
+main,count,flex,1,3,Size,1.3328829302796539
+main,count,flex,1,3,Popularity,0.01638955051148061
+main,count,flex,1,3,Development span,-0.022701206584237354
+main,count,flex,1,3,Time since last commit,0.3508814186155931
+main,count,flex,1,3,Archived,0.008153784074930392
+main,count,flex,1,3,Main provider,0.7523371166087598
+main,count,inter,1,3,Size,1.1027975118401954
+main,count,inter,1,3,Popularity,0.0371188852669988
+main,count,inter,1,3,Development span,0.29398642754556636
+main,count,inter,1,3,Time since last commit,0.9742320639098403
+main,count,inter,1,3,Archived,0.01728187746297749
+main,count,inter,1,3,Main provider,0.7280329302432031
+main,count,forest,1,3,Size,1.4345718238475111
+main,count,forest,1,3,Popularity,-0.004386613745173573
+main,count,forest,1,3,Development span,0.13347210259025433
+main,count,forest,1,3,Time since last commit,0.3933477347858245
+main,count,forest,1,3,Archived,0.00272194063525788
+main,count,forest,1,3,Main provider,0.957328901086389
+main,count,boost,1,3,Size,1.2623309212759666
+main,count,boost,1,3,Popularity,0.019408898226731086
+main,count,boost,1,3,Development span,0.1071150138625181
+main,count,boost,1,3,Time since last commit,0.43761125169348647
+main,count,boost,1,3,Archived,0.001972450163450379
+main,count,boost,1,3,Main provider,0.8613394631761562
+main,count,linear,1,4,Size,1.7618630143705012
+main,count,linear,1,4,Popularity,-0.00797172707902627
+main,count,linear,1,4,Development span,0.01893598254476192
+main,count,linear,1,4,Time since last commit,0.3322207243691997
+main,count,linear,1,4,Archived,-0.0029317283843419695
+main,count,linear,1,4,Main provider,0.8805332187155228
+main,count,flex,1,4,Size,1.669262184520388
+main,count,flex,1,4,Popularity,-0.012405598134560769
+main,count,flex,1,4,Development span,0.044183307930115046
+main,count,flex,1,4,Time since last commit,0.3458026122568545
+main,count,flex,1,4,Archived,-0.009068907265093795
+main,count,flex,1,4,Main provider,0.9274752128787682
+main,count,inter,1,4,Size,1.6918242992472963
+main,count,inter,1,4,Popularity,-0.09343271526597041
+main,count,inter,1,4,Development span,0.1687052603276733
+main,count,inter,1,4,Time since last commit,0.8167790964946509
+main,count,inter,1,4,Archived,0.01010681464429064
+main,count,inter,1,4,Main provider,0.7668670714041674
+main,count,forest,1,4,Size,2.194908912974548
+main,count,forest,1,4,Popularity,0.03250705264151099
+main,count,forest,1,4,Development span,0.15540785661596113
+main,count,forest,1,4,Time since last commit,0.4460105257246001
+main,count,forest,1,4,Archived,-0.0005325837349081652
+main,count,forest,1,4,Main provider,0.9681637679522006
+main,count,boost,1,4,Size,2.153671150420783
+main,count,boost,1,4,Popularity,0.0036735028892396215
+main,count,boost,1,4,Development span,0.17903995474131174
+main,count,boost,1,4,Time since last commit,0.4182475313352456
+main,count,boost,1,4,Archived,0.014123392902967602
+main,count,boost,1,4,Main provider,1.1588226155975963
+main,count,linear,2,0,Size,1.4686277571727913
+main,count,linear,2,0,Popularity,0.002470018677115604
+main,count,linear,2,0,Development span,0.012161696243810471
+main,count,linear,2,0,Time since last commit,0.20600842644493156
+main,count,linear,2,0,Archived,-0.026245586137826127
+main,count,linear,2,0,Main provider,0.6269717691213823
+main,count,flex,2,0,Size,1.2317518755255783
+main,count,flex,2,0,Popularity,0.005932345623422375
+main,count,flex,2,0,Development span,0.0245708822849946
+main,count,flex,2,0,Time since last commit,0.27075432691164103
+main,count,flex,2,0,Archived,-0.026641849982646626
+main,count,flex,2,0,Main provider,0.6431009746811012
+main,count,inter,2,0,Size,1.3914751158077148
+main,count,inter,2,0,Popularity,-0.021330037714850647
+main,count,inter,2,0,Development span,0.11611782907811241
+main,count,inter,2,0,Time since last commit,0.40012829371853353
+main,count,inter,2,0,Archived,-0.00435986137901212
+main,count,inter,2,0,Main provider,0.5506629584626568
+main,count,forest,2,0,Size,1.5507679134433396
+main,count,forest,2,0,Popularity,0.012473247768478135
+main,count,forest,2,0,Development span,0.16394559248252305
+main,count,forest,2,0,Time since last commit,0.355822941861498
+main,count,forest,2,0,Archived,-0.0016842200984115152
+main,count,forest,2,0,Main provider,0.8567815302432114
+main,count,boost,2,0,Size,1.5826029198539495
+main,count,boost,2,0,Popularity,0.021940166682250073
+main,count,boost,2,0,Development span,0.1511764012603014
+main,count,boost,2,0,Time since last commit,0.4034709542277124
+main,count,boost,2,0,Archived,0.0003533418142680489
+main,count,boost,2,0,Main provider,0.6863696511965722
+main,count,linear,2,1,Size,1.1417049774769525
+main,count,linear,2,1,Popularity,-0.0013872312451126412
+main,count,linear,2,1,Development span,0.0038243167175537884
+main,count,linear,2,1,Time since last commit,0.1805187198592919
+main,count,linear,2,1,Archived,-0.00016505963254775935
+main,count,linear,2,1,Main provider,0.7996072060484254
+main,count,flex,2,1,Size,1.1780925556064132
+main,count,flex,2,1,Popularity,-0.008901920449329914
+main,count,flex,2,1,Development span,0.02238895042988931
+main,count,flex,2,1,Time since last commit,0.28649842369061584
+main,count,flex,2,1,Archived,0.002800337384395668
+main,count,flex,2,1,Main provider,0.7763008176387896
+main,count,inter,2,1,Size,1.01806666962475
+main,count,inter,2,1,Popularity,-0.01496553833983505
+main,count,inter,2,1,Development span,0.13922460411931548
+main,count,inter,2,1,Time since last commit,0.3859331808700568
+main,count,inter,2,1,Archived,0.00047426090582058933
+main,count,inter,2,1,Main provider,0.8484230250597493
+main,count,forest,2,1,Size,1.2021269289527785
+main,count,forest,2,1,Popularity,0.010527003327730267
+main,count,forest,2,1,Development span,0.12403243799972108
+main,count,forest,2,1,Time since last commit,0.3637681501158636
+main,count,forest,2,1,Archived,-0.00035478194654459116
+main,count,forest,2,1,Main provider,1.053940612400707
+main,count,boost,2,1,Size,0.9992510071496445
+main,count,boost,2,1,Popularity,0.025790526073071085
+main,count,boost,2,1,Development span,0.09797058654438517
+main,count,boost,2,1,Time since last commit,0.339256097432044
+main,count,boost,2,1,Archived,0.00047795484569945756
+main,count,boost,2,1,Main provider,1.0535935713161058
+main,count,linear,2,2,Size,1.351083521973571
+main,count,linear,2,2,Popularity,-0.011897722218987994
+main,count,linear,2,2,Development span,-0.01054546278209445
+main,count,linear,2,2,Time since last commit,0.2967240599781156
+main,count,linear,2,2,Archived,0.007026778359643604
+main,count,linear,2,2,Main provider,0.8695225566320461
+main,count,flex,2,2,Size,1.4616915516070148
+main,count,flex,2,2,Popularity,-0.007164320612046637
+main,count,flex,2,2,Development span,0.012163920400482642
+main,count,flex,2,2,Time since last commit,0.3690241900703084
+main,count,flex,2,2,Archived,0.012546345509390378
+main,count,flex,2,2,Main provider,0.7487386576308235
+main,count,inter,2,2,Size,1.1655996187677133
+main,count,inter,2,2,Popularity,0.0929866274070994
+main,count,inter,2,2,Development span,0.2954867905299907
+main,count,inter,2,2,Time since last commit,1.7436742005525203
+main,count,inter,2,2,Archived,0.02691396176599481
+main,count,inter,2,2,Main provider,0.7997800743441443
+main,count,forest,2,2,Size,1.5368557843632384
+main,count,forest,2,2,Popularity,0.011166690182248473
+main,count,forest,2,2,Development span,0.12870618376240328
+main,count,forest,2,2,Time since last commit,0.5023857294338718
+main,count,forest,2,2,Archived,0.00227689715638979
+main,count,forest,2,2,Main provider,1.0090284631855795
+main,count,boost,2,2,Size,1.2715160091783475
+main,count,boost,2,2,Popularity,-0.003289544437279357
+main,count,boost,2,2,Development span,0.03739024550336456
+main,count,boost,2,2,Time since last commit,0.46165772109218306
+main,count,boost,2,2,Archived,0.009751191562140882
+main,count,boost,2,2,Main provider,0.8956127986634015
+main,count,linear,2,3,Size,1.272262649844195
+main,count,linear,2,3,Popularity,0.00014032400798891231
+main,count,linear,2,3,Development span,0.006002022337143753
+main,count,linear,2,3,Time since last commit,0.24755852557501612
+main,count,linear,2,3,Archived,0.003867604222617782
+main,count,linear,2,3,Main provider,1.0244706344601666
+main,count,flex,2,3,Size,1.4223181383647305
+main,count,flex,2,3,Popularity,0.012403383555432246
+main,count,flex,2,3,Development span,0.024626380116681723
+main,count,flex,2,3,Time since last commit,0.2770920721572887
+main,count,flex,2,3,Archived,0.0046880729069220806
+main,count,flex,2,3,Main provider,0.8804852389323687
+main,count,inter,2,3,Size,1.2075945968572595
+main,count,inter,2,3,Popularity,0.006897561899102733
+main,count,inter,2,3,Development span,0.13286653514071434
+main,count,inter,2,3,Time since last commit,0.5890693605783586
+main,count,inter,2,3,Archived,-0.0230497648475807
+main,count,inter,2,3,Main provider,0.8395339995307962
+main,count,forest,2,3,Size,1.6233113980295535
+main,count,forest,2,3,Popularity,0.015263831260392546
+main,count,forest,2,3,Development span,0.09627427587522464
+main,count,forest,2,3,Time since last commit,0.30509354638034214
+main,count,forest,2,3,Archived,0.000326614366104927
+main,count,forest,2,3,Main provider,1.0941528760193266
+main,count,boost,2,3,Size,1.4817901791553507
+main,count,boost,2,3,Popularity,-0.01924303606978528
+main,count,boost,2,3,Development span,0.05014273183400819
+main,count,boost,2,3,Time since last commit,0.36609462159819683
+main,count,boost,2,3,Archived,0.0073678492871107615
+main,count,boost,2,3,Main provider,1.1301739667166921
+main,count,linear,2,4,Size,1.7787833381237816
+main,count,linear,2,4,Popularity,0.017828841534423212
+main,count,linear,2,4,Development span,0.009468554928885542
+main,count,linear,2,4,Time since last commit,0.15855227558354779
+main,count,linear,2,4,Archived,0.007102102502011043
+main,count,linear,2,4,Main provider,1.02308564503443
+main,count,flex,2,4,Size,1.7125291580509137
+main,count,flex,2,4,Popularity,0.012500894220732306
+main,count,flex,2,4,Development span,0.03481579911096544
+main,count,flex,2,4,Time since last commit,0.32727201705637254
+main,count,flex,2,4,Archived,0.00731714495354252
+main,count,flex,2,4,Main provider,1.107070669552404
+main,count,inter,2,4,Size,2.0840649081666283
+main,count,inter,2,4,Popularity,0.10988651214384992
+main,count,inter,2,4,Development span,0.4297199194576544
+main,count,inter,2,4,Time since last commit,1.0741916664444267
+main,count,inter,2,4,Archived,0.014325133542059998
+main,count,inter,2,4,Main provider,0.7656508762695924
+main,count,forest,2,4,Size,1.6490056344958788
+main,count,forest,2,4,Popularity,-0.014557430214114042
+main,count,forest,2,4,Development span,0.12402964556652174
+main,count,forest,2,4,Time since last commit,0.4919808877925482
+main,count,forest,2,4,Archived,0.0013602662747023153
+main,count,forest,2,4,Main provider,1.4847671650418675
+main,count,boost,2,4,Size,1.905662005556993
+main,count,boost,2,4,Popularity,0.007320138903587736
+main,count,boost,2,4,Development span,0.0538890690662317
+main,count,boost,2,4,Time since last commit,0.37227756468752604
+main,count,boost,2,4,Archived,0.011713471873464165
+main,count,boost,2,4,Main provider,1.3332025033483483
+types,addr,linear,0,0,Size,0.16339696447215157
+types,addr,linear,0,0,Popularity,-2.82636654567181e-05
+types,addr,linear,0,0,Development span,0.004170817617828615
+types,addr,linear,0,0,Time since last commit,0.0022573225887546067
+types,addr,linear,0,0,Archived,-0.0010315937165221167
+types,addr,linear,0,0,Main provider,0.15940684647484138
+types,addr,forest,0,0,Size,0.18406358428100117
+types,addr,forest,0,0,Popularity,0.00025136109744111623
+types,addr,forest,0,0,Development span,0.019139960857067206
+types,addr,forest,0,0,Time since last commit,0.013087113456321353
+types,addr,forest,0,0,Archived,-3.376464732418594e-05
+types,addr,forest,0,0,Main provider,0.1592265354855062
+types,addr,linear,0,1,Size,0.15528823847671114
+types,addr,linear,0,1,Popularity,-4.5732509851681424e-05
+types,addr,linear,0,1,Development span,0.0074571718738226656
+types,addr,linear,0,1,Time since last commit,0.0030594730242606283
+types,addr,linear,0,1,Archived,0.00045594476859234234
+types,addr,linear,0,1,Main provider,0.15450921174879356
+types,addr,forest,0,1,Size,0.18210288275366232
+types,addr,forest,0,1,Popularity,0.0010058770896438918
+types,addr,forest,0,1,Development span,0.01952757586797771
+types,addr,forest,0,1,Time since last commit,0.018669648351507473
+types,addr,forest,0,1,Archived,0.0002886826846393853
+types,addr,forest,0,1,Main provider,0.1500333829966891
+types,addr,linear,0,2,Size,0.15538927029311644
+types,addr,linear,0,2,Popularity,-0.00021050486899293341
+types,addr,linear,0,2,Development span,0.0077410183013630895
+types,addr,linear,0,2,Time since last commit,0.0026199099309178187
+types,addr,linear,0,2,Archived,0.0003047650428286697
+types,addr,linear,0,2,Main provider,0.15866473255398983
+types,addr,forest,0,2,Size,0.1798105874697386
+types,addr,forest,0,2,Popularity,0.0010514361973246733
+types,addr,forest,0,2,Development span,0.020709640653274464
+types,addr,forest,0,2,Time since last commit,0.01569473253823389
+types,addr,forest,0,2,Archived,0.00036540096221793217
+types,addr,forest,0,2,Main provider,0.1599698351687741
+types,addr,linear,0,3,Size,0.1569426822006817
+types,addr,linear,0,3,Popularity,-0.00010026809202590137
+types,addr,linear,0,3,Development span,0.005004016790118082
+types,addr,linear,0,3,Time since last commit,0.002194806555682993
+types,addr,linear,0,3,Archived,0.0006162691081137428
+types,addr,linear,0,3,Main provider,0.1569195741312731
+types,addr,forest,0,3,Size,0.18416814347333682
+types,addr,forest,0,3,Popularity,0.0009423754816295093
+types,addr,forest,0,3,Development span,0.0189834230970527
+types,addr,forest,0,3,Time since last commit,0.013360397191466145
+types,addr,forest,0,3,Archived,0.00012572690575185508
+types,addr,forest,0,3,Main provider,0.15464188993614897
+types,addr,linear,0,4,Size,0.14635434166280997
+types,addr,linear,0,4,Popularity,-2.6349097360434115e-05
+types,addr,linear,0,4,Development span,0.008431590966449576
+types,addr,linear,0,4,Time since last commit,0.0015833265056812151
+types,addr,linear,0,4,Archived,0.0006478919455505938
+types,addr,linear,0,4,Main provider,0.14413167048894998
+types,addr,forest,0,4,Size,0.17962870294266176
+types,addr,forest,0,4,Popularity,0.0014273074907674155
+types,addr,forest,0,4,Development span,0.02354522981581031
+types,addr,forest,0,4,Time since last commit,0.01970629576456856
+types,addr,forest,0,4,Archived,0.0001664430876416323
+types,addr,forest,0,4,Main provider,0.1563498208973268
+types,nonaddr,linear,0,0,Size,0.2818175972166089
+types,nonaddr,linear,0,0,Popularity,0.0005391427477753341
+types,nonaddr,linear,0,0,Development span,-0.0004660710771020038
+types,nonaddr,linear,0,0,Time since last commit,0.0020840466253453926
+types,nonaddr,linear,0,0,Archived,0.0003844062882800703
+types,nonaddr,linear,0,0,Main provider,0.010889101061240525
+types,nonaddr,forest,0,0,Size,0.28685475465242793
+types,nonaddr,forest,0,0,Popularity,0.0014486083785608672
+types,nonaddr,forest,0,0,Development span,0.004206999304172843
+types,nonaddr,forest,0,0,Time since last commit,0.014388801413953267
+types,nonaddr,forest,0,0,Archived,4.577106712805312e-05
+types,nonaddr,forest,0,0,Main provider,0.026232113515073485
+types,nonaddr,linear,0,1,Size,0.26320842862460886
+types,nonaddr,linear,0,1,Popularity,0.0001186637692670578
+types,nonaddr,linear,0,1,Development span,0.0003853352367701457
+types,nonaddr,linear,0,1,Time since last commit,0.003796381914285385
+types,nonaddr,linear,0,1,Archived,0.00011997403047481203
+types,nonaddr,linear,0,1,Main provider,0.010607238113872763
+types,nonaddr,forest,0,1,Size,0.2784760511788915
+types,nonaddr,forest,0,1,Popularity,0.00042481703423646877
+types,nonaddr,forest,0,1,Development span,0.010129418422870629
+types,nonaddr,forest,0,1,Time since last commit,0.015091684824764806
+types,nonaddr,forest,0,1,Archived,-0.00019263430665955594
+types,nonaddr,forest,0,1,Main provider,0.0263935871582201
+types,nonaddr,linear,0,2,Size,0.26289224453315024
+types,nonaddr,linear,0,2,Popularity,0.000109001510969986
+types,nonaddr,linear,0,2,Development span,0.0002482379160250736
+types,nonaddr,linear,0,2,Time since last commit,0.0028941352966156964
+types,nonaddr,linear,0,2,Archived,1.0812176808594476e-05
+types,nonaddr,linear,0,2,Main provider,0.012074958834414673
+types,nonaddr,forest,0,2,Size,0.27471983151966517
+types,nonaddr,forest,0,2,Popularity,0.001091920459574125
+types,nonaddr,forest,0,2,Development span,0.008578062913741413
+types,nonaddr,forest,0,2,Time since last commit,0.01279744198118471
+types,nonaddr,forest,0,2,Archived,-3.110096221070613e-05
+types,nonaddr,forest,0,2,Main provider,0.025025065834852367
+types,nonaddr,linear,0,3,Size,0.26575707509081276
+types,nonaddr,linear,0,3,Popularity,0.000469132769691627
+types,nonaddr,linear,0,3,Development span,0.0003039696024711436
+types,nonaddr,linear,0,3,Time since last commit,0.0021873102144704393
+types,nonaddr,linear,0,3,Archived,0.0003894654957113386
+types,nonaddr,linear,0,3,Main provider,0.011429694910165322
+types,nonaddr,forest,0,3,Size,0.2768537568152196
+types,nonaddr,forest,0,3,Popularity,0.0002700783138970264
+types,nonaddr,forest,0,3,Development span,0.00861714444285222
+types,nonaddr,forest,0,3,Time since last commit,0.014871466150791157
+types,nonaddr,forest,0,3,Archived,0.00015420725849790706
+types,nonaddr,forest,0,3,Main provider,0.023475640731111636
+types,nonaddr,linear,0,4,Size,0.26088669155678246
+types,nonaddr,linear,0,4,Popularity,0.0001942195332465535
+types,nonaddr,linear,0,4,Development span,0.00042141809818868614
+types,nonaddr,linear,0,4,Time since last commit,0.0013075134101079855
+types,nonaddr,linear,0,4,Archived,0.0005182469048933824
+types,nonaddr,linear,0,4,Main provider,0.011386551921880872
+types,nonaddr,forest,0,4,Size,0.27697476141842026
+types,nonaddr,forest,0,4,Popularity,0.0009532599783721452
+types,nonaddr,forest,0,4,Development span,0.010153908885142726
+types,nonaddr,forest,0,4,Time since last commit,0.015761812234512618
+types,nonaddr,forest,0,4,Archived,0.00010494833055629815
+types,nonaddr,forest,0,4,Main provider,0.025037566736910377

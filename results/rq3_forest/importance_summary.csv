@@ -1,0 +1,85 @@
+tag,target,model,feature,mean,std,share_pct
+main,any,boost,Size,0.27136,0.00154,81.31326
+main,any,boost,Main provider,0.03281,0.00053,9.83059
+main,any,boost,Time since last commit,0.01469,0.00045,4.40042
+main,any,boost,Development span,0.01427,0.00024,4.27501
+main,any,boost,Popularity,0.00026,8e-05,0.07803
+main,any,boost,Archived,0.00034,0.00016,0.10268
+main,any,flex,Size,0.26578,0.00077,87.30345
+main,any,flex,Main provider,0.02664,0.00067,8.7498
+main,any,flex,Time since last commit,0.00427,9e-05,1.40362
+main,any,flex,Development span,0.00699,0.00019,2.29614
+main,any,flex,Popularity,0.00048,0.0001,0.15618
+main,any,flex,Archived,0.00028,8e-05,0.09081
+main,any,forest,Size,0.27542,0.00137,78.77954
+main,any,forest,Main provider,0.04035,0.00049,11.5426
+main,any,forest,Time since last commit,0.01643,0.00025,4.69908
+main,any,forest,Development span,0.01604,0.0004,4.58785
+main,any,forest,Popularity,0.00107,2e-05,0.30482
+main,any,forest,Archived,0.0003,0.00012,0.08611
+main,any,inter,Size,0.26566,0.00049,82.0884
+main,any,inter,Main provider,0.03085,0.00046,9.53256
+main,any,inter,Time since last commit,0.01307,0.00021,4.03879
+main,any,inter,Development span,0.01271,0.00037,3.92804
+main,any,inter,Popularity,0.00069,0.00012,0.21335
+main,any,inter,Archived,0.00064,0.00026,0.19886
+main,any,linear,Size,0.26515,0.0012,88.19261
+main,any,linear,Main provider,0.02785,0.00041,9.26179
+main,any,linear,Time since last commit,0.00299,0.00018,0.99518
+main,any,linear,Development span,0.00406,0.00018,1.34993
+main,any,linear,Popularity,-4e-05,4e-05,-0.01307
+main,any,linear,Archived,0.00064,9e-05,0.21356
+main,count,boost,Size,1.43239,0.02481,48.80602
+main,count,boost,Main provider,1.01008,0.03543,34.41638
+main,count,boost,Time since last commit,0.38247,0.00811,13.03194
+main,count,boost,Development span,0.10677,0.02528,3.6379
+main,count,boost,Popularity,-0.00288,0.0086,-0.09808
+main,count,boost,Archived,0.00604,0.00088,0.20584
+main,count,flex,Size,1.44281,0.07038,56.4247
+main,count,flex,Main provider,0.79726,0.03805,31.17867
+main,count,flex,Time since last commit,0.29434,0.01246,11.51101
+main,count,flex,Development span,0.01859,0.00685,0.72707
+main,count,flex,Popularity,0.0041,0.00103,0.16038
+main,count,flex,Archived,-5e-05,0.00119,-0.00182
+main,count,forest,Size,1.5151,0.01531,48.49673
+main,count,forest,Main provider,1.04846,0.05344,33.56013
+main,count,forest,Time since last commit,0.41592,0.0105,13.31312
+main,count,forest,Development span,0.13851,0.00976,4.43344
+main,count,forest,Popularity,0.00547,0.00132,0.17497
+main,count,forest,Archived,0.00068,0.00038,0.02162
+main,count,inter,Size,1.28763,0.07455,40.03037
+main,count,inter,Main provider,0.77941,0.02018,24.23059
+main,count,inter,Time since last commit,0.87044,0.10115,27.06061
+main,count,inter,Development span,0.22319,0.0186,6.93861
+main,count,inter,Popularity,0.04958,0.05904,1.54125
+main,count,inter,Archived,0.00639,0.00705,0.19857
+main,count,linear,Size,1.40112,0.01755,55.73751
+main,count,linear,Main provider,0.87004,0.01737,34.61083
+main,count,linear,Time since last commit,0.23747,0.0184,9.44681
+main,count,linear,Development span,0.00449,0.00496,0.17881
+main,count,linear,Popularity,0.00016,0.00119,0.00641
+main,count,linear,Archived,0.00049,0.0022,0.01961
+types,addr,forest,Size,0.18195,,48.4435
+types,addr,forest,Main provider,0.15604,,41.54511
+types,addr,forest,Time since last commit,0.0161,,4.28742
+types,addr,forest,Development span,0.02038,,5.42627
+types,addr,forest,Popularity,0.00094,,0.24911
+types,addr,forest,Archived,0.00018,,0.04859
+types,addr,linear,Size,0.15547,,48.70428
+types,addr,linear,Main provider,0.15473,,48.46999
+types,addr,linear,Time since last commit,0.00234,,0.73396
+types,addr,linear,Development span,0.00656,,2.05529
+types,addr,linear,Popularity,-8e-05,,-0.02576
+types,addr,linear,Archived,0.0002,,0.06223
+types,nonaddr,forest,Size,0.27878,,85.04917
+types,nonaddr,forest,Main provider,0.02523,,7.69804
+types,nonaddr,forest,Time since last commit,0.01458,,4.44876
+types,nonaddr,forest,Development span,0.00834,,2.54349
+types,nonaddr,forest,Popularity,0.00084,,0.25558
+types,nonaddr,forest,Archived,2e-05,,0.00495
+types,nonaddr,linear,Size,0.26691,,94.85397
+types,nonaddr,linear,Main provider,0.01128,,4.00774
+types,nonaddr,linear,Time since last commit,0.00245,,0.87205
+types,nonaddr,linear,Development span,0.00018,,0.06346
+types,nonaddr,linear,Popularity,0.00029,,0.10165
+types,nonaddr,linear,Archived,0.00028,,0.10113
